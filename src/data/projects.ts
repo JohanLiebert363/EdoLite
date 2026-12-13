@@ -200,7 +200,7 @@ export const projects: Project[] = [
       { role: 'Display & text — Poppins', family: 'Preview in the system sans', sample: 'Hello! I’m Edin.', style: 'font-weight:700;letter-spacing:-0.02em' },
     ],
     overview:
-      'Where it started: a one-page portfolio introducing the developer behind TAHIRI, with sections for skills, projects and contact.',
+      'Where it started: a one-page portfolio introducing the developer behind EdoLite, with sections for skills, projects and contact.',
     audience: 'Anyone curious about the person behind the work.',
     approach: [
       'A dark, high-contrast layout with a single bright blue accent and simple card-based sections.',
@@ -327,7 +327,7 @@ const sr: Record<ProjectSlug, Localized> = {
     paletteNames: ['Grafit', 'Škriljac', 'Signalno plava', 'Bela'],
     typeSystem: [{ role: 'Naslovi i tekst — Poppins', family: 'Prikaz u sistemskom sans fontu' }],
     overview:
-      'Gde je sve počelo: portfolio od jedne stranice koji predstavlja developera iza studija TAHIRI, sa sekcijama za veštine, projekte i kontakt.',
+      'Gde je sve počelo: portfolio od jedne stranice koji predstavlja developera iza studija EdoLite, sa sekcijama za veštine, projekte i kontakt.',
     audience: 'Svi koje zanima osoba iza ovih radova.',
     approach: [
       'Taman raspored visokog kontrasta sa jednim jarkim plavim akcentom i jednostavnim sekcijama u karticama.',

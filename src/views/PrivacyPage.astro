@@ -16,7 +16,7 @@ const { email } = site.contact;
 const { entity, address, privacyUpdated } = site.legal;
 const mail = `<a class="link" href="mailto:${email}">${email}</a>`;
 const contact = `<a class="link" href="${href(lang, 'contact')}">${sr ? 'kontakt formu' : 'contact form'}</a>`;
-const controller = [entity ?? 'TAHIRI', address].filter(Boolean).join(', ');
+const controller = [entity ?? 'EdoLite', address].filter(Boolean).join(', ');
 const updated = new Intl.DateTimeFormat(sr ? 'sr-Latn-RS' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
   new Date(privacyUpdated),
 );
@@ -27,7 +27,7 @@ type Section = { id: string; title: string; body: Block[] };
 const t = sr
   ? {
       title: 'Politika privatnosti',
-      description: 'Koje podatke TAHIRI prikuplja, zašto, koliko dugo ih čuva i koja su vaša prava.',
+      description: 'Koje podatke EdoLite prikuplja, zašto, koliko dugo ih čuva i koja su vaša prava.',
       rail: 'Pravne informacije',
       updated: `Poslednja izmena: ${updated}`,
       summaryTitle: 'Ukratko',
@@ -135,7 +135,7 @@ const t = sr
     }
   : {
       title: 'Privacy policy',
-      description: 'What data TAHIRI collects, why, how long it is kept, and your rights.',
+      description: 'What data EdoLite collects, why, how long it is kept, and your rights.',
       rail: 'Legal',
       updated: `Last updated: ${updated}`,
       summaryTitle: 'In short',

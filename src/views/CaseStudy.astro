@@ -20,7 +20,7 @@ const t = {
     l2: 'Pristup', screens: `Tri ekrana sa telefona za ${project.name}.`, l3: 'Ključne funkcije', l4: 'Dizajn sistem', l5: 'Napravljeno pomoću',
     nextNav: 'Sledeći projekat', next: 'Sledeći projekat', cta1: 'Vaš posao,', cta2: 'urađen kako treba.',
     ctaText: 'Svaki projekat ovde počeo je istim pitanjima koja ćemo postaviti i o vašem.', start: 'Započnite projekat',
-    desc: (c: boolean) => (c ? 'Sopstveni koncept' : 'Studija slučaja') + ' studija TAHIRI.',
+    desc: (c: boolean) => (c ? 'Sopstveni koncept' : 'Studija slučaja') + ' studija EdoLite.',
     genre: (c: boolean) => (c ? 'Koncept dizajna sajta' : 'Sajt'),
   },
   en: {
@@ -30,7 +30,7 @@ const t = {
     l2: 'Approach', screens: `Three mobile screens from ${project.name}.`, l3: 'Key features', l4: 'Design system', l5: 'Built with',
     nextNav: 'Next project', next: 'Next project', cta1: 'Your business,', cta2: 'done properly.',
     ctaText: 'Every project here started from the same questions we’ll ask about yours.', start: 'Start a project',
-    desc: (c: boolean) => (c ? 'A self-initiated concept' : 'A case study') + ' by TAHIRI.',
+    desc: (c: boolean) => (c ? 'A self-initiated concept' : 'A case study') + ' by EdoLite.',
     genre: (c: boolean) => (c ? 'Website design concept' : 'Website'),
   },
 }[lang];
@@ -44,7 +44,7 @@ const jsonLd = {
   name: `${project.name} — ${project.type}`,
   abstract: project.summary,
   genre: t.genre(isConcept),
-  creator: { '@type': 'Organization', name: 'TAHIRI' },
+  creator: { '@type': 'Organization', name: 'EdoLite' },
   dateCreated: project.year.slice(0, 4),
   inLanguage: project.language,
   url: new URL(workHref(lang, project.slug), Astro.site).toString(),

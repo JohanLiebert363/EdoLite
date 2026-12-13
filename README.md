@@ -1,6 +1,6 @@
-# TAHIRI — studio website
+# EdoLite — studio website
 
-Static marketing site for TAHIRI, an independent web design and development studio.
+Static marketing site for EdoLite, an independent web design and development studio.
 Built with [Astro](https://astro.build): it outputs plain HTML and CSS, adds a few small scripts and uses no client framework.
 
 ## Commands

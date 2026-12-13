@@ -13,7 +13,7 @@ const lang = langFromUrl(Astro.url);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'TAHIRI',
+  name: 'EdoLite',
   url: Astro.site?.toString(),
   inLanguage: langMeta[lang].htmlLang,
   about: getServices(lang).map((s) => ({ '@type': 'Service', name: s.title, description: s.summary })),

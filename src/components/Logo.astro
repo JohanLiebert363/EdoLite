@@ -1,6 +1,6 @@
 ---
 /**
- * TAHIRI wordmark: tracked capitals in the system face, closed by a
+ * EdoLite wordmark: the name in the system face, set tight, closed by a
  * round full stop in the accent blue.
  */
 interface Props {
@@ -10,7 +10,7 @@ const { class: className } = Astro.props;
 ---
 
 <span class:list={['logo', className]}>
-  <span class="logo__word">TAHIRI</span><span class="logo__mark" aria-hidden="true"></span>
+  <span class="logo__word">EdoLite</span><span class="logo__mark" aria-hidden="true"></span>
 </span>
 
 <style>
@@ -19,19 +19,16 @@ const { class: className } = Astro.props;
     align-items: baseline;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.14em;
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
     line-height: 1;
     white-space: nowrap;
   }
-  .logo__word {
-    /* trailing tracking would push the mark away — pull it back */
-    margin-right: -0.14em;
-  }
+  .logo__word { margin-right: 0; }
   .logo__mark {
     width: 0.32em;
     height: 0.32em;
-    margin-left: 0.18em;
+    margin-left: 0.1em;
     border-radius: 50%;
     background: var(--accent);
     flex: none;

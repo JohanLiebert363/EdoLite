@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config';
  *
  * Resolution order:
  *  1. SITE_URL: set this in Vercel (Project → Settings → Environment Variables) once you
- *     connect a custom domain, e.g. https://tahiri.com
+ *     connect a custom domain, e.g. https://edolite.com
  *  2. VERCEL_PROJECT_PRODUCTION_URL: provided automatically by Vercel at build time
  *     (your production domain, or <project>.vercel.app)
  *  3. localhost, for local builds

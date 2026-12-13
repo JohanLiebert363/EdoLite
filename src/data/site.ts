@@ -7,7 +7,7 @@ import type { Lang } from '../i18n';
  * Optional values set to `null` (or empty arrays) are simply not rendered.
  */
 export const site = {
-  name: 'TAHIRI',
+  name: 'EdoLite',
   ogImage: '/og.png',
 
   contact: {
@@ -49,9 +49,9 @@ export const site = {
 export const siteText = {
   sr: {
     descriptor: 'Nezavisni digitalni studio',
-    title: 'TAHIRI — Nezavisni studio za dizajn i izradu sajtova',
+    title: 'EdoLite — Nezavisni studio za dizajn i izradu sajtova',
     description:
-      'TAHIRI je nezavisni studio za strategiju, dizajn i izradu sajtova. Promišljeni, brzi sajtovi za firme, brendove i pojedince.',
+      'EdoLite je nezavisni studio za strategiju, dizajn i izradu sajtova. Promišljeni, brzi sajtovi za firme, brendove i pojedince.',
     responseTime: 'dva radna dana',
     projectTypes: ['Novi sajt', 'Redizajn', 'Landing stranica', 'Održavanje', 'Nešto drugo'],
     /** PLACEHOLDER — adjust ranges and currency to your pricing. */
@@ -66,9 +66,9 @@ export const siteText = {
   },
   en: {
     descriptor: 'Independent digital studio',
-    title: 'TAHIRI — Independent web design & development studio',
+    title: 'EdoLite — Independent web design & development studio',
     description:
-      'TAHIRI is an independent studio for website strategy, design and development. Considered, high-performing websites for businesses, brands and individuals.',
+      'EdoLite is an independent studio for website strategy, design and development. Considered, high-performing websites for businesses, brands and individuals.',
     responseTime: 'two working days',
     projectTypes: ['New website', 'Redesign', 'Landing page', 'Maintenance', 'Something else'],
     budgets: ['Under €3k', '€3k – 6k', '€6k – 12k', '€12k +', 'Not sure yet'],
