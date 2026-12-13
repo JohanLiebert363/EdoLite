@@ -10,8 +10,9 @@
    5  Tiles: services lift on hover, process numbers spring up
    6  Pointer: photos tilt toward the cursor under a soft light
    7  Small things: logo dot, theme icon, "›" links, the hero's main button
-   8  Fades both ways: in with ease-out, out with ease-in, on scroll, on the
-      header, on images, between pages and into the dark section
+   8  Fades: in with ease-out, out with ease-in, on the header, on images and
+      between pages. Content fades in as it arrives and then stays put:
+      nothing fades or darkens while it is on screen.
 
    With "reduce motion" set, every fade stays; only movement (sliding,
    scaling, tilting, parallax) is taken away.
@@ -278,34 +279,6 @@
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 
-/* Scrolling past: blocks fade out (ease-in) as they slide off the top, and
-   fade back in when you scroll up. Tied to scroll, so it never lags. Only the
-   exit range is animated, so the arrival reveal above still does the entry. */
-@supports (animation-timeline: view()) {
-  .js .reveal,
-  .js [data-rise],
-  .js [data-reveal]:not([data-reveal='image']):not([data-reveal='tile']) {
-    animation: scroll-exit var(--ease-in-quart) forwards;
-    animation-timeline: view();
-    animation-range: exit 15% exit 100%;
-  }
-  @keyframes scroll-exit {
-    from { opacity: 1; }
-    to { opacity: 0; translate: 0 -24px; }
-  }
-
-  /* The dark Process band: its black fades up out of the page as you arrive */
-  .process.on-ink {
-    animation: ink-in linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 45%;
-  }
-  @keyframes ink-in {
-    from { background-color: var(--paper); }
-    to { background-color: #000; }
-  }
-}
-
 /* The header fades out as it tucks away (ease-in) and back in as it returns (ease-out) */
 html.js .site-header {
   transition: transform 650ms var(--ease-out-expo), opacity 500ms var(--ease-out-quart);
@@ -352,10 +325,4 @@ html.js .site-header.is-hidden {
   .site-header::after { animation: none !important; }
   .site-header::after { display: none; }
   [data-tilt] { transform: none !important; }
-  @supports (animation-timeline: view()) {
-    @keyframes scroll-exit {
-      from { opacity: 1; }
-      to { opacity: 0; }
-    }
-  }
 }
