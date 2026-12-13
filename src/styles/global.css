@@ -15,6 +15,7 @@
   --paper-sunk: #f5f5f7; /* tiles and alternating bands */
   --surface: #f5f5f7;
   --surface-2: #e8e8ed;
+  --fill: #f5f5f7; /* chips and wells inside a card */
   --ink: #1d1d1f;
   --ink-2: #424245; /* 10:1 on white */
   --ink-3: #6e6e73; /* 5.1:1 on white, 4.6:1 on #f5f5f7 */
@@ -109,15 +110,18 @@
 
 /* ---------- Dark: true black with raised graphite tiles ---------- */
 :root[data-theme='dark'] {
+  /* Elevation, darkest to lightest, so nothing sits on its own colour:
+     page #000 → band #161617 → card on a band #232325 → chip in a card #3a3a3c */
   --paper: #000000;
-  --paper-raised: #161617;
+  --paper-raised: #232325;
   --paper-sunk: #161617;
   --surface: #161617;
-  --surface-2: #242426;
+  --surface-2: #2c2c2e;
+  --fill: #3a3a3c;
   --ink: #f5f5f7;
   --ink-2: #d2d2d7;
-  --ink-3: #98989d; /* 7:1 on black, 6.3:1 on #161617 */
-  --line: #2c2c2e;
+  --ink-3: #a1a1a6; /* 7.9:1 on black, 6.6:1 on #232325 */
+  --line: #3a3a3c;
   --line-strong: #48484a;
   --accent: #2997ff;
   --accent-fill: #0071e3;
@@ -138,11 +142,16 @@
   --material-thick: rgba(22, 22, 23, 0.88);
   --material-edge: rgba(255, 255, 255, 0.08);
 
-  --shadow-tile: none;
-  --shadow-lift: 0 18px 48px rgba(0, 0, 0, 0.6);
+  /* Shadows don't show on black: dark tiles get a hairline edge instead */
+  --shadow-tile: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --shadow-lift: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 18px 48px rgba(0, 0, 0, 0.6);
 
   color-scheme: dark;
 }
+/* Black bands on a black page: mark where they start and end */
+:root[data-theme='dark'] .on-ink { box-shadow: inset 0 1px 0 var(--line-on-ink), inset 0 -1px 0 var(--line-on-ink); }
+/* Tiles on black get the same hairline so their edges read */
+:root[data-theme='dark'] .tile { box-shadow: var(--shadow-tile); }
 
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
