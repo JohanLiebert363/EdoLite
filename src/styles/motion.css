@@ -10,11 +10,20 @@
    5  Tiles: services lift on hover, process numbers spring up
    6  Pointer: photos tilt toward the cursor under a soft light
    7  Small things: logo dot, theme icon, "›" links, the hero's main button
+   8  Fades both ways: in with ease-out, out with ease-in, on scroll, on the
+      header, on images, between pages and into the dark section
+
+   With "reduce motion" set, every fade stays; only movement (sliding,
+   scaling, tilting, parallax) is taken away.
    ========================================================================== */
 
 :root {
   --overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
   --wipe: cubic-bezier(0.7, 0, 0.2, 1);
+  /* Entrances decelerate (ease-out), exits accelerate (ease-in) */
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ---------- 1. Arrival ---------- */
@@ -24,11 +33,12 @@
   --d: calc(var(--reveal-delay, var(--rise-delay, 0)) * 1ms + var(--i, 0) * 90ms);
   opacity: 0;
   translate: 0 28px;
+  /* Leaving (scrolled back above it): a quick ease-in fade, no stagger */
   transition:
-    opacity 900ms var(--ease-out) var(--d),
-    translate 1000ms var(--spring) var(--d),
-    scale 1000ms var(--spring) var(--d),
-    clip-path 1200ms var(--wipe) var(--d);
+    opacity 420ms var(--ease-in-quart),
+    translate 420ms var(--ease-in-quart),
+    scale 420ms var(--ease-in-quart),
+    clip-path 420ms var(--ease-in-quart);
 }
 .js [data-reveal='left'] { translate: -32px 0; }
 .js [data-reveal='scale'] { translate: 0 0; scale: 0.86; }
@@ -40,6 +50,12 @@
   opacity: 1;
   translate: 0 0;
   scale: 1;
+  /* Arriving: a slow ease-out fade, staggered */
+  transition:
+    opacity 1000ms var(--ease-out-quart) var(--d),
+    translate 1100ms var(--ease-out-expo) var(--d),
+    scale 1100ms var(--ease-out-expo) var(--d),
+    clip-path 1200ms var(--wipe) var(--d);
 }
 /* Titles wipe up; once in, the clip opens wide so nothing gets cut */
 .js [data-reveal='title'].is-in { clip-path: inset(-20% -10% -30% -10%); }
@@ -262,14 +278,70 @@
 .js .hero__cta:focus-visible,
 .js .contact__cta:focus-visible { animation: none; }
 
-/* ---------- Reduced motion: everything is simply there ---------- */
+/* ---------- 8. Fades both ways ---------- */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* Scrolling past: blocks fade out (ease-in) as they slide off the top, and
+   fade back in when you scroll up. Tied to scroll, so it never lags. Only the
+   exit range is animated, so the arrival reveal above still does the entry. */
+@supports (animation-timeline: view()) {
+  .js .reveal,
+  .js [data-rise],
+  .js [data-reveal]:not([data-reveal='image']) {
+    animation: scroll-exit var(--ease-in-quart) forwards;
+    animation-timeline: view();
+    animation-range: exit 15% exit 100%;
+  }
+  @keyframes scroll-exit {
+    from { opacity: 1; }
+    to { opacity: 0; translate: 0 -36px; scale: 0.97; filter: blur(4px); }
+  }
+
+  /* The dark Process band: its black fades up out of the page as you arrive,
+     and back out to white once you have scrolled past it */
+  .process.on-ink {
+    animation: ink-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+  @keyframes ink-in {
+    0% { background-color: var(--paper); }
+    12%, 88% { background-color: #000; }
+    100% { background-color: var(--paper); }
+  }
+}
+
+/* The header fades out as it tucks away (ease-in) and back in as it returns (ease-out) */
+html.js .site-header {
+  transition: transform 650ms var(--ease-out-expo), opacity 500ms var(--ease-out-quart);
+}
+html.js .site-header.is-hidden {
+  opacity: 0;
+  transition: transform 420ms var(--ease-in-quart), opacity 320ms var(--ease-in-quart);
+}
+
+/* Images fade in as they finish loading (scripts/motion.ts adds .is-loaded) */
+.js img[data-fade] { opacity: 0; transition: opacity 900ms var(--ease-out-quart); }
+.js img[data-fade].is-loaded { opacity: 1; }
+
+/* Text links and quiet links: colour and underline fade rather than snap */
+.link-quiet,
+.nav__link,
+.footer a {
+  transition: opacity 260ms var(--ease-out-quart), color 260ms var(--ease-out-quart);
+}
+
+/* The mobile menu items fade in one by one, and fade out together */
+.menu__link { transition: opacity 300ms var(--ease-out-quart); }
+
+/* ---------- Reduced motion: fades stay, movement goes ---------- */
 @media (prefers-reduced-motion: reduce) {
   .js .reveal,
   .js [data-rise],
   .js [data-reveal]:not([data-reveal='image']):not([data-reveal='tile']),
   .js .service .service__items li,
   .js .step .step__num {
-    opacity: 1 !important;
     translate: none !important;
     scale: none !important;
     clip-path: none !important;
@@ -281,10 +353,16 @@
   .js .standards__grid::before,
   .js .step .step__outcome::before { scale: 1 1 !important; }
   .js .site-header,
-  .js .load-in,
+  .js .load-in { animation-name: fade-in !important; }
   .js .hero__cta,
   .js .contact__cta,
   .site-header::after { animation: none !important; }
   .site-header::after { display: none; }
   [data-tilt] { transform: none !important; }
+  @supports (animation-timeline: view()) {
+    @keyframes scroll-exit {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+  }
 }

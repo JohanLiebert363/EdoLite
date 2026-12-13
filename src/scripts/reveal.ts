@@ -1,5 +1,6 @@
 /**
- * Arrival motion, the first time each block enters the viewport.
+ * Arrival motion: blocks fade in as they enter the viewport from below, and
+ * fade out again when you scroll back up past them.
  *
  *   [data-reveal]          rises into place (also ="left", ="scale")
  *   [data-reveal="image"]  a project image settles into its tile
@@ -54,7 +55,10 @@ export function initReveal() {
       for (const entry of entries) {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-in');
-          io.unobserve(entry.target);
+        } else if (entry.boundingClientRect.top > 0) {
+          // Scrolled back up past it: fade it out, so it fades in again on the
+          // way down. (Leaving off the top is handled by the scroll fade in CSS.)
+          entry.target.classList.remove('is-in');
         }
       }
     },

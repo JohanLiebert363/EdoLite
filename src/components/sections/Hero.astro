@@ -162,6 +162,15 @@ const copy = {
   @media (prefers-reduced-motion: reduce) {
     .hero__copy,
     .hero__visual img { animation: none !important; }
+    /* Still fade in, just without the lift, zoom and blur */
+    .hero__word,
+    .hero__sub,
+    .hero__actions,
+    .hero__visual { animation-name: hero-fade !important; }
+    .hero__visual { transform: none !important; }
+  }
+  @keyframes hero-fade {
+    from { opacity: 0; }
   }
 
   @media (max-width: 599px) {
