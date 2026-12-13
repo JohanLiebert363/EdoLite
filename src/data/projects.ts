@@ -197,7 +197,7 @@ export const projects: Project[] = [
       { name: 'White', hex: '#FFFFFF', ink: 'dark' },
     ],
     type_system: [
-      { role: 'Display & text — Poppins', family: 'Preview in the system sans', sample: 'Hello! I’m Edin.', style: 'font-weight:700;letter-spacing:-0.02em' },
+      { role: 'Display & text — Poppins', family: 'Preview in the system sans', sample: 'Hello! This is ECorp.', style: 'font-weight:700;letter-spacing:-0.02em' },
     ],
     overview:
       'Where it started: a one-page portfolio introducing the developer behind EdoLite, with sections for skills, projects and contact.',

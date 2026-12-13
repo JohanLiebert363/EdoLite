@@ -19,13 +19,13 @@ const projects = [
   variant === 'cover' ? (
     <svg viewBox="0 0 1000 800" role="img" aria-label={label} preserveAspectRatio="xMidYMid slice" class="art">
       <rect width="1000" height="800" fill={BG} />
-      <text x="48" y="66" class="brand">Edin Tahiri</text>
+      <text x="48" y="66" class="brand">ECorp</text>
       {['About', 'Skills', 'Projects', 'Contact'].map((t, i) => (
         <text x={640 + i * 82} y="66" class="nav">{t}</text>
       ))}
       <line x1="48" y1="98" x2="952" y2="98" stroke="#fff" stroke-opacity="0.1" />
 
-      <text x="48" y="214" class="hero">Hello! I’m <tspan fill={BLUE}>Edin</tspan>.</text>
+      <text x="48" y="214" class="hero">Hello! This is <tspan fill={BLUE}>ECorp</tspan>.</text>
       <text x="48" y="262" class="sub">Web Developer | Programmer | Designer | Full Stack</text>
 
       {skills.map((s, i) => {
@@ -58,11 +58,11 @@ const projects = [
       <rect width="1600" height="1000" fill="#2A2A2A" />
 
       <Phone x={230} y={150} id="ec-p1" bg={BG}>
-        <text x="24" y="96" class="brand" style="font-size:20px">Edin Tahiri</text>
+        <text x="24" y="96" class="brand" style="font-size:20px">ECorp</text>
         <line x1="334" y1="84" x2="366" y2="84" stroke="#fff" stroke-width="2" />
         <line x1="334" y1="93" x2="366" y2="93" stroke="#fff" stroke-width="2" />
         <text x="24" y="210" class="hero" style="font-size:44px">Hello! I’m</text>
-        <text x="24" y="262" class="hero" style={`font-size:44px;fill:${BLUE}`}>Edin.</text>
+        <text x="24" y="262" class="hero" style={`font-size:44px;fill:${BLUE}`}>ECorp.</text>
         <text x="24" y="306" class="sub" style="font-size:15px">Web Developer | Programmer</text>
         <text x="24" y="328" class="sub" style="font-size:15px">Designer | Full Stack</text>
         <text x="24" y="396" class="h2" style="font-size:22px">About Me</text>
@@ -105,7 +105,7 @@ const projects = [
         <text x="40" y="263" class="card-p" style="font-size:14px;fill:#fff">you@example.com</text>
         <text x="24" y="320" class="sub" style="font-size:13px">Your Message:</text>
         <rect x="24" y="332" width="342" height="150" rx="8" fill={CARD} />
-        <text x="40" y="362" class="card-p" style="font-size:14px;fill:#fff">Hi Edin, I’d like to talk about</text>
+        <text x="40" y="362" class="card-p" style="font-size:14px;fill:#fff">Hi, I’d like to talk about</text>
         <text x="40" y="384" class="card-p" style="font-size:14px;fill:#fff">a new website…</text>
         <rect x="24" y="506" width="342" height="50" rx="8" fill={BLUE} />
         <text x="195" y="537" class="btn" text-anchor="middle">Send</text>
