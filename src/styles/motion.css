@@ -4,7 +4,7 @@
    only with JS on (.js), and with "reduce motion" set it becomes still.
 
    1  Arrival: blocks rise, slide or scale in as they enter the viewport
-   2  Page load: header drops in, .load-in elements cascade
+   2  Page load: .load-in elements cascade
    3  Scroll: a progress line under the header
    4  Headlines: a blue brush stroke paints under the second tone
    5  Tiles: services lift on hover, process numbers spring up
@@ -61,14 +61,10 @@
 .js [data-reveal='title'].is-in { clip-path: inset(-20% -10% -30% -10%); }
 
 /* ---------- 2. Page load ---------- */
-.js .site-header { animation: header-in 900ms var(--spring) backwards; }
-@keyframes header-in {
-  from { opacity: 0; translate: 0 -100%; }
-}
 
 .js .load-in { animation: load-in 1000ms var(--spring) backwards; animation-delay: calc(120ms + var(--i, 0) * 80ms); }
 @keyframes load-in {
-  from { opacity: 0; translate: 0 22px; filter: blur(6px); }
+  from { opacity: 0; translate: 0 22px; }
 }
 
 /* ---------- 3. Scroll progress ---------- */
@@ -288,27 +284,25 @@
 @supports (animation-timeline: view()) {
   .js .reveal,
   .js [data-rise],
-  .js [data-reveal]:not([data-reveal='image']) {
+  .js [data-reveal]:not([data-reveal='image']):not([data-reveal='tile']) {
     animation: scroll-exit var(--ease-in-quart) forwards;
     animation-timeline: view();
     animation-range: exit 15% exit 100%;
   }
   @keyframes scroll-exit {
     from { opacity: 1; }
-    to { opacity: 0; translate: 0 -36px; scale: 0.97; filter: blur(4px); }
+    to { opacity: 0; translate: 0 -24px; }
   }
 
-  /* The dark Process band: its black fades up out of the page as you arrive,
-     and back out to white once you have scrolled past it */
+  /* The dark Process band: its black fades up out of the page as you arrive */
   .process.on-ink {
     animation: ink-in linear both;
     animation-timeline: view();
-    animation-range: entry 0% exit 100%;
+    animation-range: entry 0% entry 45%;
   }
   @keyframes ink-in {
-    0% { background-color: var(--paper); }
-    12%, 88% { background-color: #000; }
-    100% { background-color: var(--paper); }
+    from { background-color: var(--paper); }
+    to { background-color: #000; }
   }
 }
 
@@ -352,7 +346,6 @@ html.js .site-header.is-hidden {
   .js .cs__cta-title em { background-size: 100% 0.28em !important; }
   .js .standards__grid::before,
   .js .step .step__outcome::before { scale: 1 1 !important; }
-  .js .site-header,
   .js .load-in { animation-name: fade-in !important; }
   .js .hero__cta,
   .js .contact__cta,

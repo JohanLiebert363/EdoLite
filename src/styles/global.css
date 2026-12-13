@@ -388,16 +388,16 @@ strong { font-weight: 600; }
    A project tile morphs into its case-study cover; everything else cross-fades. */
 @view-transition { navigation: auto; }
 
-/* The old page fades out and sinks back (ease-in); the new one fades in and
-   rises (ease-out), starting just as the old one is gone */
+/* The old page fades out (ease-in), then the new one fades in (ease-out);
+   its parts rise into place on their own (.load-in, reveals) */
 ::view-transition-old(root) { animation: vt-out 280ms cubic-bezier(0.5, 0, 0.75, 0) both; }
 ::view-transition-new(root) { animation: vt-in 620ms cubic-bezier(0.25, 1, 0.5, 1) 120ms both; }
 ::view-transition-group(*) {
   animation-duration: var(--dur-spring);
   animation-timing-function: var(--spring);
 }
-@keyframes vt-out { to { opacity: 0; scale: 0.985; filter: blur(3px); } }
-@keyframes vt-in { from { opacity: 0; translate: 0 18px; } }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
 
 /* ---------- Theme switch: the new theme spreads from the toggle ---------- */
 .theme-vt *,

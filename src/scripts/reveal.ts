@@ -50,20 +50,27 @@ export function initReveal() {
     return;
   }
 
-  const io = new IntersectionObserver(
+  // Arrive: once a sixth of the block is on screen. No shrunken root margin, so
+  // the last lines of the page (which can never scroll higher) still appear.
+  const arrive = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-in');
-        } else if (entry.boundingClientRect.top > 0) {
-          // Scrolled back up past it: fade it out, so it fades in again on the
-          // way down. (Leaving off the top is handled by the scroll fade in CSS.)
-          entry.target.classList.remove('is-in');
-        }
-      }
+      for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add('is-in');
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
+    { threshold: 0.16 },
   );
+  // Re-arm: only once the block is completely below the screen again, so it
+  // can never fade out while you can see it. Next time it fades in afresh.
+  // (Leaving off the top is the scroll-linked fade in motion.css.)
+  const rearm = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting && entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? innerHeight)) {
+        entry.target.classList.remove('is-in');
+      }
+    }
+  });
 
-  items.forEach((el) => io.observe(el));
+  items.forEach((el) => {
+    arrive.observe(el);
+    if (el.dataset.reveal !== 'tile') rearm.observe(el);
+  });
 }
