@@ -1,0 +1,32 @@
+---
+/**
+ * "›" chevron for in-site links (Apple's "Learn more ›"), and an ↗ arrow for
+ * links that leave the site.
+ */
+interface Props {
+  class?: string;
+  direction?: 'right' | 'up-right' | 'down';
+  size?: number;
+}
+const { class: className, direction = 'right', size = 14 } = Astro.props;
+const rotate = direction === 'down' ? 90 : 0;
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 14 14"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+  style={rotate ? `rotate:${rotate}deg` : undefined}
+>
+  {
+    direction === 'up-right' ? (
+      <path d="M3.5 10.5l7-7M4.75 3.5h5.75v5.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    ) : (
+      <path d="M5 2.5L9.5 7 5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    )
+  }
+</svg>

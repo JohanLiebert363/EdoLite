@@ -1,0 +1,100 @@
+---
+import { getProcess } from '../../data/process';
+import { langFromUrl } from '../../i18n';
+
+const lang = langFromUrl(Astro.url);
+const process = getProcess(lang);
+const copy = {
+  sr: {
+    title: 'Kako radimo.',
+    titleEm: 'Četiri koraka.',
+    aside: 'Svaki se završava nečim što možete da otvorite i proverite. Uvek znate gde je projekat i šta sledi.',
+    outcome: 'Šta dobijate',
+  },
+  en: {
+    title: 'How it works.',
+    titleEm: 'Four steps.',
+    aside: 'Each ends in something you can open and check. You always know where the project stands and what comes next.',
+    outcome: 'What you get',
+  },
+}[lang];
+---
+
+<section class="section process on-ink" id="process" aria-labelledby="process-title">
+  <div class="container">
+    <header class="intro process__head">
+      <h2 id="process-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
+      <p>{copy.aside}</p>
+    </header>
+
+    <ol class="steps" role="list">
+      {
+        process.map((p, i) => (
+          <li class="step" data-rise style={`--rise-delay:${i * 70}`}>
+            <span class="step__num" aria-hidden="true">{i + 1}</span>
+            <h3 class="step__title">{p.title}</h3>
+            <p class="step__text">{p.text}</p>
+            <p class="step__detail">{p.detail}</p>
+            <p class="step__outcome">
+              <span class="label step__outcome-label">{copy.outcome}</span>
+              {p.outcome}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process__head { margin-bottom: var(--s-5); }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--col-gap);
+  }
+  .step {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 0.6rem;
+    padding: clamp(1.5rem, 2.5vw, 2rem);
+    border-radius: var(--r-lg);
+    background: var(--inverse-tile);
+  }
+  .step__num {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.75rem;
+    background: linear-gradient(180deg, #f5f5f7 0%, #6e6e73 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .step__title { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.022em; }
+  .step__text { color: var(--on-ink); font-weight: 500; }
+  .step__detail { color: var(--on-ink-2); font-size: var(--t-small); }
+  .step__outcome {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-on-ink);
+    font-size: var(--t-small);
+    font-weight: 500;
+  }
+  .step__outcome-label { color: var(--accent-bright); }
+
+  @media (max-width: 1099px) {
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 599px) {
+    .steps { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-contrast: more) {
+    .step__num { background: none; color: var(--on-ink); }
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+import Arrow from '../Arrow.astro';
+import { site, siteText } from '../../data/site';
+import { href, langFromUrl } from '../../i18n';
+
+const lang = langFromUrl(Astro.url);
+const { email, phone, location } = site.contact;
+const { responseTime } = siteText[lang];
+const copy = {
+  sr: {
+    t1: 'Imate projekat?',
+    t2: 'Pišite.',
+    emailLabel: 'Email',
+    form: 'Kratak upit u četiri koraka traje oko dva minuta.',
+    cta: 'Popunite upit',
+    write: 'Pošaljite email',
+    reply: `Lični odgovor u roku od ${responseTime}. Bez prodajnih trikova i bez obaveze.`,
+    phone: 'Telefon', studio: 'Studio',
+  },
+  en: {
+    t1: 'Have a project?',
+    t2: 'Write.',
+    emailLabel: 'Email',
+    form: 'A short inquiry in four steps takes about two minutes.',
+    cta: 'Fill in the inquiry',
+    write: 'Send an email',
+    reply: `A personal reply within ${responseTime}. No sales scripts, no obligation.`,
+    phone: 'Phone', studio: 'Studio',
+  },
+}[lang];
+---
+
+<section class="section section--alt contact" id="contact" aria-labelledby="contact-title">
+  <div class="container contact__inner">
+    <h2 id="contact-title" class="display contact__title">{copy.t1} <em>{copy.t2}</em></h2>
+
+    <p class="contact__email">
+      <span class="sr-only">{copy.emailLabel}: </span>
+      <a href={`mailto:${email}`}>{email}</a>
+    </p>
+
+    <div class="contact__actions">
+      <a class="pill" href={href(lang, 'contact')}>{copy.cta}</a>
+      <a class="go" href={`mailto:${email}`}>{copy.write} <Arrow /></a>
+    </div>
+    <p class="contact__form">{copy.form}</p>
+
+    <p class="contact__reply">{copy.reply}</p>
+
+    {
+      (phone || location) && (
+        <dl class="contact__more">
+          {phone && (<div><dt class="label">{copy.phone}</dt><dd><a class="link" href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></dd></div>)}
+          {location && (<div><dt class="label">{copy.studio}</dt><dd>{location}</dd></div>)}
+        </dl>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .contact__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .contact__title { font-size: clamp(2.75rem, 7vw, 5.5rem); letter-spacing: -0.035em; }
+
+  .contact__email {
+    margin-top: var(--s-3);
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 3.6vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.024em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .contact__email a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color var(--dur-fast) linear;
+  }
+  @media (hover: hover) {
+    .contact__email a:hover { text-decoration-color: currentColor; }
+  }
+
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: var(--s-4);
+  }
+  .contact__actions .pill { min-height: 52px; padding-inline: 1.75rem; }
+  .contact__form { margin-top: 0.75rem; font-size: var(--t-small); color: var(--ink-3); }
+
+  .contact__reply {
+    margin-top: var(--s-4);
+    max-width: 40ch;
+    font-size: var(--t-small);
+    color: var(--ink-3);
+  }
+  .contact__more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 3rem;
+    margin-top: var(--s-3);
+  }
+  .contact__more dt { color: var(--ink-3); }
+</style>

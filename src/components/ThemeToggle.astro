@@ -1,0 +1,78 @@
+---
+import { langFromUrl } from '../i18n';
+const label = langFromUrl(Astro.url) === 'sr' ? 'Tamna tema' : 'Dark theme';
+/**
+ * Light/dark switch. The icon is a disc whose filled half turns over on a spring;
+ * the page itself switches with a circular reveal that spreads from this button.
+ */
+---
+
+<button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
+  <span class="sr-only">{label}</span>
+  <svg class="theme-toggle__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+    <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path class="theme-toggle__half" d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor" />
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink-2);
+    transition: color 200ms var(--ease-out), transform var(--dur-ui) var(--spring);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    .theme-toggle:hover { color: var(--ink); }
+  }
+  .theme-toggle:active { transform: scale(0.9); transition-duration: 80ms; }
+
+  .theme-toggle__half {
+    transform-origin: 10px 10px;
+    transition: transform 700ms var(--spring);
+  }
+  :global([data-theme='dark']) .theme-toggle__half { transform: rotate(180deg); }
+</style>
+
+<script>
+  type Theme = 'light' | 'dark';
+  const api = (window as unknown as { __theme?: { apply: (t: Theme, persist?: boolean) => void } }).__theme;
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const sync = () => {
+    const dark = root.dataset.theme === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(dark)));
+  };
+  sync();
+  document.addEventListener('themechange', sync);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!api) return;
+      const next: Theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      const commit = () => api.apply(next, true);
+
+      if (!('startViewTransition' in document) || reduced.matches) {
+        commit();
+        return;
+      }
+
+      // Reveal from the button's centre, sized to reach the farthest corner.
+      const r = btn.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.style.setProperty('--vt-x', `${x}px`);
+      root.style.setProperty('--vt-y', `${y}px`);
+      root.style.setProperty('--vt-r', `${radius}px`);
+      root.classList.add('theme-vt');
+
+      const vt = document.startViewTransition(commit);
+      vt.finished.finally(() => root.classList.remove('theme-vt'));
+    });
+  });
+</script>

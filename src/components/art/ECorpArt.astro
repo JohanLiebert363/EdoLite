@@ -1,0 +1,133 @@
+---
+import Phone from './Phone.astro';
+interface Props { variant?: 'cover' | 'screens'; label: string }
+const { variant = 'cover', label } = Astro.props;
+
+const BG = '#1E1E1E';
+const CARD = '#3A3A3A';
+const BLUE = '#60B8FF';
+
+const skills = ['HTML', 'CSS', 'JavaScript', 'Python', 'React', 'C++', 'C'];
+const projects = [
+  ['TerminalOS', 'A user-friendly tool for', 'programming and daily use.'],
+  ['Disto', 'A safe, user-friendly', 'messaging app.'],
+  ['Portfolio Website', 'A personal site to show', 'projects and skills.'],
+];
+---
+
+{
+  variant === 'cover' ? (
+    <svg viewBox="0 0 1000 800" role="img" aria-label={label} preserveAspectRatio="xMidYMid slice" class="art">
+      <rect width="1000" height="800" fill={BG} />
+      <text x="48" y="66" class="brand">Edin Tahiri</text>
+      {['About', 'Skills', 'Projects', 'Contact'].map((t, i) => (
+        <text x={640 + i * 82} y="66" class="nav">{t}</text>
+      ))}
+      <line x1="48" y1="98" x2="952" y2="98" stroke="#fff" stroke-opacity="0.1" />
+
+      <text x="48" y="214" class="hero">Hello! I’m <tspan fill={BLUE}>Edin</tspan>.</text>
+      <text x="48" y="262" class="sub">Web Developer | Programmer | Designer | Full Stack</text>
+
+      {skills.map((s, i) => {
+        const x = [48, 132, 210, 344, 452, 548, 624][i];
+        const w = [70, 64, 120, 94, 82, 62, 44][i];
+        return (
+          <g>
+            <rect x={x} y="306" width={w} height="40" rx="20" fill="none" stroke={BLUE} stroke-opacity="0.7" />
+            <text x={x + w / 2} y="332" class="chip" text-anchor="middle">{s}</text>
+          </g>
+        );
+      })}
+
+      <text x="48" y="430" class="h2">Projects</text>
+      {projects.map(([t, a, b], i) => (
+        <g>
+          <rect x={48 + i * 306} y="462" width="290" height="270" rx="12" fill={CARD} />
+          <rect x={48 + i * 306} y="462" width="290" height="110" rx="12" fill="#2C2C2C" />
+          <rect x={48 + i * 306} y="560" width="290" height="12" fill="#2C2C2C" />
+          <text x={72 + i * 306} y="526" class="code">{'</>'}</text>
+          <text x={72 + i * 306} y="616" class="card-t">{t}</text>
+          <text x={72 + i * 306} y="648" class="card-p">{a}</text>
+          <text x={72 + i * 306} y="672" class="card-p">{b}</text>
+          <text x={72 + i * 306} y="710" class="link">View Project →</text>
+        </g>
+      ))}
+    </svg>
+  ) : (
+    <svg viewBox="0 0 1600 1000" role="img" aria-label={label} preserveAspectRatio="xMidYMid slice" class="art">
+      <rect width="1600" height="1000" fill="#2A2A2A" />
+
+      <Phone x={230} y={150} id="ec-p1" bg={BG}>
+        <text x="24" y="96" class="brand" style="font-size:20px">Edin Tahiri</text>
+        <line x1="334" y1="84" x2="366" y2="84" stroke="#fff" stroke-width="2" />
+        <line x1="334" y1="93" x2="366" y2="93" stroke="#fff" stroke-width="2" />
+        <text x="24" y="210" class="hero" style="font-size:44px">Hello! I’m</text>
+        <text x="24" y="262" class="hero" style={`font-size:44px;fill:${BLUE}`}>Edin.</text>
+        <text x="24" y="306" class="sub" style="font-size:15px">Web Developer | Programmer</text>
+        <text x="24" y="328" class="sub" style="font-size:15px">Designer | Full Stack</text>
+        <text x="24" y="396" class="h2" style="font-size:22px">About Me</text>
+        {[300, 330, 270, 316, 240].map((w, i) => (
+          <rect x="24" y={414 + i * 20} width={w} height="8" rx="4" fill="#fff" opacity="0.18" />
+        ))}
+        <text x="24" y="560" class="h2" style="font-size:22px">Skills</text>
+        {skills.slice(0, 5).map((s, i) => {
+          const x = [24, 96, 160, 270, 352][i];
+          const w = [62, 54, 100, 72, 0][i];
+          return w ? (
+            <g>
+              <rect x={x} y="580" width={w} height="34" rx="17" fill="none" stroke={BLUE} stroke-opacity="0.7" />
+              <text x={x + w / 2} y="602" class="chip" style="font-size:13px" text-anchor="middle">{s}</text>
+            </g>
+          ) : null;
+        })}
+      </Phone>
+
+      <Phone x={630} y={110} id="ec-p2" bg={BG}>
+        <text x="24" y="110" class="h2" style="font-size:30px">Projects</text>
+        {projects.map(([t, a, b], i) => (
+          <g>
+            <rect x="24" y={138 + i * 212} width="342" height="192" rx="12" fill={CARD} />
+            <text x="44" y={184 + i * 212} class="code" style="font-size:22px">{'</>'}</text>
+            <text x="44" y={226 + i * 212} class="card-t" style="font-size:20px">{t}</text>
+            <text x="44" y={254 + i * 212} class="card-p" style="font-size:14px">{a}</text>
+            <text x="44" y={274 + i * 212} class="card-p" style="font-size:14px">{b}</text>
+            <text x="44" y={308 + i * 212} class="link" style="font-size:14px">View Project →</text>
+          </g>
+        ))}
+      </Phone>
+
+      <Phone x={1030} y={150} id="ec-p3" bg={BG}>
+        <text x="24" y="110" class="h2" style="font-size:30px">Contact</text>
+        <text x="24" y="146" class="sub" style="font-size:14px">Feel free to reach out by email</text>
+        <text x="24" y="166" class="sub" style="font-size:14px">or connect on social media.</text>
+        <text x="24" y="222" class="sub" style="font-size:13px">Your Email:</text>
+        <rect x="24" y="234" width="342" height="46" rx="8" fill={CARD} />
+        <text x="40" y="263" class="card-p" style="font-size:14px;fill:#fff">you@example.com</text>
+        <text x="24" y="320" class="sub" style="font-size:13px">Your Message:</text>
+        <rect x="24" y="332" width="342" height="150" rx="8" fill={CARD} />
+        <text x="40" y="362" class="card-p" style="font-size:14px;fill:#fff">Hi Edin, I’d like to talk about</text>
+        <text x="40" y="384" class="card-p" style="font-size:14px;fill:#fff">a new website…</text>
+        <rect x="24" y="506" width="342" height="50" rx="8" fill={BLUE} />
+        <text x="195" y="537" class="btn" text-anchor="middle">Send</text>
+        <rect x="24" y="580" width="342" height="54" rx="8" fill="none" stroke={BLUE} stroke-opacity="0.6" />
+        <text x="44" y="613" class="card-p" style={`font-size:14px;fill:${BLUE}`}>Message received! Thank you.</text>
+        <text x="24" y="690" class="sub" style="font-size:12px">POST /api/contact  →  200 OK</text>
+      </Phone>
+    </svg>
+  )
+}
+
+<style>
+  .art { width: 100%; height: 100%; }
+  .brand { font: 700 24px var(--font-sans); fill: #fff; }
+  .nav { font: 500 16px var(--font-sans); fill: #d0d0d0; }
+  .hero { font: 700 72px var(--font-sans); letter-spacing: -2px; fill: #fff; }
+  .sub { font: 400 20px var(--font-sans); fill: #bdbdbd; }
+  .chip { font: 500 15px var(--font-sans); fill: #fff; }
+  .h2 { font: 700 30px var(--font-sans); fill: #fff; }
+  .code { font: 600 30px var(--font-mono); fill: #60b8ff; }
+  .card-t { font: 700 22px var(--font-sans); fill: #fff; }
+  .card-p { font: 400 16px var(--font-sans); fill: #bdbdbd; }
+  .link { font: 600 16px var(--font-sans); fill: #60b8ff; }
+  .btn { font: 700 16px var(--font-sans); fill: #1e1e1e; }
+</style>

@@ -1,0 +1,124 @@
+---
+import Phone from './Phone.astro';
+interface Props { variant?: 'cover' | 'screens'; label: string }
+const { variant = 'cover', label } = Astro.props;
+
+const CREAM = '#F8F5F0';
+const NIGHT = '#12172A';
+const PLUM = '#463681';
+const BLUE = '#4A6299';
+const PEACH = '#E7A99A';
+const INK = '#1E161D';
+
+const strip = 'RESTAURANTS  /  CAFÉS  /  SALONS  /  GYMS  /  SHOPS  /  MECHANICS  /  RESTAURANTS  /  CAFÉS';
+const steps = [
+  ['01', 'Contact us', 'Tell us about your business in a'],
+  ['02', 'We design', 'A site built around what makes'],
+  ['03', 'You approve', 'Review it, ask for changes, make'],
+  ['04', 'We launch', 'Your site goes live, and your'],
+];
+const faq = ['Do I need to write the content?', 'What if I need changes later?', 'Do you handle hosting?'];
+---
+
+{
+  variant === 'cover' ? (
+    <svg viewBox="0 0 800 1000" role="img" aria-label={label} preserveAspectRatio="xMidYMid slice" class="art">
+      <rect width="800" height="1000" fill={CREAM} />
+      <text x="48" y="78" class="logo">Stonewell</text>
+      <rect x="560" y="48" width="192" height="44" rx="22" fill={NIGHT} />
+      <text x="656" y="76" class="btn" text-anchor="middle">Get Your Website</text>
+
+      <text x="48" y="202" class="mono" style={`fill:${PLUM}`}>Web design for local business</text>
+      <text x="48" y="282" class="title">Websites that make</text>
+      <text x="48" y="358" class="title">people trust you</text>
+      <text x="48" y="434" class="title italic">before they visit.</text>
+      <text x="48" y="492" class="p">Fast, professional websites for restaurants,</text>
+      <text x="48" y="520" class="p">cafés, shops and salons, done in weeks.</text>
+      <rect x="48" y="560" width="236" height="56" rx="28" fill={NIGHT} />
+      <text x="166" y="594" class="btn" text-anchor="middle">Get Your Website →</text>
+      <text x="306" y="594" class="mono" style="fill:#726876">No templates. No jargon.</text>
+
+      <rect x="0" y="680" width="800" height="68" fill={NIGHT} />
+      <text x="24" y="722" class="mono" style={`fill:${CREAM};font-size:15px`}>{strip}</text>
+
+      {[['01', 'Website Design'], ['02', 'Mobile Optimization'], ['03', 'Fast Performance'], ['04', 'SEO Ready']].map(([n, t], i) => (
+        <g>
+          <line x1={48 + (i % 2) * 360} y1={800 + Math.floor(i / 2) * 84} x2={392 + (i % 2) * 360} y2={800 + Math.floor(i / 2) * 84} stroke={INK} stroke-opacity="0.12" />
+          <text x={48 + (i % 2) * 360} y={840 + Math.floor(i / 2) * 84} class="mono" style={`fill:${BLUE}`}>{n}</text>
+          <text x={92 + (i % 2) * 360} y={842 + Math.floor(i / 2) * 84} class="h">{t}</text>
+        </g>
+      ))}
+    </svg>
+  ) : (
+    <svg viewBox="0 0 1600 1000" role="img" aria-label={label} preserveAspectRatio="xMidYMid slice" class="art">
+      <rect width="1600" height="1000" fill={NIGHT} />
+
+      <Phone x={230} y={150} id="st-p1" bg={CREAM}>
+        <text x="24" y="94" class="logo" style="font-size:24px">Stonewell</text>
+        <line x1="334" y1="82" x2="366" y2="82" stroke={INK} stroke-width="2" />
+        <line x1="334" y1="91" x2="366" y2="91" stroke={INK} stroke-width="2" />
+        <text x="24" y="170" class="mono" style={`fill:${PLUM};font-size:11px`}>Web design for local business</text>
+        <text x="24" y="226" class="title" style="font-size:42px">Websites that</text>
+        <text x="24" y="272" class="title" style="font-size:42px">make people</text>
+        <text x="24" y="318" class="title" style="font-size:42px">trust you before</text>
+        <text x="24" y="364" class="title italic" style="font-size:42px">they visit.</text>
+        <text x="24" y="410" class="p" style="font-size:15px">Fast, professional websites for</text>
+        <text x="24" y="432" class="p" style="font-size:15px">restaurants, cafés, shops and salons.</text>
+        <rect x="24" y="464" width="342" height="54" rx="27" fill={NIGHT} />
+        <text x="195" y="497" class="btn" text-anchor="middle">Get Your Website →</text>
+        <rect x="0" y="560" width="390" height="52" fill={NIGHT} />
+        <text x="16" y="592" class="mono" style={`fill:${CREAM};font-size:12px`}>{strip}</text>
+        <rect x="24" y="642" width="342" height="150" rx="14" fill={PEACH} />
+        <text x="44" y="684" class="mono" style="font-size:11px;fill:#1E161D">01 · Website Design</text>
+        <text x="44" y="724" class="title" style="font-size:26px">A site built around your</text>
+        <text x="44" y="756" class="title" style="font-size:26px">business, not a template.</text>
+      </Phone>
+
+      <Phone x={630} y={110} id="st-p2" bg={CREAM}>
+        <text x="24" y="96" class="mono" style={`fill:${PLUM};font-size:11px`}>How it works</text>
+        <text x="24" y="150" class="title" style="font-size:38px">Four steps.</text>
+        <text x="24" y="194" class="title italic" style="font-size:38px">No surprises.</text>
+        {steps.map(([n, t, d], i) => (
+          <g>
+            <line x1="24" y1={232 + i * 128} x2="366" y2={232 + i * 128} stroke={INK} stroke-opacity="0.12" />
+            <text x="24" y={276 + i * 128} class="mono" style={`fill:${BLUE};font-size:13px`}>{n}</text>
+            <text x="70" y={278 + i * 128} class="h" style="font-size:20px">{t}</text>
+            <text x="70" y={306 + i * 128} class="p" style="font-size:14px">{d}</text>
+            <rect x="70" y={318 + i * 128} width={150 + (i % 3) * 30} height="8" rx="4" fill={INK} opacity="0.1" />
+          </g>
+        ))}
+      </Phone>
+
+      <Phone x={1030} y={150} id="st-p3" bg={CREAM}>
+        <text x="24" y="96" class="mono" style={`fill:${PLUM};font-size:11px`}>Questions</text>
+        <text x="24" y="150" class="title" style="font-size:36px">Everything you were</text>
+        <text x="24" y="192" class="title italic" style="font-size:36px">about to ask.</text>
+        <rect x="24" y="226" width="342" height="170" rx="14" fill="#fff" stroke={INK} stroke-opacity="0.1" />
+        <text x="44" y="266" class="h" style="font-size:17px">How long does it take?</text>
+        <text x="344" y="266" class="h" text-anchor="end" style="font-size:20px">−</text>
+        <text x="44" y="306" class="p" style="font-size:14px">Most sites go live within two to</text>
+        <text x="44" y="328" class="p" style="font-size:14px">three weeks from our first call.</text>
+        {faq.map((q, i) => (
+          <g>
+            <line x1="24" y1={436 + i * 72} x2="366" y2={436 + i * 72} stroke={INK} stroke-opacity="0.12" />
+            <text x="24" y={478 + i * 72} class="h" style="font-size:16px">{q}</text>
+            <text x="366" y={478 + i * 72} class="h" text-anchor="end" style="font-size:20px">+</text>
+          </g>
+        ))}
+        <rect x="24" y="740" width="342" height="54" rx="27" fill={NIGHT} />
+        <text x="195" y="773" class="btn" text-anchor="middle">Get Your Website →</text>
+      </Phone>
+    </svg>
+  )
+}
+
+<style>
+  .art { width: 100%; height: 100%; }
+  .logo { font: 400 32px var(--font-serif); fill: #1e161d; }
+  .title { font: 400 68px var(--font-serif); letter-spacing: -1px; fill: #1e161d; }
+  .italic { font-style: italic; fill: #463681; }
+  .p { font: 400 19px var(--font-sans); fill: #726876; }
+  .h { font: 600 19px var(--font-sans); fill: #1e161d; }
+  .btn { font: 600 15px var(--font-sans); fill: #f8f5f0; }
+  .mono { font: 500 13px var(--font-mono); letter-spacing: 1px; text-transform: uppercase; }
+</style>

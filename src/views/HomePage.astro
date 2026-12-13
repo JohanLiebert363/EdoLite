@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import Work from '../components/sections/Work.astro';
+import Services from '../components/sections/Services.astro';
+import Process from '../components/sections/Process.astro';
+import About from '../components/sections/About.astro';
+import Contact from '../components/sections/Contact.astro';
+import { getServices } from '../data/services';
+import { langFromUrl, langMeta } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'TAHIRI',
+  url: Astro.site?.toString(),
+  inLanguage: langMeta[lang].htmlLang,
+  about: getServices(lang).map((s) => ({ '@type': 'Service', name: s.title, description: s.summary })),
+};
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <Hero />
+  <Work />
+  <Services />
+  <Process />
+  <About />
+  <Contact />
+</BaseLayout>

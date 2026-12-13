@@ -1,0 +1,127 @@
+---
+// Type is the platform's system face (SF Pro on Apple devices); nothing to download.
+// Serif used only inside project mockups (downloaded only when a mockup renders it).
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/global.css';
+
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { site, siteText } from '../data/site';
+import { langFromUrl, langMeta, langs, switchPath } from '../i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | null;
+}
+
+const lang = langFromUrl(Astro.url);
+const text = siteText[lang];
+
+const {
+  title,
+  description = text.description,
+  image = site.ogImage,
+  type = 'website',
+  noindex = false,
+  jsonLd = null,
+} = Astro.props;
+
+const fullTitle = title ? `${title} — ${site.name}` : text.title;
+const alternates = langs.map((l) => ({ lang: l, href: new URL(switchPath(Astro.url.pathname, l), Astro.site) }));
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: site.name,
+  description: text.description,
+  url: Astro.site?.toString(),
+  email: site.contact.email,
+  logo: new URL('/favicon.svg', Astro.site).toString(),
+  knowsAbout: ['Web design', 'Web development', 'UI/UX design', 'Website maintenance'],
+};
+---
+
+<!doctype html>
+<html lang={langMeta[lang].htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={langMeta[a.lang].htmlLang} href={a.href} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={alternates[0].href} />}
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Theme is resolved before first paint: a saved choice wins, otherwise the system setting. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        const system = window.matchMedia('(prefers-color-scheme: dark)');
+        const saved = () => {
+          try { const t = localStorage.getItem('theme'); return t === 'dark' || t === 'light' ? t : null; } catch { return null; }
+        };
+        const apply = (theme, persist) => {
+          root.dataset.theme = theme;
+          if (meta) meta.content = theme === 'dark' ? '#000000' : '#ffffff';
+          if (persist) { try { localStorage.setItem('theme', theme); } catch {} }
+          document.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
+        };
+        apply(saved() || (system.matches ? 'dark' : 'light'));
+        system.addEventListener('change', (e) => { if (!saved()) apply(e.matches ? 'dark' : 'light'); });
+        window.__theme = { apply };
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- Open Graph / social -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`TAHIRI — ${text.descriptor}`} />
+    <meta property="og:locale" content={langMeta[lang].ogLocale} />
+    {langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={langMeta[l].ogLocale} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{lang === 'sr' ? 'Preskoči na sadržaj' : 'Skip to content'}</a>
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+
+    <script>
+      import { initReveal } from '../scripts/reveal';
+      initReveal();
+    </script>
+  </body>
+</html>

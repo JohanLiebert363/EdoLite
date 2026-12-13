@@ -1,0 +1,489 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectArt from '../components/art/ProjectArt.astro';
+import Button from '../components/Button.astro';
+import Arrow from '../components/Arrow.astro';
+import { getProjects, getNextProject, type Project } from '../data/projects';
+import { href, langFromUrl, sectionHref, workHref } from '../i18n';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const next = getNextProject(getProjects(lang), project.slug);
+const t = {
+  sr: {
+    work: 'Radovi', breadcrumb: 'Putanja', concept: 'Pogledajte koncept', live: 'Posetite sajt', source: 'Kod na GitHub-u',
+    newTab: '(otvara se u novoj kartici)', industry: 'Oblast', project: 'Projekat', services: 'Usluge', language: 'Jezik', year: 'Godina',
+    cover: `Ilustracija početne strane sajta ${project.name}.`, about: 'O ovom projektu', l1: 'Projekat', audience: 'Publika',
+    l2: 'Pristup', screens: `Tri ekrana sa telefona za ${project.name}.`, l3: 'Ključne funkcije', l4: 'Dizajn sistem', l5: 'Napravljeno pomoću',
+    nextNav: 'Sledeći projekat', next: 'Sledeći projekat', cta1: 'Vaš posao,', cta2: 'urađen kako treba.',
+    ctaText: 'Svaki projekat ovde počeo je istim pitanjima koja ćemo postaviti i o vašem.', start: 'Započnite projekat',
+    desc: (c: boolean) => (c ? 'Sopstveni koncept' : 'Studija slučaja') + ' studija TAHIRI.',
+    genre: (c: boolean) => (c ? 'Koncept dizajna sajta' : 'Sajt'),
+  },
+  en: {
+    work: 'Work', breadcrumb: 'Breadcrumb', concept: 'View the concept', live: 'Visit the live site', source: 'Source on GitHub',
+    newTab: '(opens in a new tab)', industry: 'Industry', project: 'Project', services: 'Services', language: 'Language', year: 'Year',
+    cover: `Illustration of the ${project.name} homepage.`, about: 'About this project', l1: 'The project', audience: 'Audience',
+    l2: 'Approach', screens: `Three mobile screens from ${project.name}.`, l3: 'Key features', l4: 'Design system', l5: 'Built with',
+    nextNav: 'Next project', next: 'Next project', cta1: 'Your business,', cta2: 'done properly.',
+    ctaText: 'Every project here started from the same questions we’ll ask about yours.', start: 'Start a project',
+    desc: (c: boolean) => (c ? 'A self-initiated concept' : 'A case study') + ' by TAHIRI.',
+    genre: (c: boolean) => (c ? 'Website design concept' : 'Website'),
+  },
+}[lang];
+const [w, h] = project.ratio;
+const [nw, nh] = next.ratio;
+const isConcept = project.status === 'concept';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: `${project.name} — ${project.type}`,
+  abstract: project.summary,
+  genre: t.genre(isConcept),
+  creator: { '@type': 'Organization', name: 'TAHIRI' },
+  dateCreated: project.year.slice(0, 4),
+  inLanguage: project.language,
+  url: new URL(workHref(lang, project.slug), Astro.site).toString(),
+  ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
+};
+---
+
+<BaseLayout
+  title={`${project.name} — ${project.type}`}
+  description={`${project.summary} ${t.desc(isConcept)}`}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <article class="cs">
+    <header class="container cs__head">
+      <nav aria-label={t.breadcrumb} class="cs__crumbs label load-in" style="--i:0">
+        <ol role="list">
+          <li><a href={sectionHref(lang, 'work')} class="link">{t.work}</a></li>
+          <li aria-current="page">{project.name}</li>
+        </ol>
+      </nav>
+
+      <p class:list={['cs__badge label load-in', `cs__badge--${project.status}`]} style="--i:1"><span aria-hidden="true"></span>{project.statusLabel}</p>
+      <h1 class="display cs__title load-in" style="--i:2">{project.name}</h1>
+
+      <div class="grid cs__intro">
+        <div class="cs__lead load-in" style="--i:3">
+          <p class="lede cs__summary">{project.summary}</p>
+          <div class="cs__links">
+            {
+              project.liveUrl && (
+                <Button href={project.liveUrl} target="_blank" rel="noopener" arrow={false}>
+                  {isConcept ? t.concept : t.live}
+                  <Arrow direction="up-right" class="btn__arrow" />
+                  <span class="sr-only">{t.newTab}</span>
+                </Button>
+              )
+            }
+            <Button href={project.sourceUrl} target="_blank" rel="noopener" variant="secondary" arrow={false}>
+              {t.source}
+              <Arrow direction="up-right" class="btn__arrow" />
+              <span class="sr-only">{t.newTab}</span>
+            </Button>
+          </div>
+        </div>
+        <dl class="cs__meta">
+          {
+            [
+              [t.industry, project.industry],
+              [t.project, project.type],
+              [t.services, project.services.join(', ')],
+              [t.language, project.language],
+              [t.year, project.year],
+            ].map(([k, v], i) => (
+              <div class="load-in" style={`--i:${4 + i}`}><dt class="label">{k}</dt><dd>{v}</dd></div>
+            ))
+          }
+        </dl>
+      </div>
+    </header>
+
+    <figure class="cs__cover" style={`--panel:${project.panel}`}>
+      <div class="cs__frame" style={`--r:${w / h}; aspect-ratio:${w}/${h}; view-transition-name: project-${project.slug}`}>
+        <ProjectArt project={project} />
+      </div>
+      <figcaption class="sr-only">{t.cover}</figcaption>
+    </figure>
+
+    <div class="container">
+      {
+        project.note && (
+          <aside class="cs__notice" aria-label={t.about} data-reveal>
+            <p class="label cs__notice-tag">{t.about}</p>
+            <p>{project.note}</p>
+          </aside>
+        )
+      }
+
+      <section class="grid cs__block" aria-labelledby="overview-title">
+        <p class="label cs__label" data-reveal="left"><span>01</span> {t.l1}</p>
+        <div class="cs__content">
+          <h2 id="overview-title" class="cs__h2" data-reveal>{project.overview}</h2>
+          <div class="cs__audience" data-reveal>
+            <p class="label">{t.audience}</p>
+            <p>{project.audience}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid cs__block" aria-labelledby="approach-title">
+        <p class="label cs__label" data-reveal="left"><span>02</span> {t.l2}</p>
+        <div class="cs__content">
+          <h2 id="approach-title" class="sr-only">{t.l2}</h2>
+          <ol class="cs__approach" role="list" data-reveal-group="90">
+            {
+              project.approach.map((para, i) => (
+                <li data-reveal>
+                  <span class="label">{String(i + 1).padStart(2, '0')}</span>
+                  <p>{para}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <figure class="cs__screens defer-render" style={`--panel:${project.panel}`} data-reveal="image">
+      <div class="cs__screens-art">
+        <ProjectArt project={project} variant="screens" />
+      </div>
+      <figcaption class="sr-only">{t.screens}</figcaption>
+    </figure>
+
+    <div class="container">
+      <section class="grid cs__block defer-render" aria-labelledby="features-title">
+        <p class="label cs__label" data-reveal="left"><span>03</span> {t.l3}</p>
+        <div class="cs__content">
+          <h2 id="features-title" class="sr-only">{t.l3}</h2>
+          <ul class="decisions" role="list" data-reveal-group="90">
+            {
+              project.features.map((d) => (
+                <li class="decision" data-reveal>
+                  <h3>{d.title}</h3>
+                  <p>{d.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="grid cs__block defer-render" aria-labelledby="system-title">
+        <p class="label cs__label" data-reveal="left"><span>04</span> {t.l4}</p>
+        <div class="cs__content">
+          <h2 id="system-title" class="sr-only">{t.l4}</h2>
+          <ul class="swatches" role="list" data-reveal-group="70">
+            {
+              project.palette.map((c) => (
+                <li class:list={['swatch', `swatch--${c.ink}`]} style={`--c:${c.hex}`} data-reveal="scale">
+                  <span class="swatch__name">{c.name}</span>
+                  <span class="swatch__hex mono">{c.hex}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="specimens" role="list">
+            {
+              project.type_system.map((t) => (
+                <li class="specimen" data-reveal>
+                  <div class="specimen__meta label">
+                    <span>{t.role}</span>
+                    <span>{t.family}</span>
+                  </div>
+                  <p class="specimen__sample" style={t.style}>{t.sample}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="grid cs__block defer-render" aria-labelledby="stack-title">
+        <p class="label cs__label" data-reveal="left"><span>05</span> {t.l5}</p>
+        <div class="cs__content">
+          <h2 id="stack-title" class="sr-only">{t.l5}</h2>
+          <ul class="demonstrates" role="list" data-reveal-group="70">
+            {
+              project.stack.map((d) => (
+                <li data-reveal="left">
+                  <Arrow />
+                  {d}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <nav class="container cs__next defer-render" aria-label={t.nextNav} data-reveal>
+      <a href={workHref(lang, next.slug)} class="next" data-astro-prefetch>
+        <span class="next__text">
+          <span class="label next__label">{t.next} — {next.index}</span>
+          <span class="display next__name">{next.name}</span>
+          <span class="next__industry">{next.industry} · {next.type}</span>
+        </span>
+        <span class="next__thumb" style={`aspect-ratio:${nw}/${nh}; view-transition-name: project-${next.slug}`}>
+          <ProjectArt project={next} />
+        </span>
+      </a>
+    </nav>
+
+    <section class="on-ink cs__cta defer-render" aria-labelledby="cta-title">
+      <div class="container cs__cta-inner">
+        <h2 id="cta-title" class="display cs__cta-title" data-reveal="title">
+          {t.cta1} <span class="accent-word">{t.cta2}</span>
+        </h2>
+        <div class="cs__cta-actions" data-reveal style="--reveal-delay:120">
+          <p class="lede muted">{t.ctaText}</p>
+          <Button href={href(lang, 'contact')} variant="inverse" size="lg">{t.start}</Button>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .cs__head { padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4rem)); }
+  .cs__crumbs ol { display: flex; gap: 0.5rem; color: var(--ink-2); }
+  .cs__crumbs li + li::before { content: '/'; margin-right: 0.5rem; color: var(--ink-3); }
+  .cs__crumbs ol { align-items: center; }
+  .cs__crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .cs__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .cs__badge span { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); }
+  .cs__badge--live span { border-radius: 50%; background: var(--live); }
+
+  .cs__title {
+    margin-top: 1rem;
+    font-size: clamp(3rem, 10vw, 8rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    animation: cs-rise 1000ms var(--spring) both;
+  }
+  @keyframes cs-rise { from { opacity: 0; transform: translateY(18px); } }
+
+  .cs__intro { margin-top: clamp(2rem, 4vw, 3.5rem); row-gap: 2rem; align-items: start; }
+  .cs__lead { grid-column: 1 / span 6; display: grid; gap: 2rem; align-content: start; }
+  .cs__summary { max-width: 34ch; }
+  .cs__links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .cs__meta { grid-column: 8 / -1; padding: 0.5rem 1.5rem; border-radius: var(--r-md); background: var(--surface); }
+  .cs__meta div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .cs__meta div:last-child { border-bottom: 0; }
+  .cs__meta dt { color: var(--ink-3); }
+  .cs__meta dd { font-weight: 500; font-size: 0.9375rem; }
+
+  .cs__cover {
+    margin: clamp(3rem, 6vw, 5rem) auto 0;
+    width: calc(100% - var(--gutter) * 2);
+    max-width: var(--page-wide);
+    padding: clamp(1.25rem, 5vw, 5rem) var(--gutter);
+    border-radius: var(--r-lg);
+    background: var(--panel);
+    display: grid;
+    place-items: center;
+  }
+  .cs__frame {
+    position: relative;
+    width: min(100%, var(--page-max), calc(82svh * var(--r)));
+    overflow: hidden;
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-lift);
+  }
+  .cs__frame :global(svg) { position: absolute; inset: 0; }
+
+  .cs__notice {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    gap: 1rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: 1.25rem 0;
+    border-block: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+  }
+  .cs__notice p:last-child { max-width: 70ch; }
+  .cs__notice-tag { color: var(--ink); }
+
+  .cs__block {
+    padding-top: clamp(4rem, 9vw, 7.5rem);
+    row-gap: 1.5rem;
+  }
+  .cs__label { grid-column: 1 / span 3; color: var(--ink-2); padding-top: 0.5rem; }
+  .cs__label span { color: var(--ink-3); margin-right: 0.75rem; font-variant-numeric: tabular-nums; }
+  .cs__content { grid-column: 4 / -1; display: grid; gap: 2.5rem; }
+  .cs__h2 {
+    font-size: var(--t-2);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    max-width: 28em;
+  }
+  .cs__audience {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    max-width: 52rem;
+  }
+  .cs__audience .label { color: var(--ink); padding-top: 0.25em; }
+
+  .cs__approach { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .cs__approach li {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cs__approach .label { color: var(--ink-3); padding-top: 0.45em; }
+  .cs__approach p { font-size: 1.1875rem; line-height: 1.55; max-width: 52ch; }
+
+  .cs__screens {
+    margin: clamp(5rem, 10vw, 8rem) auto 0;
+    width: calc(100% - var(--gutter) * 2);
+    max-width: var(--page-wide);
+    border-radius: var(--r-lg);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .cs__screens-art {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    aspect-ratio: 16 / 10;
+  }
+  .cs__screens-art :global(svg) { width: 100%; height: 100%; }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 3 / 4;
+    padding: 1rem;
+    border-radius: var(--r-md);
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+  .swatch--dark { color: #1d1d1f; }
+  .swatch--light { color: #f5f5f7; }
+  .swatch__name { font-weight: 600; }
+  .swatch__hex { opacity: 0.85; }
+
+  .specimens { display: grid; border-top: 1px solid var(--line); }
+  .specimen { padding: 1.5rem 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.75rem; }
+  .specimen__meta { display: flex; justify-content: space-between; gap: 1rem; color: var(--ink-2); }
+  .specimen__sample { font-size: clamp(1.75rem, 4vw, 3.5rem); line-height: 1.05; }
+
+  .decisions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem var(--col-gap);
+  }
+  .decision { display: grid; gap: 0.625rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+  .decision h3 { font-size: 1.5rem; line-height: 1.15; }
+  .decision p { color: var(--ink-2); font-size: 0.9875rem; }
+
+  .demonstrates { display: grid; border-top: 1px solid var(--line); }
+  .demonstrates li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.125rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .demonstrates :global(svg) { flex: none; color: var(--ink-3); }
+
+  .cs__next { padding-block: clamp(5rem, 10vw, 8rem); }
+  .next {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 22rem);
+    gap: 2rem;
+    align-items: end;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .next__text { display: grid; gap: 0.75rem; }
+  .next__label { color: var(--ink-2); }
+  .next__name {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    transition: color 250ms var(--ease-out);
+  }
+  .next__industry { color: var(--ink-2); }
+  .next__thumb {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    max-height: 26rem;
+    border-radius: var(--r-md);
+    justify-self: end;
+    width: 100%;
+  }
+  .next__thumb :global(svg) { position: absolute; inset: 0; transition: transform 1100ms var(--spring); }
+  @media (hover: hover) {
+    .next:hover .next__name { color: var(--accent); }
+    .next:hover .next__thumb :global(svg) { transform: scale(1.04); }
+  }
+  .next:active .next__thumb { transform: scale(0.99); }
+
+  .cs__cta { padding-block: clamp(5rem, 10vw, 8rem); }
+  .cs__cta-inner { display: grid; gap: 2.5rem; }
+  .cs__cta-title { font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -0.035em; max-width: 12em; }
+  .cs__cta-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem; }
+  .cs__cta-actions p { max-width: 32ch; }
+
+  @media (max-width: 899px) {
+    .cs__lead, .cs__meta { grid-column: 1 / -1; }
+    .cs__label, .cs__content { grid-column: 1 / -1; }
+    .cs__notice { grid-template-columns: 1fr; }
+    .decisions { grid-template-columns: 1fr; row-gap: 2rem; }
+    .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .swatch { aspect-ratio: 4 / 3; }
+    .next { grid-template-columns: 1fr; }
+    .next__thumb { max-width: 22rem; justify-self: start; }
+  }
+  @media (max-width: 599px) {
+    .cs__audience { grid-template-columns: 1fr; gap: 0.5rem; }
+    .cs__approach li { grid-template-columns: 2.5rem 1fr; }
+    .cs__approach p { font-size: 1.0625rem; }
+    .cs__meta div { grid-template-columns: 6rem 1fr; }
+    .cs__screens-art { aspect-ratio: 4 / 5; }
+    /* Stacked, so the row never re-wraps when the web font swaps in */
+    .cs__links { flex-direction: column; align-items: stretch; }
+  }
+</style>

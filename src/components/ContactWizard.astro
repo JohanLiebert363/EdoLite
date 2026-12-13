@@ -1,0 +1,898 @@
+---
+/**
+ * Project inquiry, one question at a time.
+ *
+ *   1 Project   — what kind of project, and when
+ *   2 Details   — the description and (optional) budget
+ *   3 About you — name, email, business
+ *   4 Review    — everything on one screen, editable, then send
+ *
+ * Without JavaScript every step is shown at once as a single form that opens the
+ * visitor's email app, so the page still works.
+ */
+import Button from './Button.astro';
+import Arrow from './Arrow.astro';
+import { site, siteText } from '../data/site';
+import { href, langFromUrl } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const { projectTypes, budgets, timelines, responseTime } = siteText[lang];
+const { endpoint } = site.form;
+const email = site.contact.email;
+const slug = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+const t = {
+  sr: {
+    progress: 'Napredak upita',
+    stepOf: 'Korak {n} od {total}',
+    steps: ['Projekat', 'Detalji', 'Vaši podaci', 'Pregled'],
+    s1: { title: 'Šta vam treba?', intro: 'Izaberite ono što je najbliže — detalje dogovaramo kasnije.', type: 'Vrsta projekta', timeline: 'Kada biste želeli da počnete?' },
+    s2: { title: 'Recite nam nešto više.', intro: 'Nekoliko rečenica je sasvim dovoljno.', message: 'Opis projekta', hint: 'Ciljevi, rokovi, šta već znate o sajtu.', budget: 'Okvirni budžet' },
+    s3: { title: 'Kako da vas kontaktiramo?', intro: `Odgovaramo lično, u roku od ${responseTime}.`, name: 'Ime i prezime', email: 'Email', business: 'Naziv firme' },
+    s4: { title: 'Proverite i pošaljite.', intro: 'Ovo je ono što ćemo dobiti. Bilo šta možete da izmenite.', edit: 'Izmeni', empty: '—' },
+    optional: '(nije obavezno)',
+    required: 'Polja označena sa * su obavezna',
+    back: 'Nazad',
+    next: 'Dalje',
+    send: 'Pošaljite upit',
+    sending: 'Šaljemo…',
+    privacy: 'Šaljući upit, vaše podatke koristimo samo da bismo vam odgovorili. Više u',
+    privacyLink: 'politici privatnosti',
+    min: 'min.',
+    labels: { type: 'Vrsta projekta', timeline: 'Početak', message: 'Opis', budget: 'Budžet', name: 'Ime', email: 'Email', business: 'Firma' },
+    errors: {
+      type: 'Izaberite vrstu projekta.',
+      messageEmpty: 'Napišite nam nešto o projektu.',
+      messageShort: 'Još malo detalja — najmanje 20 karaktera (preostalo: {n}).',
+      name: 'Unesite svoje ime.',
+      emailEmpty: 'Unesite svoju email adresu.',
+      emailBad: 'Ova email adresa ne izgleda ispravno — proverite je.',
+      summaryOne: 'Jedno polje traži vašu pažnju.',
+      summaryMany: 'Broj polja koja traže vašu pažnju: {n}.',
+      send: 'Slanje nije uspelo. Pokušajte ponovo ili pišite direktno na',
+    },
+    done: {
+      tag: 'Upit je spreman',
+      mailTitle: 'Još samo jedan korak, {name}.',
+      mailText: 'Vaš email program bi trebalo da se otvori sa spremnom porukom — samo kliknite „Pošalji”. Ako se nije otvorio, pišite nam direktno na {email}.',
+      sentTitle: 'Hvala, {name}.',
+      sentText: `Vaša poruka je poslata. Lični odgovor stiže u roku od ${responseTime}.`,
+      again: 'Pošaljite novi upit',
+      home: 'Nazad na početnu',
+    },
+    mail: { subject: 'Upit za projekat', name: 'Ime', email: 'Email', business: 'Firma', type: 'Vrsta projekta', timeline: 'Početak', budget: 'Budžet' },
+  },
+  en: {
+    progress: 'Inquiry progress',
+    stepOf: 'Step {n} of {total}',
+    steps: ['Project', 'Details', 'About you', 'Review'],
+    s1: { title: 'What do you need?', intro: 'Pick whatever is closest — we’ll work out the details together.', type: 'Project type', timeline: 'When would you like to start?' },
+    s2: { title: 'Tell us a little more.', intro: 'A few sentences is plenty.', message: 'Project description', hint: 'Goals, timeline, anything you already know about the site.', budget: 'Budget range' },
+    s3: { title: 'How can we reach you?', intro: `You’ll get a personal reply within ${responseTime}.`, name: 'Name', email: 'Email', business: 'Business name' },
+    s4: { title: 'Check and send.', intro: 'This is what we’ll receive. You can change anything.', edit: 'Edit', empty: '—' },
+    optional: '(optional)',
+    required: 'Fields marked * are required',
+    back: 'Back',
+    next: 'Continue',
+    send: 'Send inquiry',
+    sending: 'Sending…',
+    privacy: 'We use your details only to reply to your inquiry. Read more in the',
+    privacyLink: 'privacy policy',
+    min: 'min',
+    labels: { type: 'Project type', timeline: 'Start', message: 'Description', budget: 'Budget', name: 'Name', email: 'Email', business: 'Business' },
+    errors: {
+      type: 'Please choose the type of project.',
+      messageEmpty: 'Please tell us a little about the project.',
+      messageShort: 'A little more detail, please — at least 20 characters ({n} to go).',
+      name: 'Please enter your name.',
+      emailEmpty: 'Please enter your email address.',
+      emailBad: 'That email address doesn’t look quite right — please check it.',
+      summaryOne: 'One field needs your attention.',
+      summaryMany: '{n} fields need your attention.',
+      send: 'Your message couldn’t be sent. Please try again, or write to',
+    },
+    done: {
+      tag: 'Inquiry ready',
+      mailTitle: 'Almost there, {name}.',
+      mailText: 'Your email app should have opened with your message ready — just press Send. If it didn’t, write to us directly at {email}.',
+      sentTitle: 'Thank you, {name}.',
+      sentText: `Your message is on its way. You’ll get a personal reply within ${responseTime}.`,
+      again: 'Send another inquiry',
+      home: 'Back to the homepage',
+    },
+    mail: { subject: 'Project inquiry', name: 'Name', email: 'Email', business: 'Business', type: 'Project type', timeline: 'Start', budget: 'Budget' },
+  },
+}[lang];
+
+const total = t.steps.length;
+const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t.done, mail: t.mail, send: t.send, sending: t.sending, min: t.min, empty: t.s4.empty };
+---
+
+<div
+  class="wz"
+  data-wizard
+  data-endpoint={endpoint}
+  data-email={email}
+  data-text={JSON.stringify(clientText)}
+>
+  <!-- Progress: completed steps can be revisited; later ones unlock as you go -->
+  <nav class="wz__progress" aria-label={t.progress}>
+    <ol role="list" class="wz__steps">
+      {
+        t.steps.map((label, i) => (
+          <li class="wz__pstep" data-pstep={i}>
+            <button type="button" class="wz__pbtn" data-goto={i} disabled={i > 0}>
+              <span class="wz__pnum" aria-hidden="true">
+                <span class="wz__pnum-n">{i + 1}</span>
+                <svg class="wz__pcheck" viewBox="0 0 16 16" width="14" height="14">
+                  <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+                </svg>
+              </span>
+              <span class="wz__plabel">{label}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <span class="wz__track" aria-hidden="true"><span class="wz__fill" data-fill></span></span>
+  </nav>
+  <p class="sr-only" aria-live="polite" data-announce></p>
+
+  <form class="wz__form" novalidate data-form action={`mailto:${email}`} method="post" enctype="text/plain">
+    <p class="wz__req label">{t.required}</p>
+
+    <!-- 1 · Project -->
+    <section class="wz__step is-current" data-step="0" aria-labelledby="wz-h-0">
+      <header class="wz__head">
+        <p class="wz__count label">{t.stepOf.replace('{n}', '1').replace('{total}', String(total))}</p>
+        <h2 id="wz-h-0" class="wz__title" tabindex="-1">{t.s1.title}</h2>
+        <p class="wz__intro">{t.s1.intro}</p>
+      </header>
+
+      <fieldset class="field field--choices" data-field="type" aria-describedby="wz-type-error">
+        <legend class="field__label">{t.s1.type} <span aria-hidden="true">*</span></legend>
+        <div class="chips">
+          {
+            projectTypes.map((v, i) => (
+              <label class="chip" style={`--i:${i}`}>
+                <input type="radio" name="type" value={v} required id={`wz-type-${slug(v)}`} />
+                <span>{v}</span>
+              </label>
+            ))
+          }
+        </div>
+        <p id="wz-type-error" class="field__error" data-error></p>
+      </fieldset>
+
+      <fieldset class="field field--choices" data-field="timeline">
+        <legend class="field__label">{t.s1.timeline} <span class="field__opt">{t.optional}</span></legend>
+        <div class="chips">
+          {
+            timelines.map((v, i) => (
+              <label class="chip" style={`--i:${i}`}>
+                <input type="radio" name="timeline" value={v} id={`wz-timeline-${slug(v)}`} />
+                <span>{v}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- 2 · Details -->
+    <section class="wz__step" data-step="1" aria-labelledby="wz-h-1">
+      <header class="wz__head">
+        <p class="wz__count label">{t.stepOf.replace('{n}', '2').replace('{total}', String(total))}</p>
+        <h2 id="wz-h-1" class="wz__title" tabindex="-1">{t.s2.title}</h2>
+        <p class="wz__intro">{t.s2.intro}</p>
+      </header>
+
+      <div class="field" data-field="message">
+        <label for="wz-message" class="field__label">{t.s2.message} <span aria-hidden="true">*</span></label>
+        <textarea id="wz-message" name="message" rows="6" required minlength="20" maxlength="4000"
+          aria-describedby="wz-message-hint wz-message-error" class="field__input field__textarea"></textarea>
+        <div class="field__meta">
+          <p id="wz-message-hint" class="field__hint">{t.s2.hint}</p>
+          <p class="field__count label" data-count aria-hidden="true">0</p>
+        </div>
+        <p id="wz-message-error" class="field__error" data-error></p>
+      </div>
+
+      <fieldset class="field field--choices" data-field="budget">
+        <legend class="field__label">{t.s2.budget} <span class="field__opt">{t.optional}</span></legend>
+        <div class="chips">
+          {
+            budgets.map((v, i) => (
+              <label class="chip" style={`--i:${i}`}>
+                <input type="radio" name="budget" value={v} id={`wz-budget-${slug(v)}`} />
+                <span>{v}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- 3 · About you -->
+    <section class="wz__step" data-step="2" aria-labelledby="wz-h-2">
+      <header class="wz__head">
+        <p class="wz__count label">{t.stepOf.replace('{n}', '3').replace('{total}', String(total))}</p>
+        <h2 id="wz-h-2" class="wz__title" tabindex="-1">{t.s3.title}</h2>
+        <p class="wz__intro">{t.s3.intro}</p>
+      </header>
+
+      <div class="wz__row">
+        <div class="field" data-field="name">
+          <label for="wz-name" class="field__label">{t.s3.name} <span aria-hidden="true">*</span></label>
+          <input id="wz-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100"
+            aria-describedby="wz-name-error" class="field__input" />
+          <p id="wz-name-error" class="field__error" data-error></p>
+        </div>
+        <div class="field" data-field="email">
+          <label for="wz-email" class="field__label">{t.s3.email} <span aria-hidden="true">*</span></label>
+          <input id="wz-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"
+            spellcheck="false" aria-describedby="wz-email-error" class="field__input" />
+          <p id="wz-email-error" class="field__error" data-error></p>
+        </div>
+      </div>
+      <div class="field" data-field="business">
+        <label for="wz-business" class="field__label">{t.s3.business} <span class="field__opt">{t.optional}</span></label>
+        <input id="wz-business" name="business" type="text" autocomplete="organization" maxlength="120" class="field__input" />
+      </div>
+
+      <!-- Spam trap: invisible to people, tempting to bots -->
+      <div class="wz__trap" aria-hidden="true">
+        <label for="wz-website">Website</label>
+        <input id="wz-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+    </section>
+
+    <!-- 4 · Review -->
+    <section class="wz__step wz__step--review" data-step="3" aria-labelledby="wz-h-3">
+      <header class="wz__head">
+        <p class="wz__count label">{t.stepOf.replace('{n}', '4').replace('{total}', String(total))}</p>
+        <h2 id="wz-h-3" class="wz__title" tabindex="-1">{t.s4.title}</h2>
+        <p class="wz__intro">{t.s4.intro}</p>
+      </header>
+
+      <dl class="review" data-review>
+        {
+          (
+            [
+              ['type', 0], ['timeline', 0], ['message', 1], ['budget', 1], ['name', 2], ['email', 2], ['business', 2],
+            ] as const
+          ).map(([key, step], i) => (
+            <div class="review__row" style={`--i:${i}`}>
+              <dt class="label">{t.labels[key]}</dt>
+              <dd data-review-value={key}>{t.s4.empty}</dd>
+              <button type="button" class="review__edit" data-goto={step}>
+                {t.s4.edit}<span class="sr-only">: {t.labels[key]}</span>
+              </button>
+            </div>
+          ))
+        }
+      </dl>
+
+      <p class="wz__privacy">
+        {t.privacy} <a class="link" href={href(lang, 'privacy')}>{t.privacyLink}</a>.
+      </p>
+    </section>
+
+    <div class="wz__nav">
+      <button type="button" class="wz__back" data-back hidden>
+        <Arrow class="wz__back-arrow" /> {t.back}
+      </button>
+      <span class="wz__nav-end">
+        <Button type="button" size="lg" class="wz__next" data-next>{t.next}</Button>
+        <Button type="submit" size="lg" class="wz__send" data-submit>{t.send}</Button>
+      </span>
+    </div>
+    <p class="wz__status" role="status" aria-live="polite" data-status></p>
+  </form>
+
+  <div class="wz__done" data-done hidden tabindex="-1">
+    <span class="wz__done-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="22" /><path d="M14 25l7 7 13-15" /></svg>
+    </span>
+    <p class="label wz__done-tag">{t.done.tag}</p>
+    <h2 class="wz__done-title" data-done-title></h2>
+    <p class="wz__done-text" data-done-text></p>
+    <div class="wz__done-actions">
+      <button type="button" class="link wz__again" data-again>{t.done.again}</button>
+      <a class="link" href={href(lang, 'home')}>{t.done.home}</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .wz { position: relative; }
+
+  /* ---------- Progress ---------- */
+  .wz__progress { position: relative; margin-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+  .wz__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+  .wz__pbtn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 44px;
+    padding-bottom: 1rem;
+    color: var(--ink-3);
+    text-align: left;
+    transition: color 300ms var(--ease-out);
+  }
+  .wz__pbtn:disabled { cursor: default; }
+  .wz__pnum {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    transition:
+      background-color 400ms var(--ease-out),
+      border-color 400ms var(--ease-out),
+      color 400ms var(--ease-out),
+      transform var(--dur-ui) var(--spring);
+  }
+  .wz__pnum > * { grid-area: 1 / 1; transition: opacity 300ms var(--ease-out), transform 500ms var(--spring); }
+  .wz__pcheck { opacity: 0; transform: scale(0.4); }
+  .wz__plabel { font-size: 0.9375rem; font-weight: 500; }
+
+  .wz__pstep.is-current .wz__pbtn { color: var(--ink); }
+  .wz__pstep.is-current .wz__pnum { border-color: var(--accent); color: var(--accent); transform: scale(1.08); }
+  .wz__pstep.is-done .wz__pbtn { color: var(--ink-2); }
+  .wz__pstep.is-done .wz__pnum { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+  .wz__pstep.is-done .wz__pnum-n { opacity: 0; transform: scale(0.4); }
+  .wz__pstep.is-done .wz__pcheck { opacity: 1; transform: none; }
+  @media (hover: hover) {
+    .wz__pbtn:not(:disabled):hover { color: var(--ink); }
+  }
+
+  .wz__track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .wz__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0.25));
+    transition: transform 900ms var(--spring);
+  }
+
+  /* ---------- Steps ---------- */
+  .wz__form { display: grid; gap: 2.5rem; }
+  .wz__req { color: var(--ink-3); }
+  .wz__step { display: grid; gap: 2.5rem; border: 0; min-width: 0; }
+  :global(.js) .wz__step:not(.is-current) { display: none; }
+  :global(.js) .wz__req { display: none; }
+
+  .wz__head { display: grid; gap: 0.75rem; }
+  .wz__count { color: var(--ink-3); }
+  .wz__title {
+    font-size: clamp(2rem, 4.2vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+  }
+  .wz__title:focus { outline: none; }
+  .wz__intro { color: var(--ink-2); font-size: 1.125rem; max-width: 46ch; }
+
+  /* Entering step: header and fields fade in, staggered; direction follows navigation */
+  .wz__step.is-entering > * {
+    animation: wz-in 420ms var(--ease-out) both;
+  }
+  .wz__step.is-entering > :nth-child(2) { animation-delay: 90ms; }
+  .wz__step.is-entering > :nth-child(3) { animation-delay: 180ms; }
+  .wz__step.is-entering > :nth-child(4) { animation-delay: 270ms; }
+  .wz__step.is-entering .chip { animation: chip-in 600ms var(--spring) both; animation-delay: calc(200ms + var(--i) * 50ms); }
+  .wz__step.is-leaving { animation: wz-out 260ms var(--ease-in-out) both; }
+  @keyframes wz-in {
+    from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 1.5rem)); }
+  }
+  @keyframes wz-out {
+    to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -1rem)); }
+  }
+  @keyframes chip-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.96); } }
+
+  /* ---------- Fields ---------- */
+  .wz__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem var(--col-gap); }
+  .field { display: grid; gap: 0.625rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .field__label { padding: 0; font-weight: 600; font-size: 1rem; }
+  .field__opt { color: var(--ink-3); font-weight: 400; }
+
+  .field__input {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.875rem 1rem;
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    caret-color: var(--accent);
+    transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  }
+  .field__input:hover { border-color: var(--ink-3); }
+  .field__input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .field__input[aria-invalid='true'] { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 16%, transparent); }
+  .field__textarea { resize: vertical; min-height: 9rem; }
+
+  .field__meta { display: flex; justify-content: space-between; gap: 1rem; }
+  .field__hint { color: var(--ink-2); font-size: 0.875rem; }
+  .field__count { color: var(--ink-3); white-space: nowrap; transition: color 300ms var(--ease-out); }
+  .field__count[data-ok] { color: var(--accent); }
+
+  .field__error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--danger);
+    font-size: 0.875rem;
+    font-weight: 500;
+    animation: error-in 420ms var(--spring) both;
+  }
+  .field__error:empty { display: none; }
+  .field__error::before {
+    content: '!';
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--danger);
+    color: var(--paper);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  @keyframes error-in { from { opacity: 0; transform: translateY(-0.35rem); } }
+  .field.is-shaking { animation: shake 420ms var(--ease-out); }
+  @keyframes shake {
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.15rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 400;
+    transition:
+      background-color 250ms var(--ease-out),
+      border-color 250ms var(--ease-out),
+      color 250ms var(--ease-out),
+      padding 500ms var(--spring),
+      transform var(--dur-ui) var(--spring);
+  }
+  /* A small dot slides in on the chosen chip */
+  .chip span::before {
+    content: '';
+    width: 0;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+    transition: width 500ms var(--spring);
+  }
+  .chip:hover span { border-color: var(--ink-3); }
+  .chip:active span { transform: scale(0.96); transition-duration: 80ms; }
+  .chip input:checked + span { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+  .chip input:checked + span::before { width: 0.45rem; }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .field--choices[data-invalid] .chip span { border-color: var(--danger); }
+
+  .wz__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* ---------- Review ---------- */
+  .review { border-top: 1px solid var(--line-strong); }
+  .review__row {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+    gap: 0.5rem 1.5rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .wz__step.is-entering .review__row { animation: wz-in 700ms var(--ease-in-out) both; animation-delay: calc(150ms + var(--i) * 60ms); }
+  .review__row dt { color: var(--ink-3); }
+  .review__row dd { font-weight: 500; white-space: pre-line; overflow-wrap: anywhere; }
+  .review__row dd[data-empty] { color: var(--ink-3); font-weight: 400; }
+  .review__edit {
+    min-height: 44px;
+    margin-block: -0.75rem;
+    color: var(--accent);
+    font-size: 0.9375rem;
+    font-weight: 550;
+  }
+  .review__edit:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wz__privacy { color: var(--ink-2); font-size: 0.9375rem; max-width: 52ch; }
+
+  /* ---------- Navigation ---------- */
+  .wz__nav { display: none; }
+  :global(.js) .wz__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .wz__nav-end { display: flex; gap: 0.75rem; margin-left: auto; }
+  .wz__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding-right: 0.5rem;
+    font-weight: 550;
+    color: var(--ink-2);
+    transition: color 200ms var(--ease-out);
+  }
+  .wz__back:hover { color: var(--ink); }
+  .wz__back :global(.wz__back-arrow) { rotate: 180deg; transition: translate var(--dur-ui) var(--spring); }
+  .wz__back:hover :global(.wz__back-arrow) { translate: -3px 0; }
+  .wz__back[hidden] { display: none; }
+  /* Without JS, only Send is shown (all steps are visible at once). */
+  :global(html:not(.js)) .wz__nav { display: flex; }
+  :global(html:not(.js)) .wz__nav :global(.wz__next) { display: none; }
+  :global(.js) .wz__nav :global(.wz__send) { display: none; }
+  :global(.js) .wz__nav[data-last] :global(.wz__send) { display: inline-flex; }
+  :global(.js) .wz__nav[data-last] :global(.wz__next) { display: none; }
+
+  .wz__status { color: var(--ink-2); font-size: 0.9375rem; }
+  .wz__status:empty { display: none; }
+  .wz__status[data-tone='error'] { color: var(--danger); }
+
+  /* ---------- Done ---------- */
+  .wz__done { display: grid; gap: 1.25rem; justify-items: start; padding-block: clamp(1rem, 3vw, 2rem); }
+  .wz__done:focus { outline: none; }
+  .wz__done > * { animation: wz-in 900ms var(--ease-in-out) both; --dir: 0; }
+  .wz__done > :nth-child(2) { animation-delay: 250ms; }
+  .wz__done > :nth-child(3) { animation-delay: 330ms; }
+  .wz__done > :nth-child(4) { animation-delay: 410ms; }
+  .wz__done > :nth-child(5) { animation-delay: 490ms; }
+  .wz__done-mark svg { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wz__done-mark circle { stroke-dasharray: 140; stroke-dashoffset: 140; animation: draw-line 900ms var(--ease-in-out) 100ms forwards; }
+  .wz__done-mark path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw-line 500ms var(--ease-out) 800ms forwards; }
+  @keyframes draw-line { to { stroke-dashoffset: 0; } }
+  .wz__done-tag { color: var(--ink-2); }
+  .wz__done-title {
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+  }
+  .wz__done-text { color: var(--ink-2); max-width: 46ch; font-size: 1.125rem; }
+  .wz__done-text a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .wz__done-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 0.75rem; font-weight: 550; }
+  .wz__done-actions > * { min-height: 44px; display: inline-flex; align-items: center; }
+
+  @media (max-width: 599px) {
+    .wz__plabel { display: none; }
+    .wz__pstep.is-current .wz__plabel { display: inline; }
+    .wz__steps { grid-template-columns: auto auto auto auto; justify-content: start; gap: 0.75rem; }
+    .wz__row { grid-template-columns: 1fr; }
+    .review__row { grid-template-columns: 1fr auto; }
+    .review__row dd { grid-column: 1 / -1; grid-row: 2; }
+    .wz__nav-end { flex: 1; }
+    .wz__nav-end :global(.btn) { flex: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wz__step.is-entering > *,
+    .wz__step.is-entering .chip,
+    .wz__step.is-entering .review__row,
+    .wz__done > * { animation: fade 300ms ease both !important; }
+    .wz__step.is-leaving { animation: none; }
+    .field.is-shaking { animation: none; }
+    @keyframes fade { from { opacity: 0; } }
+  }
+</style>
+
+<script>
+  type Text = {
+    stepOf: string;
+    steps: string[];
+    errors: Record<string, string>;
+    done: Record<string, string>;
+    mail: Record<string, string>;
+    send: string;
+    sending: string;
+    min: string;
+    empty: string;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-wizard]');
+  if (root) {
+    const T = JSON.parse(root.dataset.text ?? '{}') as Text;
+    const endpoint = root.dataset.endpoint?.trim() ?? '';
+    const studioEmail = root.dataset.email ?? '';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const pills = [...root.querySelectorAll<HTMLElement>('[data-pstep]')];
+    const fill = root.querySelector<HTMLElement>('[data-fill]')!;
+    const nav = root.querySelector<HTMLElement>('.wz__nav')!;
+    const back = root.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = submit.querySelector<HTMLElement>('.btn__label')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const announce = root.querySelector<HTMLElement>('[data-announce]')!;
+    const done = root.querySelector<HTMLElement>('[data-done]')!;
+    const counter = root.querySelector<HTMLElement>('[data-count]')!;
+    const message = form.querySelector<HTMLTextAreaElement>('[name="message"]')!;
+    const last = steps.length - 1;
+    const fmt = (s: string, vars: Record<string, string | number>) =>
+      s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+
+    /* ---------- Validation ---------- */
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const rules: Record<string, (v: string) => string | null> = {
+      type: (v) => (v ? null : T.errors.type),
+      message: (v) => {
+        const n = v.trim().length;
+        if (!n) return T.errors.messageEmpty;
+        if (n < 20) return fmt(T.errors.messageShort, { n: 20 - n });
+        return null;
+      },
+      name: (v) => (v.trim().length >= 2 ? null : T.errors.name),
+      email: (v) => (!v.trim() ? T.errors.emailEmpty : EMAIL.test(v.trim()) ? null : T.errors.emailBad),
+    };
+    const stepFields: string[][] = [['type'], ['message'], ['name', 'email'], []];
+    const valueOf = (name: string) => String(new FormData(form).get(name) ?? '');
+    const touched = new Set<string>();
+
+    const show = (name: string, error: string | null) => {
+      const wrap = form.querySelector<HTMLElement>(`[data-field="${name}"]`)!;
+      wrap.querySelector<HTMLElement>('[data-error]')!.textContent = error ?? '';
+      if (wrap.tagName === 'FIELDSET') {
+        wrap.toggleAttribute('data-invalid', !!error);
+        wrap.querySelectorAll('input').forEach((i) => i.setAttribute('aria-invalid', String(!!error)));
+      } else {
+        wrap.querySelector('input, textarea')?.setAttribute('aria-invalid', String(!!error));
+      }
+    };
+    const check = (name: string) => {
+      const error = rules[name](valueOf(name));
+      show(name, error);
+      return error;
+    };
+    const shake = (name: string) => {
+      const wrap = form.querySelector<HTMLElement>(`[data-field="${name}"]`);
+      if (!wrap) return;
+      wrap.classList.remove('is-shaking');
+      void wrap.offsetWidth; // restart the animation
+      wrap.classList.add('is-shaking');
+    };
+
+    Object.keys(rules).forEach((name) => {
+      form.querySelectorAll<HTMLInputElement>(`[name="${name}"]`).forEach((el) => {
+        el.addEventListener('blur', () => {
+          if (el.type === 'radio') return;
+          if (el.value.trim() || touched.has(name)) {
+            touched.add(name);
+            check(name);
+          }
+        });
+        el.addEventListener(el.type === 'radio' ? 'change' : 'input', () => {
+          if (touched.has(name) || el.type === 'radio') check(name);
+        });
+      });
+    });
+
+    const updateCount = () => {
+      const n = message.value.trim().length;
+      counter.textContent = n < 20 ? `${n} / 20 ${T.min}` : `${n}`;
+      counter.toggleAttribute('data-ok', n >= 20);
+    };
+    message.addEventListener('input', updateCount);
+    updateCount();
+
+    /** Validate the fields of one step; returns the names that failed. */
+    const validateStep = (i: number) =>
+      stepFields[i].filter((name) => {
+        touched.add(name);
+        return check(name);
+      });
+
+    /* ---------- Review ---------- */
+    const fillReview = () => {
+      const data = new FormData(form);
+      root.querySelectorAll<HTMLElement>('[data-review-value]').forEach((dd) => {
+        const v = String(data.get(dd.dataset.reviewValue!) ?? '').trim();
+        dd.textContent = v || T.empty;
+        dd.toggleAttribute('data-empty', !v);
+      });
+    };
+
+    /* ---------- Step navigation ---------- */
+    let current = 0;
+    let furthest = 0;
+
+    const render = () => {
+      pills.forEach((p, i) => {
+        p.classList.toggle('is-current', i === current);
+        p.classList.toggle('is-done', i !== current && i < furthest);
+        const btn = p.querySelector('button')!;
+        btn.disabled = i > furthest || i === current;
+        if (i === current) btn.setAttribute('aria-current', 'step');
+        else btn.removeAttribute('aria-current');
+      });
+      fill.style.setProperty('--p', String((current + 1) / steps.length));
+      back.hidden = current === 0;
+      nav.toggleAttribute('data-last', current === last);
+    };
+
+    const go = (to: number, { focus = true } = {}) => {
+      if (to === current || to < 0 || to > last) return;
+      const from = steps[current];
+      const target = steps[to];
+      const dir = to > current ? 1 : -1;
+      root.style.setProperty('--dir', String(dir));
+      status.textContent = '';
+      status.removeAttribute('data-tone');
+      if (to === last) fillReview();
+
+      const enter = () => {
+        from.classList.remove('is-current', 'is-leaving');
+        target.classList.add('is-current', 'is-entering');
+        target.addEventListener('animationend', () => target.classList.remove('is-entering'), { once: true });
+        window.setTimeout(() => target.classList.remove('is-entering'), 1400);
+        current = to;
+        furthest = Math.max(furthest, to);
+        render();
+        announce.textContent = `${fmt(T.stepOf, { n: to + 1, total: steps.length })}: ${T.steps[to]}`;
+        if (focus) target.querySelector<HTMLElement>('.wz__title')?.focus({ preventScroll: true });
+        const top = root.getBoundingClientRect().top + window.scrollY - 120;
+        if (window.scrollY > top) window.scrollTo({ top, behavior: reduced.matches ? 'auto' : 'smooth' });
+      };
+
+      if (reduced.matches) return enter();
+      from.classList.add('is-leaving');
+      window.setTimeout(enter, 240);
+    };
+
+    const advance = () => {
+      const errors = validateStep(current);
+      if (errors.length) {
+        errors.forEach(shake);
+        const first = form.querySelector<HTMLElement>(`[data-field="${errors[0]}"] input, [data-field="${errors[0]}"] textarea`);
+        first?.focus();
+        return;
+      }
+      go(current + 1);
+    };
+
+    next.addEventListener('click', advance);
+    back.addEventListener('click', () => go(current - 1));
+    root.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const to = Number(b.dataset.goto);
+        // Going forward through the progress bar still validates the steps in between.
+        for (let i = current; i < to; i++) {
+          if (validateStep(i).length) return go(i);
+        }
+        go(to);
+      }),
+    );
+
+    /* ---------- Submit ---------- */
+    const setBusy = (busy: boolean) => {
+      submit.toggleAttribute('disabled', busy);
+      submit.setAttribute('aria-disabled', String(busy));
+      submitLabel.textContent = busy ? T.sending : T.send;
+    };
+    const escape = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    const mailLink = `<a href="mailto:${escape(studioEmail)}">${escape(studioEmail)}</a>`;
+
+    const finish = (title: string, html: string) => {
+      root.querySelector('[data-done-title]')!.textContent = title;
+      root.querySelector('[data-done-text]')!.innerHTML = html;
+      form.hidden = true;
+      root.querySelector<HTMLElement>('.wz__progress')!.hidden = true;
+      done.hidden = false;
+      done.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // Enter in a text field moves forward rather than sending early.
+      if (current !== last) return advance();
+
+      for (let i = 0; i < last; i++) {
+        const errors = validateStep(i);
+        if (errors.length) {
+          go(i);
+          status.dataset.tone = 'error';
+          status.textContent = errors.length === 1 ? T.errors.summaryOne : fmt(T.errors.summaryMany, { n: errors.length });
+          return;
+        }
+      }
+
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data.website) return; // bot
+      delete data.website;
+      const firstName = data.name.trim().split(/\s+/)[0];
+
+      if (!endpoint) {
+        const M = T.mail;
+        const details = [
+          `${M.name}: ${data.name}`,
+          `${M.email}: ${data.email}`,
+          data.business && `${M.business}: ${data.business}`,
+          `${M.type}: ${data.type}`,
+          data.timeline && `${M.timeline}: ${data.timeline}`,
+          data.budget && `${M.budget}: ${data.budget}`,
+        ].filter(Boolean);
+        const body = `${details.join('\n')}\n\n${data.message}`;
+        const subject = `${M.subject} — ${data.business || data.name}`;
+        window.location.href = `mailto:${studioEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        finish(fmt(T.done.mailTitle, { name: firstName }), fmt(escape(T.done.mailText), { email: mailLink }));
+        return;
+      }
+
+      setBusy(true);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        finish(fmt(T.done.sentTitle, { name: firstName }), escape(T.done.sentText));
+      } catch {
+        status.dataset.tone = 'error';
+        status.innerHTML = `${escape(T.errors.send)} ${mailLink}.`;
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    root.querySelector('[data-again]')?.addEventListener('click', () => {
+      form.reset();
+      updateCount();
+      touched.clear();
+      Object.keys(rules).forEach((n) => show(n, null));
+      done.hidden = true;
+      form.hidden = false;
+      root.querySelector<HTMLElement>('.wz__progress')!.hidden = false;
+      steps.forEach((s) => s.classList.remove('is-current'));
+      current = 0;
+      furthest = 0;
+      steps[0].classList.add('is-current', 'is-entering');
+      render();
+      steps[0].querySelector<HTMLElement>('.wz__title')?.focus();
+    });
+
+    // Start
+    steps[0].classList.add('is-current');
+    render();
+  }
+</script>

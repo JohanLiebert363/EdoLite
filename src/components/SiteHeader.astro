@@ -1,0 +1,392 @@
+---
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { site, siteText } from '../data/site';
+import { href, langFromUrl, langMeta, langs, routes, sectionHref, switchPath } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const sr = lang === 'sr';
+const nav = siteText[lang].nav.map((n) => ({ label: n.label, href: sectionHref(lang, n.id), id: n.id }));
+const home = routes.home[lang];
+const path = Astro.url.pathname.replace(/\/index\.html$/, '/');
+const isHome = path === home || path === home.replace(/\/$/, '') || path === '';
+const t = sr
+  ? { home: 'početna', menu: 'Meni', close: 'Zatvori', cta: 'Započnite projekat', contact: 'Kontakt', primary: 'Glavna navigacija', mobile: 'Mobilna navigacija', language: 'Jezik' }
+  : { home: 'home', menu: 'Menu', close: 'Close', cta: 'Start a project', contact: 'Contact', primary: 'Primary', mobile: 'Mobile', language: 'Language' };
+const contactHref = href(lang, 'contact');
+---
+
+<header class="site-header" data-header>
+  <div class="container bar">
+    <a href={home} class="brand" aria-label={`${site.name} — ${t.home}`}>
+      <Logo />
+    </a>
+
+    <nav class="nav" aria-label={t.primary}>
+      <ul role="list">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="nav__link" data-nav-link={item.id}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <nav class="lang" aria-label={t.language}>
+        {
+          langs.map((l) => (
+            <a
+              href={switchPath(Astro.url.pathname, l)}
+              hreflang={langMeta[l].htmlLang}
+              lang={langMeta[l].htmlLang}
+              class:list={['lang__link', { 'is-active': l === lang }]}
+              aria-current={l === lang ? 'true' : undefined}
+              title={langMeta[l].name}
+            >
+              {langMeta[l].label}
+              <span class="sr-only"> — {langMeta[l].name}</span>
+            </a>
+          ))
+        }
+      </nav>
+      <ThemeToggle />
+      <Button href={contactHref} size="sm" class="actions__cta">{t.cta}</Button>
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+        data-label-open={t.menu}
+        data-label-close={t.close}
+      >
+        <span class="menu-toggle__label" data-menu-label>{t.menu}</span>
+        <span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="menu" data-menu hidden>
+    <nav class="container menu__inner" aria-label={t.mobile}>
+      <ul role="list" class="menu__list">
+        {
+          [...nav, { label: t.contact, href: contactHref }].map((item, i) => (
+            <li style={`--i:${i}`}>
+              <a href={item.href} class="menu__link" data-menu-link>
+                <span class="label menu__index">0{i + 1}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="menu__foot" style="--i:5">
+        <Button href={contactHref} size="lg" data-menu-link>{t.cta}</Button>
+        <a class="label link menu__email" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+{isHome && <div data-home hidden></div>}
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: var(--z-header);
+    view-transition-name: site-header;
+    transition: transform var(--dur-spring) var(--spring);
+  }
+  .site-header.is-hidden { transform: translateY(-100%); }
+
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+    max-width: calc(1024px + var(--gutter) * 2);
+    height: var(--header-h);
+  }
+
+  /* Translucent material: content scrolls beneath it, blurred. A hairline
+     edge appears only once something actually sits under the bar. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: inset 0 -1px 0 transparent;
+    transition: box-shadow var(--dur-ui) linear, background-color var(--dur-ui) linear;
+  }
+  .site-header.is-scrolled::before { box-shadow: inset 0 -1px 0 var(--material-edge); }
+  .site-header.is-open::before { background: var(--material-thick); box-shadow: none; }
+
+  .brand {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    transition: opacity var(--dur-fast) linear;
+  }
+  .brand:hover { opacity: 0.72; }
+
+  /* Links spread evenly between the logo and the actions, one centered row */
+  .nav { position: relative; flex: 1; }
+  .nav ul { display: flex; justify-content: space-evenly; gap: 1rem; }
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    opacity: 0.8;
+    transition: opacity var(--dur-fast) linear;
+  }
+  .nav__link:hover,
+  .nav__link.is-current { opacity: 1; }
+  .nav__link.is-current { font-weight: 600; }
+
+  .actions { position: relative; display: flex; align-items: center; gap: 0.25rem; }
+
+  /* Language switch: a two-segment control */
+  .lang {
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    margin-right: 0.25rem;
+  }
+  .lang__link {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 2rem;
+    height: 24px;
+    border-radius: var(--r-pill);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-3);
+    transition: color var(--dur-fast) linear, background-color var(--dur-ui) var(--spring);
+  }
+  /* Extend each segment's hit area to 44px tall */
+  .lang__link::after { content: ''; position: absolute; inset: -10px 0; }
+  .lang__link:hover { color: var(--ink); }
+  .lang__link.is-active {
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  :global([data-theme='dark']) .lang__link.is-active { background: var(--surface-2); }
+
+  .actions :global(.actions__cta) { margin-left: 0.5rem; }
+
+  .menu-toggle {
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.75rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .menu-toggle__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .menu-toggle__icon {
+    position: relative;
+    width: 17px;
+    height: 8px;
+  }
+  .menu-toggle__icon i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.25px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform var(--dur-spring) var(--spring), top var(--dur-spring) var(--spring);
+  }
+  .menu-toggle__icon i:first-child { top: 0; }
+  .menu-toggle__icon i:last-child { top: calc(100% - 1.25px); }
+  .is-open .menu-toggle__icon i:first-child { top: calc(50% - 0.625px); transform: rotate(45deg); }
+  .is-open .menu-toggle__icon i:last-child { top: calc(50% - 0.625px); transform: rotate(-45deg); }
+
+  /* ---------- Mobile menu: a frosted sheet that grows down out of the bar
+     and returns the same way. Links rise in toward the finger. ---------- */
+  .menu {
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    z-index: var(--z-menu);
+    background: var(--material-thick);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path var(--dur-spring) var(--spring);
+  }
+  .menu.is-open { clip-path: inset(0 0 0 0); }
+
+  .menu__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+    padding-top: 1.5rem;
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    gap: 2.5rem;
+  }
+  .menu__list li,
+  .menu__foot {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 280ms var(--ease-out),
+      transform var(--dur-spring) var(--spring);
+  }
+  .menu.is-open .menu__list li,
+  .menu.is-open .menu__foot {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(40ms + var(--i) * 30ms);
+  }
+  .menu__link {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    transition: opacity var(--dur-fast) linear;
+  }
+  .menu__link:active { opacity: 0.6; }
+  .menu__index { display: none; }
+  .menu__foot { display: grid; gap: 1.25rem; justify-items: start; }
+  .menu__email { color: var(--accent); }
+
+  @media (max-width: 899px) {
+    .nav { display: none; }
+    .menu-toggle { display: inline-grid; }
+  }
+  @media (max-width: 479px) {
+    .actions :global(.actions__cta) { display: none; }
+  }
+  @media (min-width: 900px) {
+    .menu { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .site-header.is-hidden { transform: none; }
+    .menu { clip-path: none; opacity: 0; transition: opacity 200ms ease; }
+    .menu.is-open { opacity: 1; }
+    .menu__list li,
+    .menu__foot { transform: none; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const label = header.querySelector<HTMLElement>('[data-menu-label]')!;
+  const menu = header.querySelector<HTMLElement>('[data-menu]')!;
+  const main = document.getElementById('main');
+  const footer = document.querySelector<HTMLElement>('footer');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- Scroll state: material + hide on scroll down, show on scroll up ---------- */
+  let lastY = window.scrollY;
+  let ticking = false;
+  const update = () => {
+    const y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 8);
+    const open = header.classList.contains('is-open');
+    const focusInside = header.contains(document.activeElement) && document.activeElement !== document.body;
+    if (!open && !focusInside && y > 240 && y - lastY > 6) header.classList.add('is-hidden');
+    else if (lastY - y > 6 || y < 240) header.classList.remove('is-hidden');
+    lastY = y;
+    ticking = false;
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+  update();
+
+  /* ---------- Mobile menu (interruptible: reopening mid-close just reverses) ---------- */
+  let closeTimer: number | undefined;
+  const setOpen = (open: boolean, { restoreFocus = true } = {}) => {
+    window.clearTimeout(closeTimer);
+    toggle.setAttribute('aria-expanded', String(open));
+    label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+    header.classList.toggle('is-open', open);
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    main?.toggleAttribute('inert', open);
+    footer?.toggleAttribute('inert', open);
+
+    if (open) {
+      menu.hidden = false;
+      requestAnimationFrame(() => menu.classList.add('is-open'));
+    } else {
+      menu.classList.remove('is-open');
+      closeTimer = window.setTimeout(() => (menu.hidden = true), reduced.matches ? 220 : 560);
+      if (restoreFocus) toggle.focus();
+    }
+  };
+
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu.querySelectorAll('[data-menu-link]').forEach((link) =>
+    link.addEventListener('click', () => setOpen(false, { restoreFocus: false })),
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('is-open')) setOpen(false);
+  });
+  window.matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
+    if (e.matches && header.classList.contains('is-open')) setOpen(false, { restoreFocus: false });
+  });
+
+  /* ---------- Scroll-spy: highlight the section in view (home only) ---------- */
+  if (document.querySelector('[data-home]')) {
+    const links = new Map<string, HTMLElement>();
+    header.querySelectorAll<HTMLElement>('[data-nav-link]').forEach((a) => links.set(a.dataset.navLink!, a));
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const link = links.get(entry.target.id);
+          if (!link) continue;
+          if (entry.isIntersecting) {
+            links.forEach((l) => l.classList.remove('is-current'));
+            link.classList.add('is-current');
+          } else {
+            link.classList.remove('is-current');
+          }
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    links.forEach((_, id) => {
+      const section = document.getElementById(id);
+      if (section) spy.observe(section);
+    });
+  }
+</script>

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+*.log
+
+# Local only
+.backup-*/
+image.png
+.claude/settings.local.json
+.vercel/

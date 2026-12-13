@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { href } from '../i18n';
+---
+
+<BaseLayout title="Stranica nije pronađena" description="Stranica koju tražite ne postoji." noindex>
+  <section class="container nf" aria-labelledby="nf-title">
+    <p class="label nf__code load-in" style="--i:0"><span>(404)</span> Stranica nije pronađena</p>
+    <h1 id="nf-title" class="display nf__title load-in" style="--i:1">
+      Ova stranica <span class="accent-word">nije</span> ovde.
+    </h1>
+    <p class="lede muted nf__text load-in" style="--i:2">
+      Link je možda zastareo ili je adresa pogrešno upisana. Sve što radimo je na jedan klik od početne strane.
+    </p>
+    <div class="nf__actions load-in" style="--i:3">
+      <Button href={href('sr', 'home')}>Nazad na početnu</Button>
+      <Button href={href('sr', 'contact')} variant="secondary" arrow={false}>Kontaktirajte studio</Button>
+    </div>
+    <p class="nf__en load-in" style="--i:4" lang="en">
+      Page not found. <a class="link" href={href('en', 'home')}>Go to the English homepage</a>.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    min-height: 88svh;
+    display: grid;
+    align-content: center;
+    gap: 2rem;
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: 5rem;
+  }
+  .nf__code { color: var(--ink-2); }
+  .nf__code span { color: var(--accent); margin-right: 0.5rem; }
+  .nf__title { font-size: clamp(2.75rem, 8vw, 6rem); letter-spacing: -0.035em; max-width: 10em; }
+  .nf__text { max-width: 34ch; }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .nf__en { color: var(--ink-3); font-size: 0.9375rem; }
+</style>

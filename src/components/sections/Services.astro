@@ -1,0 +1,136 @@
+---
+import { getServices, getStandards } from '../../data/services';
+import { langFromUrl } from '../../i18n';
+
+const lang = langFromUrl(Astro.url);
+const services = getServices(lang);
+const standards = getStandards(lang);
+const copy = {
+  sr: {
+    title: 'Usluge.',
+    titleEm: 'Od početka do kraja.',
+    aside: 'Četiri načina saradnje. Svaki vodi isti mali studio.',
+    included: 'U svaki sajt uključeno je sledeće.',
+  },
+  en: {
+    title: 'Services.',
+    titleEm: 'End to end.',
+    aside: 'Four ways to work together, each handled by the same small studio.',
+    included: 'Included in every build.',
+  },
+}[lang];
+---
+
+<section class="section section--alt services" id="services" aria-labelledby="services-title">
+  <div class="container">
+    <header class="intro services__head">
+      <h2 id="services-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
+      <p>{copy.aside}</p>
+    </header>
+
+    <ol class="services__grid" role="list">
+      {
+        services.map((s, i) => (
+          <li class="service" data-rise style={`--rise-delay:${(i % 2) * 80}`}>
+            <span class="service__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="service__title">{s.title}</h3>
+            <p class="service__summary">{s.summary}</p>
+            <ul class="service__items" role="list">
+              {s.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="standards">
+      <h3 class="standards__lead">{copy.included}</h3>
+      <dl class="standards__grid">
+        {
+          standards.map((s) => (
+            <div class="standard">
+              <dt>{s.label}</dt>
+              <dd>{s.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services__head { margin-bottom: var(--s-5); }
+
+  .services__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--col-gap);
+  }
+  .service {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: clamp(1.75rem, 3.5vw, 2.75rem);
+    border-radius: var(--r-lg);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-tile);
+  }
+  .service__num {
+    font-family: var(--font-display);
+    font-size: var(--t-label);
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .service__title {
+    font-size: var(--t-2);
+    line-height: 1.1;
+    letter-spacing: -0.024em;
+  }
+  .service__summary { color: var(--ink-3); max-width: 46ch; }
+  .service__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .service__items li {
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    font-size: var(--t-label);
+    color: var(--ink-2);
+  }
+
+  .standards {
+    margin-top: var(--s-6);
+    display: grid;
+    gap: var(--s-4);
+  }
+  .standards__lead {
+    text-align: center;
+    font-size: var(--t-2);
+    letter-spacing: -0.024em;
+  }
+  .standards__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4) var(--col-gap);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .standard { display: grid; align-content: start; gap: 0.4rem; }
+  .standard dt { font-weight: 600; letter-spacing: -0.014em; }
+  .standard dd { color: var(--ink-3); font-size: var(--t-small); line-height: 1.47; }
+
+  @media (max-width: 999px) {
+    .standards__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 699px) {
+    .services__grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 479px) {
+    .standards__grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -1,0 +1,150 @@
+---
+import { langFromUrl } from '../../i18n';
+
+/*
+ * One person's practice: a large statement up top, the facts as a quiet row,
+ * three principles as columns, and a signature.
+ */
+const copy = {
+  sr: {
+    title: 'Mali studio.',
+    titleEm: 'Namerno.',
+    colophon: 'O studiju',
+    facts: [
+      ['Oblik', 'Nezavisni studio'],
+      ['Ko radi', 'Edin Tahiri, od prvog razgovora do objave'],
+      ['Kontakt', 'Direktan, bez posrednika'],
+      ['Kapacitet', 'Ograničen broj projekata u isto vreme'],
+    ],
+    lead: 'TAHIRI je studio Edina Tahirija. Nema slojeva menadžera ni prepuštanja posla mlađim kolegama: strategija, dizajn i izrada sede za istim stolom.',
+    p: 'Istovremeno radimo na ograničenom broju projekata. Zato je komunikacija direktna, odluke brze, a detalji, oni koje većina ljudi nikad ne primeti ali ih uvek oseti, dobijaju pažnju koju zaslužuju.',
+    principles: [
+      { title: 'Direktna komunikacija.', text: 'Razgovarate sa osobom koja radi posao. Na pitanja odgovaramo brzo i jasno, bez lanca prosleđivanja.' },
+      { title: 'Pažnja na detalje.', text: 'Razmaci, tipografija, brzina učitavanja, fokus, poruke o greškama. U sitnicama se vidi kvalitet.' },
+      { title: 'Sa jasnom svrhom.', text: 'Svaku odluku merimo prema vašim ciljevima: više upita, jasnija pozicija, manje prepreka za vaše kupce.' },
+    ],
+  },
+  en: {
+    title: 'Small.',
+    titleEm: 'On purpose.',
+    colophon: 'About the studio',
+    facts: [
+      ['Format', 'Independent studio'],
+      ['Who', 'Edin Tahiri, from first call to launch'],
+      ['Contact', 'Direct, no account managers'],
+      ['Capacity', 'A limited number of projects at a time'],
+    ],
+    lead: 'TAHIRI is the studio of Edin Tahiri. There are no layers of account managers and no hand-offs to juniors: strategy, design and development sit at the same desk.',
+    p: 'We take on a limited number of projects at a time. That keeps communication direct, decisions quick, and the details, the ones most people never notice but always feel, properly cared for.',
+    principles: [
+      { title: 'Direct communication.', text: 'You talk to the person doing the work. Questions are answered quickly and clearly, without a chain of hand-offs.' },
+      { title: 'Attention to detail.', text: 'Spacing, type, load times, focus states, error messages. The small things are where quality becomes visible.' },
+      { title: 'Built with a purpose.', text: 'Every decision is measured against your goals: more inquiries, clearer positioning, less friction for your customers.' },
+    ],
+  },
+}[langFromUrl(Astro.url)];
+---
+
+<section class="section about" id="about" aria-labelledby="about-title">
+  <div class="container">
+    <header class="intro about__head">
+      <h2 id="about-title" class="display about__title">{copy.title} <em>{copy.titleEm}</em></h2>
+    </header>
+
+    <div class="about__letter">
+      <p class="about__lead">{copy.lead}</p>
+      <p class="about__p">{copy.p}</p>
+    </div>
+
+    <ul class="about__principles" role="list">
+      {copy.principles.map((p, i) => (
+        <li data-rise style={`--rise-delay:${i * 80}`}>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+        </li>
+      ))}
+    </ul>
+
+    <aside class="about__facts" aria-label={copy.colophon}>
+      <dl>
+        {
+          copy.facts.map(([k, v]) => (
+            <div>
+              <dt class="label">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </aside>
+
+    <p class="about__sign"><span>Edin Tahiri</span><span class="label">TAHIRI</span></p>
+  </div>
+</section>
+
+<style>
+  .about__title { font-size: clamp(2.75rem, 7vw, 5.5rem); letter-spacing: -0.035em; }
+
+  .about__letter {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 44rem;
+    margin: var(--s-4) auto 0;
+    text-align: center;
+  }
+  .about__lead {
+    font-family: var(--font-display);
+    font-size: var(--t-2);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.022em;
+  }
+  .about__p {
+    font-size: var(--t-3);
+    line-height: 1.42;
+    letter-spacing: -0.016em;
+    color: var(--ink-3);
+  }
+
+  .about__principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col-gap);
+    margin-top: var(--s-6);
+  }
+  .about__principles li {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  .about__principles h3 { font-size: 1.3125rem; letter-spacing: -0.02em; }
+  .about__principles p { color: var(--ink-3); }
+
+  .about__facts { margin-top: var(--s-5); }
+  .about__facts dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-3) var(--col-gap);
+  }
+  .about__facts div { display: grid; align-content: start; gap: 0.25rem; text-align: center; }
+  .about__facts dt { color: var(--ink-3); }
+  .about__facts dd { font-weight: 600; letter-spacing: -0.014em; }
+
+  .about__sign {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-top: var(--s-5);
+  }
+  .about__sign span:first-child { font-size: var(--t-3); font-weight: 600; letter-spacing: -0.02em; }
+  .about__sign .label { color: var(--ink-3); letter-spacing: 0.12em; }
+
+  @media (max-width: 899px) {
+    .about__principles { grid-template-columns: minmax(0, 1fr); }
+    .about__facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

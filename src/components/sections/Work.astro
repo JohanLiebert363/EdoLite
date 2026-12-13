@@ -1,0 +1,278 @@
+---
+import ProjectArt from '../art/ProjectArt.astro';
+import Arrow from '../Arrow.astro';
+import { getProjects } from '../../data/projects';
+import { href, langFromUrl, workHref } from '../../i18n';
+
+const lang = langFromUrl(Astro.url);
+const projects = getProjects(lang);
+const copy = {
+  sr: {
+    title: 'Radovi.',
+    titleEm: 'Svaki je ono što jeste.',
+    note: 'Dva aktivna sajta, jedan sopstveni koncept i rani projekat gde je sve počelo.',
+    link: 'Započnite razgovor',
+    cs: 'studija slučaja',
+  },
+  en: {
+    title: 'Work.',
+    titleEm: 'Each labelled for what it is.',
+    note: 'Two live websites, one self-initiated concept and the early project where it all started.',
+    link: 'Start a conversation',
+    cs: 'case study',
+  },
+}[lang];
+---
+
+<!--
+  An edge-to-edge mosaic: colored tiles butt against each other with no gaps,
+  every tile a project in its own panel color, and one deep green tile that
+  carries the headline in big white type.
+-->
+<section class="work" id="work" aria-labelledby="work-title">
+  <div class="mosaic">
+    <div class="tile-head" data-reveal="tile" style="--i:2">
+      <h2 id="work-title" class="tile-head__title">{copy.title} <em>{copy.titleEm}</em></h2>
+      <p class="tile-head__note">{copy.note}</p>
+      <a class="tile-head__cta" href={href(lang, 'contact')}>{copy.link} <Arrow /></a>
+    </div>
+
+    {
+      projects.map((p, i) => (
+        <a
+          href={workHref(lang, p.slug)}
+          id={`p-${p.slug}`}
+          class:list={['mtile', `mtile--${p.slug}`, `mtile--${p.status}`]}
+          style={`--panel:${p.panel}; --i:${i + (i > 1 ? 1 : 0)}; view-transition-name: project-${p.slug}`}
+          data-reveal="tile"
+          data-astro-prefetch
+        >
+          <span class="mtile__art" aria-hidden="true">
+            <ProjectArt project={p} />
+          </span>
+          <span class="mtile__label">
+            <span class="mtile__name">{p.name}</span>
+            <span class="mtile__status">{p.statusLabel}</span>
+            <span class="sr-only"> — {copy.cs}</span>
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-top: 12px;
+    scroll-margin-top: var(--header-h);
+  }
+
+  /* ---------- The grid: 12 columns, square-ish rows, no gutters ---------- */
+  .mosaic {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: clamp(200px, 20vw, 380px);
+    grid-template-areas:
+      'pro   pro   pro   pro   pro   pro   pro   shar  shar  shar  shar  shar'
+      'pro   pro   pro   pro   pro   pro   pro   shar  shar  shar  shar  shar'
+      'stone stone stone head  head  head  head  head  head  eco   eco   eco'
+      'stone stone stone head  head  head  head  head  head  eco   eco   eco';
+  }
+  .mtile--profarb { grid-area: pro; }
+  .mtile--shar-works { grid-area: shar; }
+  .mtile--stonewell { grid-area: stone; }
+  .mtile--ecorp { grid-area: eco; }
+  .tile-head { grid-area: head; }
+
+  @media (max-width: 899px) {
+    .mosaic {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      grid-template-rows: auto 62vw 80vw 80vw;
+      grid-template-areas:
+        'head  head'
+        'pro   pro'
+        'shar  shar'
+        'stone eco';
+    }
+  }
+
+  /* ---------- Headline tile ---------- */
+  .tile-head {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: clamp(2.5rem, 5vw, 4rem) var(--gutter);
+    background: #1b4a42;
+    color: #fff;
+    text-align: center;
+  }
+  .tile-head__title {
+    font-size: clamp(2.25rem, 4.4vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 12em;
+  }
+  .tile-head__title em { color: rgba(255, 255, 255, 0.62); }
+  .tile-head__note {
+    max-width: 32ch;
+    font-size: var(--t-3);
+    line-height: 1.3;
+    letter-spacing: -0.014em;
+    color: rgba(255, 255, 255, 0.86);
+  }
+  .tile-head__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0 1.375rem;
+    border-radius: var(--r-pill);
+    background: #fff;
+    color: #1d1d1f;
+    font-size: var(--t-body);
+    transition: transform var(--dur-spring) var(--spring), background-color var(--dur-fast) linear;
+  }
+  .tile-head__cta :global(svg) { width: 0.8em; height: 0.8em; transition: transform var(--dur-spring) var(--spring); }
+  @media (hover: hover) {
+    .tile-head__cta:hover { background: #f5f5f7; }
+    .tile-head__cta:hover :global(svg) { transform: translateX(3px); }
+  }
+  .tile-head__cta:active { transform: scale(0.96); transition-duration: 100ms; }
+  .tile-head__cta:focus-visible { outline-color: #fff; }
+
+  /* ---------- Project tiles ---------- */
+  .mtile {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--panel);
+    isolation: isolate;
+  }
+  .mtile__art {
+    position: absolute;
+    inset: 0;
+    transition: transform 1100ms var(--spring);
+  }
+  .mtile__art :global(svg) { width: 100%; height: 100%; }
+
+  /* A frosted label pinned to the bottom-left: readable on any artwork */
+  .mtile__label {
+    position: absolute;
+    left: clamp(0.75rem, 1.6vw, 1.5rem);
+    bottom: clamp(0.75rem, 1.6vw, 1.5rem);
+    z-index: 1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    color: #1d1d1f;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    transition: transform var(--dur-spring) var(--spring);
+  }
+  .mtile__name { font-size: var(--t-small); font-weight: 600; letter-spacing: -0.012em; }
+  .mtile__status { font-size: var(--t-label); color: #6e6e73; }
+  .mtile--live .mtile__status { color: #1f8a3b; }
+  .mtile--live .mtile__status::before {
+    content: '';
+    display: inline-block;
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 0.06em;
+  }
+
+  @media (hover: hover) {
+    .mtile:hover .mtile__art { transform: scale(1.035); }
+    .mtile:hover .mtile__label { transform: translateY(-2px); }
+  }
+  .mtile:active .mtile__art { transform: scale(1.01); transition-duration: 160ms; }
+  .mtile:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+    border-radius: 0;
+  }
+
+  /* ---------- Motion ----------
+     1. Arrival: each tile opens out of a rounded inset while its artwork settles
+        from a slight zoom; the label and the headline lines follow. Staggered
+        by --i, once, the first time the tile enters the viewport.
+     2. While scrolling: the artwork drifts a little against its frame
+        (scroll-driven, so it tracks the finger and stops when it stops). */
+  :global(.js) [data-reveal='tile'] {
+    clip-path: inset(6% 6% 6% 6% round 32px);
+    opacity: 0;
+    transition:
+      clip-path 1100ms var(--spring),
+      opacity 500ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  :global(.js) [data-reveal='tile'].is-in {
+    clip-path: inset(0 0 0 0 round 0);
+    opacity: 1;
+  }
+
+  :global(.js) .mtile .mtile__art {
+    scale: 1.14;
+    transition: scale 1400ms var(--spring), transform 1100ms var(--spring);
+    transition-delay: calc(var(--i, 0) * 90ms), 0ms;
+  }
+  :global(.js) .mtile.is-in .mtile__art { scale: 1; }
+
+  :global(.js) .mtile .mtile__label {
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 500ms var(--ease-out),
+      translate 900ms var(--spring),
+      transform var(--dur-spring) var(--spring);
+    transition-delay: calc(var(--i, 0) * 90ms + 420ms), calc(var(--i, 0) * 90ms + 420ms), 0ms;
+  }
+  :global(.js) .mtile.is-in .mtile__label { opacity: 1; translate: 0 0; }
+
+  :global(.js) .tile-head > * {
+    opacity: 0;
+    translate: 0 22px;
+    transition: opacity 600ms var(--ease-out), translate 1000ms var(--spring);
+  }
+  :global(.js) .tile-head.is-in > * { opacity: 1; translate: 0 0; }
+  :global(.js) .tile-head.is-in > :nth-child(1) { transition-delay: 300ms; }
+  :global(.js) .tile-head.is-in > :nth-child(2) { transition-delay: 400ms; }
+  :global(.js) .tile-head.is-in > :nth-child(3) { transition-delay: 500ms; }
+
+  @supports (animation-timeline: view()) {
+    .mtile__art :global(svg) {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    @keyframes drift {
+      from { translate: 0 -4%; scale: 1.1; }
+      to { translate: 0 4%; scale: 1.1; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) [data-reveal='tile'],
+    :global(.js) .mtile .mtile__art,
+    :global(.js) .mtile .mtile__label,
+    :global(.js) .tile-head > * {
+      clip-path: none !important;
+      opacity: 1 !important;
+      scale: none !important;
+      translate: none !important;
+    }
+    .mtile__art :global(svg) { animation: none !important; }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .mtile__label { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+</style>

@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "anti-slop-design": {
+      "commit": "2cf018712b0ffd7d3fd43a4d44e3414c75ce2d9f",
+      "computedHash": "ba9783a97cc2eb7816292ae31ceec559d894b126c02daf92afefe81066406c5b",
+      "skillPath": "SKILL.md",
+      "source": "ZiadMD/anti-slop-design",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

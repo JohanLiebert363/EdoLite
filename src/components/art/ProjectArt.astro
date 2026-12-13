@@ -1,0 +1,24 @@
+---
+import type { Project } from '../../data/projects';
+import { langFromUrl } from '../../i18n';
+import ProfarbArt from './ProfarbArt.astro';
+import SharWorksArt from './SharWorksArt.astro';
+import StonewellArt from './StonewellArt.astro';
+import ECorpArt from './ECorpArt.astro';
+
+interface Props {
+  project: Project;
+  variant?: 'cover' | 'screens';
+}
+const { project, variant = 'cover' } = Astro.props;
+
+const map = { profarb: ProfarbArt, 'shar-works': SharWorksArt, stonewell: StonewellArt, ecorp: ECorpArt } as const;
+const Art = map[project.slug];
+const sr = langFromUrl(Astro.url) === 'sr';
+const label =
+  variant === 'cover'
+    ? `${project.name}: ${sr ? 'ilustracija dizajna početne strane' : 'illustration of the homepage design'}`
+    : `${project.name}: ${sr ? 'tri ekrana na telefonu' : 'three mobile screens'}`;
+---
+
+<Art variant={variant} label={label} />

@@ -1,0 +1,154 @@
+---
+import { href, langFromUrl, workHref } from '../../i18n';
+
+const lang = langFromUrl(Astro.url);
+/*
+ * A product-launch band: a short centered title, one line of subtitle, a filled
+ * and an outlined pill, then the visual, all sitting on one grey band that runs
+ * edge to edge directly under the navigation.
+ */
+const copy = {
+  sr: {
+    title: 'Sajtovi iz istih ruku.',
+    sub: 'Dizajn i izrada sajtova, od prve skice do objave.',
+    cta: 'Započnite projekat',
+    work: 'Pogledajte radove',
+    alt: 'Bela kuhinja sa farbanim frontovima, rad radionice Profarb, čiji je sajt izrađen u studiju',
+  },
+  en: {
+    title: 'Websites by the same hands.',
+    sub: 'Design and development, from first sketch to launch.',
+    cta: 'Start a project',
+    work: 'See the work',
+    alt: 'A white kitchen with repainted fronts by the Profarb workshop, whose website the studio built',
+  },
+}[lang];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__copy">
+    <h1 id="hero-title" class="hero__title">{copy.title}</h1>
+    <p class="hero__sub">{copy.sub}</p>
+    <div class="hero__actions">
+      <a class="pill" href={href(lang, 'contact')}>{copy.cta}</a>
+      <a class="pill pill--ghost" href="#work">{copy.work}</a>
+    </div>
+  </div>
+
+  <a href={workHref(lang, 'profarb')} class="hero__visual" tabindex="-1" aria-hidden="true">
+    <img
+      src="/work/profarb/kitchen-1600.webp"
+      srcset="/work/profarb/kitchen-800.webp 800w, /work/profarb/kitchen-1600.webp 1600w"
+      sizes="(max-width: 1040px) 92vw, 980px"
+      width="1600"
+      height="901"
+      alt={copy.alt}
+      fetchpriority="high"
+      decoding="async"
+    />
+  </a>
+</section>
+
+<style>
+  .hero {
+    margin-top: var(--header-h);
+    padding: clamp(3rem, 6vw, 4.5rem) var(--gutter) clamp(2.5rem, 5vw, 4rem);
+    background: var(--surface);
+    display: grid;
+    justify-items: center;
+    overflow: clip;
+  }
+
+  .hero__copy {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .hero__title {
+    font-size: clamp(2.5rem, 5.2vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.07;
+    letter-spacing: -0.028em;
+    max-width: 16em;
+    animation: rise 1000ms var(--spring) 80ms both;
+  }
+
+  .hero__sub {
+    margin-top: 0.4rem;
+    font-size: clamp(1.1875rem, 2vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    animation: rise 1000ms var(--spring) 180ms both;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+    margin-top: var(--s-3);
+    animation: rise 1000ms var(--spring) 260ms both;
+  }
+  .hero__actions .pill { min-height: 44px; padding-inline: 1.375rem; font-size: 1.0625rem; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+  }
+
+  .hero__visual {
+    display: block;
+    width: min(100%, 980px);
+    margin-top: var(--s-4);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lift);
+    animation: visual-in 1400ms var(--spring) 340ms both;
+  }
+  .hero__visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 55%;
+    transition: transform 1100ms var(--spring);
+  }
+  @keyframes visual-in {
+    from { opacity: 0; transform: translateY(40px) scale(0.96); }
+  }
+  @media (hover: hover) {
+    .hero__visual:hover img { transform: scale(1.025); }
+  }
+
+  /* Scroll-driven exit: as the band scrolls away the copy fades and lifts and
+     the photo grows a little toward the viewer. Tied to scroll position, so it
+     reverses exactly when scrolling back up. */
+  @supports (animation-timeline: scroll()) {
+    .hero__copy {
+      animation: copy-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+    .hero__visual img {
+      animation: visual-grow linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+    @keyframes copy-out {
+      to { opacity: 0.15; translate: 0 -40px; scale: 0.96; }
+    }
+    @keyframes visual-grow {
+      from { scale: 1; }
+      to { scale: 1.12; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__copy,
+    .hero__visual img { animation: none !important; }
+  }
+
+  @media (max-width: 599px) {
+    .hero__visual { aspect-ratio: 4 / 5; border-radius: var(--r-md); }
+  }
+</style>
