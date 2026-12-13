@@ -372,8 +372,7 @@ strong { font-weight: 600; }
 }
 
 /* ---------- Motion ----------
-   Project images settle into their tiles as they arrive. Nothing else moves
-   on scroll: Apple restraint, not a reveal on every block. */
+   Project images settle into their tiles as they arrive. */
 .js [data-reveal='image'] > * {
   opacity: 0;
   transform: scale(1.04);
@@ -383,14 +382,7 @@ strong { font-weight: 600; }
 }
 .js [data-reveal='image'].is-in > * { opacity: 1; transform: none; }
 
-/* Soft rise for blocks that opt in (data-rise); used sparingly */
-.js [data-rise] {
-  opacity: 0;
-  translate: 0 24px;
-  transition: opacity 700ms var(--ease-out), translate 900ms var(--spring);
-  transition-delay: calc(var(--rise-delay, 0) * 1ms);
-}
-.js [data-rise].is-in { opacity: 1; translate: 0 0; }
+/* Rises, wipes, tilts and the rest live in motion.css. */
 
 /* ---------- Cross-document page transitions ----------
    A project tile morphs into its case-study cover; everything else cross-fades. */

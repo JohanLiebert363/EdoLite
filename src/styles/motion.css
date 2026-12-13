@@ -1,0 +1,290 @@
+/* ==========================================================================
+   TAHIRI: motion
+   Everything here is decoration on top of a page that already works. It runs
+   only with JS on (.js), and with "reduce motion" set it becomes still.
+
+   1  Arrival: blocks rise, slide or scale in as they enter the viewport
+   2  Page load: header drops in, .load-in elements cascade
+   3  Scroll: a progress line under the header
+   4  Headlines: a blue brush stroke paints under the second tone
+   5  Tiles: services lift on hover, process numbers spring up
+   6  Pointer: photos tilt toward the cursor under a soft light
+   7  Small things: logo dot, theme icon, "›" links, the hero's main button
+   ========================================================================== */
+
+:root {
+  --overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --wipe: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/* ---------- 1. Arrival ---------- */
+.js .reveal,
+.js [data-rise],
+.js [data-reveal]:not([data-reveal='image']):not([data-reveal='tile']) {
+  --d: calc(var(--reveal-delay, var(--rise-delay, 0)) * 1ms + var(--i, 0) * 90ms);
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity 900ms var(--ease-out) var(--d),
+    translate 1000ms var(--spring) var(--d),
+    scale 1000ms var(--spring) var(--d),
+    clip-path 1200ms var(--wipe) var(--d);
+}
+.js [data-reveal='left'] { translate: -32px 0; }
+.js [data-reveal='scale'] { translate: 0 0; scale: 0.86; }
+.js [data-reveal='title'] { translate: 0 0; clip-path: inset(0 0 100% 0); }
+
+.js .reveal.is-in,
+.js [data-rise].is-in,
+.js [data-reveal]:not([data-reveal='image']):not([data-reveal='tile']).is-in {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+/* Titles wipe up; once in, the clip opens wide so nothing gets cut */
+.js [data-reveal='title'].is-in { clip-path: inset(-20% -10% -30% -10%); }
+
+/* ---------- 2. Page load ---------- */
+.js .site-header { animation: header-in 900ms var(--spring) backwards; }
+@keyframes header-in {
+  from { opacity: 0; translate: 0 -100%; }
+}
+
+.js .load-in { animation: load-in 1000ms var(--spring) backwards; animation-delay: calc(120ms + var(--i, 0) * 80ms); }
+@keyframes load-in {
+  from { opacity: 0; translate: 0 22px; filter: blur(6px); }
+}
+
+/* ---------- 3. Scroll progress ---------- */
+@supports (animation-timeline: scroll()) {
+  .site-header::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-fill), #5ac8fa);
+    transform-origin: 0 50%;
+    scale: 0 1;
+    pointer-events: none;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes scroll-progress {
+    to { scale: 1 1; }
+  }
+}
+
+/* ---------- 4. Headlines: a brush stroke under the second tone ---------- */
+.h2 em,
+.contact__title em,
+.about__title em,
+.cs__cta-title em {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--accent) 20%, transparent),
+    color-mix(in srgb, var(--accent) 20%, transparent)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 90%;
+  background-size: 100% 0.28em;
+  padding-inline: 0.04em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.on-ink .h2 em { background-image: linear-gradient(rgba(41, 151, 255, 0.35), rgba(41, 151, 255, 0.35)); }
+.js .h2 em,
+.js .contact__title em,
+.js .about__title em,
+.js .cs__cta-title em {
+  background-size: 0% 0.28em;
+  transition: background-size 1100ms 450ms var(--ease-out);
+}
+.js .is-in .h2 em,
+.js .is-in.h2 em,
+.js .h2.is-in em,
+.js .is-in.contact__title em,
+.js .is-in.about__title em,
+.js .is-in .cs__cta-title em,
+.js .is-in.cs__cta-title em {
+  background-size: 100% 0.28em;
+}
+
+/* ---------- 5. Tiles ---------- */
+/* Services: lift on hover, the number grows, the chips pop in one by one */
+.js .service[data-rise] {
+  transition:
+    opacity 900ms var(--ease-out) var(--d, 0ms),
+    translate 1000ms var(--spring) var(--d, 0ms),
+    transform 600ms var(--spring),
+    box-shadow 400ms var(--ease-out);
+}
+.service__num {
+  display: inline-block;
+  transform-origin: 0 100%;
+  transition: scale 500ms var(--spring-bounce);
+}
+@media (hover: hover) {
+  .js .service[data-rise]:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
+  .js .service:hover .service__num { scale: 1.6; }
+}
+.js .service .service__items li {
+  opacity: 0;
+  scale: 0.8;
+  transition: opacity 500ms var(--ease-out), scale 600ms var(--spring-bounce);
+}
+.js .service.is-in .service__items li { opacity: 1; scale: 1; }
+.js .service.is-in .service__items li:nth-child(1) { transition-delay: calc(var(--d, 0ms) + 350ms); }
+.js .service.is-in .service__items li:nth-child(2) { transition-delay: calc(var(--d, 0ms) + 420ms); }
+.js .service.is-in .service__items li:nth-child(3) { transition-delay: calc(var(--d, 0ms) + 490ms); }
+.js .service.is-in .service__items li:nth-child(4) { transition-delay: calc(var(--d, 0ms) + 560ms); }
+.js .service.is-in .service__items li:nth-child(n + 5) { transition-delay: calc(var(--d, 0ms) + 630ms); }
+
+/* Standards: the rule above them draws from left to right */
+.standards__grid { position: relative; }
+.js .services .standards__grid { border-top-color: transparent; }
+.js .standards__grid::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+  scale: 0 1;
+  transition: scale 1400ms var(--wipe) 200ms;
+}
+.js .standards__grid:has(.is-in)::before { scale: 1 1; }
+
+/* Process: the big numbers spring up, the outcome rule draws in */
+.js .step .step__num {
+  opacity: 0;
+  translate: 0 0.6em;
+  scale: 0.8;
+  transform-origin: 0 100%;
+  transition:
+    opacity 700ms var(--ease-out) calc(var(--d, 0ms) + 250ms),
+    translate 900ms var(--overshoot) calc(var(--d, 0ms) + 250ms),
+    scale 900ms var(--overshoot) calc(var(--d, 0ms) + 250ms),
+    rotate 500ms var(--spring);
+}
+.js .step.is-in .step__num { opacity: 1; translate: 0 0; scale: 1; }
+.js .step[data-rise] { transition: transform 600ms var(--spring), opacity 900ms var(--ease-out) var(--d, 0ms), translate 1000ms var(--spring) var(--d, 0ms); }
+@media (hover: hover) {
+  .js .step[data-rise]:hover { transform: translateY(-6px); }
+  .js .step.is-in:hover .step__num { rotate: -6deg; translate: 0 -0.08em; transition-delay: 0ms; }
+}
+.step__outcome { position: relative; }
+.js .step .step__outcome { border-top-color: transparent; }
+.js .step .step__outcome::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--accent-bright);
+  transform-origin: 0 50%;
+  scale: 0 1;
+  transition: scale 1200ms var(--wipe) calc(var(--d, 0ms) + 500ms), background-color 600ms linear;
+}
+.js .step.is-in .step__outcome::before { scale: 1 1; background-color: var(--line-on-ink); transition-delay: calc(var(--d, 0ms) + 500ms), calc(var(--d, 0ms) + 1700ms); }
+
+/* About: principles lift on hover */
+.js .about__principles li[data-rise] { transition: transform 600ms var(--spring), opacity 900ms var(--ease-out) var(--d, 0ms), translate 1000ms var(--spring) var(--d, 0ms); }
+@media (hover: hover) {
+  .js .about__principles li[data-rise]:hover { transform: translateY(-4px); }
+}
+
+/* ---------- 6. Pointer: tilt and light (scripts/motion.ts sets the vars) ---------- */
+[data-tilt] {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 700ms var(--spring);
+}
+[data-tilt]::before,
+[data-glow]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.26), transparent 50%);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-tilt]:hover::before,
+  [data-glow]:hover::before { opacity: 1; }
+}
+
+/* ---------- 7. Small things ---------- */
+/* The logo's blue dot hops when you point at it */
+@media (hover: hover) {
+  .brand:hover .logo__mark { animation: dot-hop 700ms var(--spring-bounce); }
+}
+@keyframes dot-hop {
+  35% { translate: 0 -0.45em; scale: 1.15; }
+  70% { translate: 0 0; scale: 1.1 0.85; }
+}
+
+/* The theme icon turns as it swaps */
+.theme-toggle__icon { transition: rotate 700ms var(--spring); }
+[data-theme-toggle][aria-pressed='true'] .theme-toggle__icon { rotate: 180deg; }
+
+/* "›" links: the chevron keeps nudging while pointed at */
+@media (hover: hover) {
+  .go:hover svg,
+  .to-top:hover svg { animation: nudge 900ms var(--ease-in-out) infinite; }
+  .btn:hover .btn__label .btn__arrow { animation: nudge-up 900ms var(--ease-in-out) infinite; }
+}
+@keyframes nudge {
+  0%, 100% { transform: translateX(2px); }
+  50% { transform: translateX(6px); }
+}
+@keyframes nudge-up {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -2px); }
+}
+
+/* The main call to action breathes, once the page has settled */
+.js .hero__cta,
+.js .contact__cta {
+  animation: cta-pulse 3.2s 2.4s ease-in-out infinite;
+}
+@keyframes cta-pulse {
+  0%, 100% { outline: 0 solid color-mix(in srgb, var(--accent-fill) 45%, transparent); outline-offset: 0; }
+  60% { outline: 10px solid color-mix(in srgb, var(--accent-fill) 0%, transparent); outline-offset: 2px; }
+}
+.js .hero__cta:hover,
+.js .contact__cta:hover,
+.js .hero__cta:focus-visible,
+.js .contact__cta:focus-visible { animation: none; }
+
+/* ---------- Reduced motion: everything is simply there ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal,
+  .js [data-rise],
+  .js [data-reveal]:not([data-reveal='image']):not([data-reveal='tile']),
+  .js .service .service__items li,
+  .js .step .step__num {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    clip-path: none !important;
+  }
+  .js .h2 em,
+  .js .contact__title em,
+  .js .about__title em,
+  .js .cs__cta-title em { background-size: 100% 0.28em !important; }
+  .js .standards__grid::before,
+  .js .step .step__outcome::before { scale: 1 1 !important; }
+  .js .site-header,
+  .js .load-in,
+  .js .hero__cta,
+  .js .contact__cta,
+  .site-header::after { animation: none !important; }
+  .site-header::after { display: none; }
+  [data-tilt] { transform: none !important; }
+}

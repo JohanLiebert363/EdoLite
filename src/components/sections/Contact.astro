@@ -1,4 +1,5 @@
 ---
+import Button from '../Button.astro';
 import Arrow from '../Arrow.astro';
 import { site, siteText } from '../../data/site';
 import { href, langFromUrl } from '../../i18n';
@@ -40,7 +41,7 @@ const copy = {
     </p>
 
     <div class="contact__actions">
-      <a class="pill" href={href(lang, 'contact')}>{copy.cta}</a>
+      <Button href={href(lang, 'contact')} size="lg" arrow class="contact__cta">{copy.cta}</Button>
       <a class="go" href={`mailto:${email}`}>{copy.write} <Arrow /></a>
     </div>
     <p class="contact__form">{copy.form}</p>
@@ -95,7 +96,6 @@ const copy = {
     gap: 0.75rem 1.75rem;
     margin-top: var(--s-4);
   }
-  .contact__actions .pill { min-height: 52px; padding-inline: 1.75rem; }
   .contact__form { margin-top: 0.75rem; font-size: var(--t-small); color: var(--ink-3); }
 
   .contact__reply {

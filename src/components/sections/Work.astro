@@ -45,6 +45,7 @@ const copy = {
           class:list={['mtile', `mtile--${p.slug}`, `mtile--${p.status}`]}
           style={`--panel:${p.panel}; --i:${i + (i > 1 ? 1 : 0)}; view-transition-name: project-${p.slug}`}
           data-reveal="tile"
+          data-glow
           data-astro-prefetch
         >
           <span class="mtile__art" aria-hidden="true">
@@ -222,8 +223,9 @@ const copy = {
 
   :global(.js) .mtile .mtile__art {
     scale: 1.14;
-    transition: scale 1400ms var(--spring), transform 1100ms var(--spring);
-    transition-delay: calc(var(--i, 0) * 90ms), 0ms;
+    translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -14px);
+    transition: scale 1400ms var(--spring), transform 1100ms var(--spring), translate 900ms var(--spring);
+    transition-delay: calc(var(--i, 0) * 90ms), 0ms, 0ms;
   }
   :global(.js) .mtile.is-in .mtile__art { scale: 1; }
 

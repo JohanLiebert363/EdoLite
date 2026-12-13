@@ -17,7 +17,7 @@ import { href, langFromUrl } from '../i18n';
 
 const lang = langFromUrl(Astro.url);
 const { projectTypes, budgets, timelines, responseTime } = siteText[lang];
-const { endpoint } = site.form;
+const { endpoint, accessKey } = site.form;
 const email = site.contact.email;
 const slug = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -113,6 +113,7 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
   class="wz"
   data-wizard
   data-endpoint={endpoint}
+  data-access-key={accessKey}
   data-email={email}
   data-text={JSON.stringify(clientText)}
 >
@@ -630,6 +631,7 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
   if (root) {
     const T = JSON.parse(root.dataset.text ?? '{}') as Text;
     const endpoint = root.dataset.endpoint?.trim() ?? '';
+    const accessKey = root.dataset.accessKey?.trim() ?? '';
     const studioEmail = root.dataset.email ?? '';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -863,9 +865,17 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(data),
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject: `${T.mail.subject} — ${data.business || data.name}`,
+            from_name: data.name,
+            replyto: data.email,
+            botcheck: '',
+            ...data,
+          }),
         });
-        if (!res.ok) throw new Error(String(res.status));
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) throw new Error(String(json.message ?? res.status));
         finish(fmt(T.done.sentTitle, { name: firstName }), escape(T.done.sentText));
       } catch {
         status.dataset.tone = 'error';

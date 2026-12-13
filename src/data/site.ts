@@ -35,11 +35,13 @@ export const site = {
 
   form: {
     /**
-     * Endpoint that accepts a JSON POST (Formspree, Basin, a serverless function…).
-     * Leave empty to fall back to opening the visitor's email app with the
-     * message pre-filled and addressed to `contact.email`.
+     * Web3Forms (https://web3forms.com): inquiries are POSTed as JSON and arrive
+     * by email. The access key is public by design: it can only send to the
+     * address it was registered with. Leave `endpoint` empty to fall back to
+     * opening the visitor's email app with the message pre-filled.
      */
-    endpoint: '',
+    endpoint: 'https://api.web3forms.com/submit',
+    accessKey: '0a200302-9255-458c-93f4-b64ef6b2b4c5',
   },
 } as const;
 
