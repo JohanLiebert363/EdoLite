@@ -56,10 +56,12 @@ export const site = {
    * The free speed check (#audit) calls Google PageSpeed Insights from the browser.
    * It works without a key, but keyless calls share a small daily quota. Create a free
    * key (Google Cloud → APIs → PageSpeed Insights API → Credentials), restrict it to
-   * this site's domain, and paste it here.
+   * this site's domain, and set it as PAGESPEED_API_KEY in Vercel's environment
+   * variables (or in a local .env). It is read at build time and ends up in the page,
+   * which is why the domain restriction matters.
    */
   pagespeed: {
-    key: '',
+    key: (import.meta.env.PAGESPEED_API_KEY as string | undefined) ?? '',
   },
 } as const;
 
