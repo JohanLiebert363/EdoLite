@@ -170,7 +170,7 @@ const config = { copy, key: site.pagespeed.key, contact: href(lang, 'contact'), 
   }
   @keyframes spin { to { rotate: 360deg; } }
   .audit__track { width: min(100%, 20rem); height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-  .audit__track span { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--accent-fill); border-radius: inherit; transition: width 900ms var(--ease-out); }
+  .audit__track span { display: block; height: 100%; width: 100%; background: var(--accent-fill); border-radius: inherit; transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 900ms var(--ease-out); }
 
   .audit__result { margin-top: var(--s-4); display: grid; gap: var(--s-3); }
   .audit__site { text-align: center; color: var(--ink-3); overflow-wrap: anywhere; }

@@ -1,0 +1,95 @@
+---
+import { langFromUrl } from '../../i18n';
+
+/*
+ * One sentence, read as you scroll: the band is taller than the screen and the
+ * text stays pinned in the middle while each word fills in from grey to ink.
+ * Scroll back up and it empties again. With reduced motion (or no JS) the
+ * sentence simply shows in full.
+ */
+const lang = langFromUrl(Astro.url);
+const copy = {
+  sr: {
+    text: 'Dobar sajt nije trošak. To je vaš najbolji prodavac: radi dvadeset četiri sata dnevno, nikad ne kasni i svakom kupcu kaže tačno ono što treba da čuje.',
+    key: ['najbolji', 'prodavac:'],
+  },
+  en: {
+    text: 'A good website is not a cost. It is your best salesperson: working around the clock, never late, telling every customer exactly what they need to hear.',
+    key: ['best', 'salesperson:'],
+  },
+}[lang];
+const words = copy.text.split(' ');
+---
+
+<section class="statement-band" data-statement aria-label={copy.text}>
+  <div class="statement-band__pin">
+    <p class="statement-band__text container" aria-hidden="true">
+      {words.map((w, i) => (
+        <span class:list={['sw', { 'sw--key': copy.key.includes(w) }]} style={`--i:${i}`}>{w} </span>
+      ))}
+    </p>
+  </div>
+</section>
+
+<style>
+  .statement-band { position: relative; height: 240vh; }
+  .statement-band__pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: grid;
+    place-items: center;
+  }
+  .statement-band__text {
+    max-width: 62rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5.2vw, 4.25rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .sw { color: var(--ink); opacity: var(--o, 1); transition: opacity 180ms linear; }
+  :global(.js) .sw { --o: 0.16; }
+  .sw.is-lit { --o: 1; }
+  .sw--key {
+    background: linear-gradient(90deg, #0071e3, #5e5ce6 55%, #bf5af2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .statement-band { height: auto; padding-block: var(--s-7); }
+    .statement-band__pin { position: static; height: auto; }
+    :global(.js) .sw { --o: 1; }
+  }
+</style>
+
+<script>
+  const band = document.querySelector<HTMLElement>('[data-statement]');
+  if (band) {
+    const words = [...band.querySelectorAll<HTMLElement>('.sw')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let lit = -1;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      if (reduced.matches) { words.forEach((w) => w.classList.add('is-lit')); return; }
+      const r = band.getBoundingClientRect();
+      const travel = r.height - window.innerHeight;
+      // 0 when the band's top reaches the top of the screen, 1 just before it leaves; finish a little early
+      const p = Math.min(1, Math.max(0, -r.top / (travel * 0.8)));
+      const n = Math.round(p * words.length) - 1;
+      if (n === lit) return;
+      words.forEach((w, i) => w.classList.toggle('is-lit', i <= n));
+      lit = n;
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+</script>

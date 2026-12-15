@@ -31,7 +31,7 @@ const t = {
 }[lang];
 ---
 
-<div class="scene" aria-hidden="true">
+<div class="scene" aria-hidden="true" data-scene>
   <div class="scene__glow"></div>
 
   <!-- Browser -->
@@ -266,9 +266,10 @@ const t = {
     gap: 0.8em;
     padding: 0.8em 1.1em 0.8em 0.8em;
     border-radius: 1.1em;
-    background: color-mix(in srgb, var(--paper-s) 82%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
+    /* Solid, not frosted: a live blur behind a card that moves every frame is
+       the single most expensive thing a phone can be asked to draw */
+    background: color-mix(in srgb, var(--paper-s) 96%, transparent);
+    will-change: transform;
     box-shadow: 0 0 0 1px var(--line-s), 0 1.2em 3em rgba(0, 20, 60, 0.16);
     white-space: nowrap;
   }
@@ -307,6 +308,8 @@ const t = {
   @keyframes drop-in { from { opacity: 0; translate: 0 2em; scale: 0.9; } }
   @keyframes draw-ring { to { stroke-dashoffset: 0; } }
   @keyframes bob { 50% { transform: translateY(-0.5em); } }
+  /* Endless animations stop while the hero is off screen */
+  .scene.is-paused *, .scene.is-paused *::after { animation-play-state: paused !important; }
 
   /* ---------- Portrait (phones): stack the window over the phone ---------- */
   @container (max-aspect-ratio: 1/1) {
@@ -326,3 +329,10 @@ const t = {
     .ring__fg { animation: none; stroke-dashoffset: 0; }
   }
 </style>
+
+<script>
+  const scene = document.querySelector<HTMLElement>('[data-scene]');
+  if (scene) {
+    new IntersectionObserver(([e]) => scene.classList.toggle('is-paused', !e.isIntersecting)).observe(scene);
+  }
+</script>

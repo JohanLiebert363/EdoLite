@@ -1,0 +1,451 @@
+---
+import { langFromUrl } from '../../i18n';
+
+/*
+ * "Everything a site needs", shown rather than listed: a bento grid of tiles
+ * you can play with. Each tile demonstrates one thing every EdoLite site gets.
+ *
+ *   Responsive    drag the handle: a sample site reflows from phone to desktop
+ *   Dark mode     the tile's own switch flips its mini interface
+ *   Speed         a ring fills to 100 when the tile comes into view
+ *   Google        how a page with structured data can look in search (example)
+ *   Motion        drag the knob anywhere: it springs back like iOS
+ *   Readable      a text-size slider; the layout holds at every size
+ */
+const lang = langFromUrl(Astro.url);
+const c = {
+  sr: {
+    title: 'Sve što sajt treba.', titleEm: 'Probajte sami.',
+    aside: 'Ovo nije spisak obećanja. Svaku pločicu možete da pomerite, uključite ili povučete.',
+    resp: { k: 'Prilagođava se', t: 'Od telefona do velikog ekrana.', hint: 'Povucite', devices: ['Telefon', 'Tablet', 'Računar'] },
+    dark: { k: 'Tamni režim', t: 'Prati podešavanje telefona.', on: 'Tamno', off: 'Svetlo' },
+    speed: { k: 'Brzina', t: 'Cilj na svakom sajtu.', sub: 'Google PageSpeed' },
+    google: { k: 'Spremno za Google', t: 'Strukturisani podaci daju bogatiji prikaz u pretrazi.', ex: 'Primer prikaza', query: 'frizer vračar', site: 'salonlux.rs', title: 'Frizerski salon Lux · Vračar, Beograd', desc: 'Šišanje, farbanje i nega kose. Zakažite termin online, radimo i nedeljom.', links: ['Cenovnik', 'Zakažite', 'Galerija', 'Kontakt'] },
+    motion: { k: 'Pokret', t: 'Animacije sa oprugom, kao na iPhone-u.', hint: 'Povucite krug' },
+    read: { k: 'Čitljivo', t: 'Raspored drži i kada se slova uvećaju.', sample: 'Dobar sajt se čita bez naprezanja, na svakom ekranu.', small: 'Manja slova', big: 'Veća slova' },
+    site: { brand: 'Vaša firma', h: 'Dobro došli.', cards: ['Usluge', 'Radovi', 'Kontakt'] },
+  },
+  en: {
+    title: 'Everything a site needs.', titleEm: 'Try it yourself.',
+    aside: 'This is not a list of promises. Every tile can be dragged, switched or pulled.',
+    resp: { k: 'Responsive', t: 'From a phone to a big screen.', hint: 'Drag', devices: ['Phone', 'Tablet', 'Desktop'] },
+    dark: { k: 'Dark mode', t: 'Follows the phone’s setting.', on: 'Dark', off: 'Light' },
+    speed: { k: 'Speed', t: 'Our target on every site.', sub: 'Google PageSpeed' },
+    google: { k: 'Ready for Google', t: 'Structured data earns a richer look in search.', ex: 'Example', query: 'hair salon vracar', site: 'salonlux.rs', title: 'Lux Hair Salon · Vračar, Belgrade', desc: 'Cuts, colour and care. Book online, open on Sundays too.', links: ['Prices', 'Book', 'Gallery', 'Contact'] },
+    motion: { k: 'Motion', t: 'Spring animations, like on an iPhone.', hint: 'Drag the circle' },
+    read: { k: 'Readable', t: 'The layout holds when the text gets bigger.', sample: 'A good website reads without effort, on every screen.', small: 'Smaller text', big: 'Larger text' },
+    site: { brand: 'Your company', h: 'Welcome.', cards: ['Services', 'Work', 'Contact'] },
+  },
+}[lang];
+---
+
+<section class="section section--alt bento-band" id="features" aria-labelledby="bento-title">
+  <div class="container">
+    <header class="intro bento__head">
+      <h2 id="bento-title" class="display h2">{c.title} <em>{c.titleEm}</em></h2>
+      <p>{c.aside}</p>
+    </header>
+
+    <div class="bento">
+      <!-- Responsive -->
+      <article class="tile-b tile-b--resp" data-rise data-resp data-devices={JSON.stringify(c.resp.devices)}>
+        <header><p class="tile-b__k">{c.resp.k}</p><h3 class="tile-b__t">{c.resp.t}</h3></header>
+        <div class="resp__stage">
+          <div class="resp__frame" data-frame>
+            <div class="mini">
+              <div class="mini__nav"><span class="mini__logo"><i></i>{c.site.brand}</span><span class="mini__menu"><i></i><i></i><i></i></span></div>
+              <p class="mini__h">{c.site.h}</p>
+              <span class="mini__line"></span><span class="mini__line mini__line--s"></span>
+              <div class="mini__cards">{c.site.cards.map((t, i) => <span class={`mini__card mini__card--${i}`}>{t}</span>)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="resp__ctl">
+          <span class="resp__device" data-device>{c.resp.devices[2]}</span>
+          <input type="range" min="34" max="100" value="100" aria-label={c.resp.hint} data-range />
+        </div>
+      </article>
+
+      <!-- Dark mode -->
+      <article class="tile-b tile-b--dark" data-rise data-darktile data-labels={JSON.stringify([c.dark.off, c.dark.on])}>
+        <header><p class="tile-b__k">{c.dark.k}</p><h3 class="tile-b__t">{c.dark.t}</h3></header>
+        <div class="dm">
+          <div class="dm__card">
+            <span class="dm__row"><i class="dm__av"></i><span><b></b><b class="dm__s"></b></span></span>
+            <span class="dm__img"></span>
+            <span class="dm__line"></span><span class="dm__line dm__line--s"></span>
+          </div>
+        </div>
+        <label class="dm__switch">
+          <span data-dm-label>{c.dark.off}</span>
+          <input type="checkbox" role="switch" class="ios-switch" data-dm aria-label={c.dark.k} />
+        </label>
+      </article>
+
+      <!-- Speed -->
+      <article class="tile-b tile-b--speed" data-rise data-speedtile>
+        <header><p class="tile-b__k">{c.speed.k}</p><h3 class="tile-b__t">{c.speed.t}</h3></header>
+        <div class="sp">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="sp__bg" cx="60" cy="60" r="50" /><circle class="sp__fg" cx="60" cy="60" r="50" pathLength="100" /></svg>
+          <span class="sp__n" data-speed-n>0</span>
+        </div>
+        <p class="tile-b__sub">{c.speed.sub}</p>
+      </article>
+
+      <!-- Google -->
+      <article class="tile-b tile-b--google" data-rise>
+        <header><p class="tile-b__k">{c.google.k}</p><h3 class="tile-b__t">{c.google.t}</h3></header>
+        <div class="serp" aria-label={c.google.ex}>
+          <span class="serp__ex">{c.google.ex}</span>
+          <div class="serp__q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>{c.google.query}</div>
+          <div class="serp__r">
+            <span class="serp__site"><i>S</i>{c.google.site}</span>
+            <span class="serp__title">{c.google.title}</span>
+            <span class="serp__desc">{c.google.desc}</span>
+            <span class="serp__links">{c.google.links.map((l) => <span>{l}</span>)}</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Motion -->
+      <article class="tile-b tile-b--motion" data-rise>
+        <header><p class="tile-b__k">{c.motion.k}</p><h3 class="tile-b__t">{c.motion.t}</h3></header>
+        <div class="mo" data-motion>
+          <span class="mo__home" aria-hidden="true"></span>
+          <button type="button" class="mo__knob" data-knob aria-label={c.motion.hint}></button>
+          <span class="mo__hint" aria-hidden="true">{c.motion.hint}</span>
+        </div>
+      </article>
+
+      <!-- Readable -->
+      <article class="tile-b tile-b--read" data-rise data-readtile>
+        <header><p class="tile-b__k">{c.read.k}</p><h3 class="tile-b__t">{c.read.t}</h3></header>
+        <p class="rd__sample" data-sample>{c.read.sample}</p>
+        <div class="rd__ctl">
+          <span class="rd__a rd__a--s" aria-hidden="true">A</span>
+          <input type="range" min="85" max="160" value="100" aria-label={`${c.read.small} / ${c.read.big}`} data-size />
+          <span class="rd__a rd__a--l" aria-hidden="true">A</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento__head { margin-bottom: var(--s-5); }
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--col-gap);
+  }
+  .tile-b {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    min-width: 0;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-radius: var(--r-lg);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-tile);
+    overflow: hidden;
+  }
+  .tile-b__k { font-size: var(--t-label); font-weight: 600; color: var(--accent); }
+  .tile-b__t { margin-top: 0.2rem; font-size: 1.3125rem; line-height: 1.2; letter-spacing: -0.02em; }
+  .tile-b__sub { font-size: var(--t-label); color: var(--ink-3); text-align: center; }
+
+  .tile-b--resp { grid-column: span 4; }
+  .tile-b--dark { grid-column: span 2; }
+  .tile-b--speed { grid-column: span 2; }
+  .tile-b--google { grid-column: span 4; }
+  .tile-b--motion { grid-column: span 3; }
+  .tile-b--read { grid-column: span 3; }
+
+  /* iOS switch used in two tiles */
+  .ios-switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 51px;
+    height: 31px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: background-color 250ms var(--ease-out);
+  }
+  :root[data-theme='dark'] .ios-switch { background: #48484a; }
+  .ios-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 27px; height: 27px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16);
+    transition: translate var(--dur-spring) var(--spring), width 200ms var(--ease-out);
+  }
+  .ios-switch:active::after { width: 32px; }
+  .ios-switch:checked { background: #34c759; }
+  .ios-switch:checked::after { translate: 20px 0; }
+  .ios-switch:checked:active::after { translate: 15px 0; }
+
+  /* Range inputs, Apple-ish */
+  .bento input[type='range'] {
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .bento input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--surface-2); }
+  .bento input[type='range']::-moz-range-track { height: 4px; border-radius: 4px; background: var(--surface-2); }
+  .bento input[type='range']::-webkit-slider-thumb {
+    appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
+  }
+  .bento input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }
+
+  /* ---------- Responsive ---------- */
+  .resp__stage { display: grid; place-items: center; height: clamp(220px, 26vw, 300px); border-radius: var(--r-md); background: var(--surface); }
+  .resp__frame {
+    container-type: inline-size;
+    width: calc(var(--w, 100) * 1%);
+    height: 88%;
+    border-radius: 14px;
+    background: #fff;
+    color: #1d1d1f;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: width 450ms var(--spring);
+  }
+  .resp__frame.is-dragging { transition: none; }
+  .mini { display: grid; gap: 0.5rem; padding: 0.8rem 1rem; height: 100%; align-content: start; }
+  .mini__nav { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; }
+  .mini__logo { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; white-space: nowrap; }
+  .mini__logo i { width: 0.85rem; height: 0.85rem; border-radius: 0.25rem; background: linear-gradient(135deg, #0071e3, #5e5ce6); }
+  .mini__menu { display: flex; gap: 0.6rem; }
+  .mini__menu i { width: 1.6rem; height: 0.3rem; border-radius: 1rem; background: #d2d2d7; }
+  .mini__h { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; font-size: clamp(1rem, 7cqi, 2.25rem); line-height: 1.05; margin-top: 0.3rem; }
+  .mini__line { display: block; height: 0.4rem; width: 60%; border-radius: 1rem; background: #ececf0; }
+  .mini__line--s { width: 38%; }
+  .mini__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.4rem; }
+  .mini__card { display: grid; align-items: end; min-height: 4.5rem; padding: 0.5rem; border-radius: 0.6rem; color: #fff; font-size: 0.7rem; font-weight: 600; }
+  .mini__card--0 { background: linear-gradient(150deg, #2997ff, #0050b8); }
+  .mini__card--1 { background: linear-gradient(150deg, #7d7aff, #4b2fd8); }
+  .mini__card--2 { background: linear-gradient(150deg, #ff9f6b, #ff375f); }
+  /* The sample site reflows like a real one */
+  @container (max-width: 420px) {
+    .mini__cards { grid-template-columns: 1fr; }
+    .mini__card { min-height: 2.2rem; }
+    .mini__menu i:not(:first-child) { display: none; }
+    .mini__menu i:first-child { width: 0.9rem; box-shadow: 0 0.35rem 0 #d2d2d7, 0 -0.35rem 0 #d2d2d7; height: 0.15rem; }
+  }
+  @container (min-width: 421px) and (max-width: 620px) {
+    .mini__cards { grid-template-columns: repeat(2, 1fr); }
+    .mini__card--2 { grid-column: span 2; min-height: 2.6rem; }
+  }
+  .resp__ctl { display: flex; align-items: center; gap: 1rem; }
+  .resp__device { flex: none; min-width: 5.5rem; font-weight: 600; font-size: var(--t-small); }
+
+  /* ---------- Dark mode ---------- */
+  .dm { display: grid; place-items: center; padding: 1rem; border-radius: var(--r-md); background: #f5f5f7; transition: background-color 500ms var(--ease-in-out); }
+  .dm__card { display: grid; gap: 0.5rem; width: 100%; max-width: 13rem; padding: 0.85rem; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); transition: background-color 500ms var(--ease-in-out), box-shadow 500ms; }
+  .dm__row { display: flex; align-items: center; gap: 0.5rem; }
+  .dm__row > span { display: grid; gap: 0.25rem; flex: 1; }
+  .dm__av { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: linear-gradient(135deg, #ff9f0a, #ff375f); }
+  .dm__row b { display: block; height: 0.35rem; width: 70%; border-radius: 1rem; background: #1d1d1f; transition: background-color 500ms; }
+  .dm__row b.dm__s { width: 45%; background: #c7c7cc; }
+  .dm__img { aspect-ratio: 16 / 9; border-radius: 0.5rem; background: linear-gradient(150deg, #64d2ff, #0071e3); }
+  .dm__line { height: 0.3rem; width: 85%; border-radius: 1rem; background: #e5e5ea; transition: background-color 500ms; }
+  .dm__line--s { width: 55%; }
+  .tile-b--dark.is-dark .dm { background: #000; }
+  .tile-b--dark.is-dark .dm__card { background: #1c1c1e; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  .tile-b--dark.is-dark .dm__row b { background: #f5f5f7; }
+  .tile-b--dark.is-dark .dm__row b.dm__s { background: #48484a; }
+  .tile-b--dark.is-dark .dm__line { background: #2c2c2e; }
+  .dm__switch { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-weight: 500; cursor: pointer; }
+
+  /* ---------- Speed ---------- */
+  .sp { position: relative; display: grid; place-items: center; width: min(100%, 150px); margin-inline: auto; }
+  .sp svg { width: 100%; rotate: -90deg; }
+  .sp circle { fill: none; stroke-width: 10; }
+  .sp__bg { stroke: rgba(48, 194, 84, 0.16); }
+  .sp__fg { stroke: #30c254; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--v, 0)); transition: stroke-dashoffset 1600ms var(--spring); }
+  .sp__n { position: absolute; font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; letter-spacing: -0.04em; color: #1f9d43; font-variant-numeric: tabular-nums; }
+  :root[data-theme='dark'] .sp__n { color: #30d158; }
+
+  /* ---------- Google ---------- */
+  .serp { position: relative; display: grid; gap: 0.85rem; padding: 1rem 1.1rem 1.1rem; border-radius: var(--r-md); background: #fff; color: #202124; box-shadow: inset 0 0 0 1px #e5e5ea; font-family: Arial, Roboto, sans-serif; }
+  .serp__ex { position: absolute; top: 0.75rem; right: 0.9rem; padding: 0.15rem 0.55rem; border-radius: 1rem; background: #f1f3f4; font-size: 0.6875rem; color: #5f6368; }
+  .serp__q { display: flex; align-items: center; gap: 0.6rem; width: min(100%, 22rem); padding: 0.55rem 1rem; border-radius: 2rem; box-shadow: 0 1px 6px rgba(32, 33, 36, 0.2); font-size: 0.875rem; }
+  .serp__q svg { width: 1rem; height: 1rem; fill: none; stroke: #9aa0a6; stroke-width: 2; stroke-linecap: round; }
+  .serp__r { display: grid; gap: 0.2rem; }
+  .serp__site { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: #202124; }
+  .serp__site i { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #f1f3f4; font-style: normal; font-weight: 700; font-size: 0.75rem; color: #5e5ce6; }
+  .serp__title { margin-top: 0.15rem; font-size: 1.1875rem; line-height: 1.3; color: #1a0dab; }
+  .serp__desc { font-size: 0.875rem; line-height: 1.5; color: #4d5156; }
+  .serp__links { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+  .serp__links span { padding: 0.3rem 0.8rem; border-radius: 1rem; box-shadow: inset 0 0 0 1px #dadce0; font-size: 0.8125rem; color: #1a0dab; }
+
+  /* ---------- Motion ---------- */
+  .mo {
+    position: relative;
+    height: 200px;
+    border-radius: var(--r-md);
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1.5px) 0 0 / 18px 18px,
+      var(--surface);
+    overflow: hidden;
+    touch-action: none;
+  }
+  .mo__home { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; translate: -50% -50%; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 10%, transparent); }
+  .mo__knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #2997ff, #5e5ce6);
+    box-shadow: 0 10px 24px rgba(0, 113, 227, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    cursor: grab;
+    touch-action: none;
+    transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--s, 1));
+    transition: transform 900ms var(--spring-bounce);
+  }
+  .mo__knob.is-dragging { cursor: grabbing; transition: transform 60ms linear; --s: 1.12; }
+  .mo__hint { position: absolute; left: 0; right: 0; bottom: 0.75rem; text-align: center; font-size: var(--t-label); color: var(--ink-3); pointer-events: none; transition: opacity 300ms; }
+  .mo.is-used .mo__hint { opacity: 0; }
+
+  /* ---------- Readable ---------- */
+  .rd__sample {
+    min-height: 7.5rem;
+    display: grid;
+    align-items: center;
+    padding: 1rem 1.1rem;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    font-size: calc(1.0625rem * var(--z, 1));
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    overflow-wrap: anywhere;
+  }
+  .rd__ctl { display: flex; align-items: center; gap: 0.75rem; }
+  .rd__a { font-weight: 600; color: var(--ink-3); }
+  .rd__a--s { font-size: 0.8125rem; }
+  .rd__a--l { font-size: 1.375rem; }
+
+  @media (max-width: 999px) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile-b--resp, .tile-b--google { grid-column: span 2; }
+    .tile-b--dark, .tile-b--speed, .tile-b--motion, .tile-b--read { grid-column: span 1; }
+  }
+  @media (max-width: 639px) {
+    .bento { grid-template-columns: minmax(0, 1fr); }
+    .tile-b--resp, .tile-b--google, .tile-b--dark, .tile-b--speed, .tile-b--motion, .tile-b--read { grid-column: auto; }
+    .serp__title { font-size: 1.0625rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .resp__frame, .sp__fg, .mo__knob, .dm, .dm__card { transition: none; }
+  }
+</style>
+
+<script>
+  /* Responsive: the slider sets the sample site's width */
+  document.querySelectorAll<HTMLElement>('[data-resp]').forEach((tile) => {
+    const frame = tile.querySelector<HTMLElement>('[data-frame]')!;
+    const range = tile.querySelector<HTMLInputElement>('[data-range]')!;
+    const label = tile.querySelector<HTMLElement>('[data-device]')!;
+    const devices = JSON.parse(tile.dataset.devices ?? '[]') as string[];
+    const set = () => {
+      const v = Number(range.value);
+      frame.style.setProperty('--w', String(v));
+      const i = v < 55 ? 0 : v < 80 ? 1 : 2;
+      if (devices[i]) label.textContent = devices[i];
+    };
+    range.addEventListener('input', () => { frame.classList.add('is-dragging'); set(); });
+    range.addEventListener('change', () => frame.classList.remove('is-dragging'));
+    set();
+  });
+
+  /* Dark mode tile */
+  document.querySelectorAll<HTMLElement>('[data-darktile]').forEach((tile) => {
+    const sw = tile.querySelector<HTMLInputElement>('[data-dm]')!;
+    const label = tile.querySelector<HTMLElement>('[data-dm-label]')!;
+    const [off, on] = JSON.parse(tile.dataset.labels ?? '["",""]') as [string, string];
+    sw.addEventListener('change', () => {
+      tile.classList.toggle('is-dark', sw.checked);
+      if (on) label.textContent = sw.checked ? on : off;
+    });
+  });
+
+  /* Speed ring fills when the tile is on screen */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-speedtile]').forEach((tile) => {
+    const fg = tile.querySelector<SVGCircleElement>('.sp__fg')!;
+    const n = tile.querySelector<HTMLElement>('[data-speed-n]')!;
+    const run = () => {
+      fg.style.setProperty('--v', '100');
+      if (reduced.matches) { n.textContent = '100'; return; }
+      const start = performance.now();
+      const step = (t: number) => {
+        const p = Math.min(1, (t - start) / 1400);
+        n.textContent = String(Math.round(100 * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { run(); io.disconnect(); } }, { threshold: 0.5 }).observe(tile);
+  });
+
+  /* Motion: drag the knob; on release it springs home (CSS spring-bounce) */
+  document.querySelectorAll<HTMLElement>('[data-motion]').forEach((area) => {
+    const knob = area.querySelector<HTMLElement>('[data-knob]')!;
+    let sx = 0, sy = 0, drag = false;
+    const max = () => ({ x: area.clientWidth / 2 - 36, y: area.clientHeight / 2 - 36 });
+    knob.addEventListener('pointerdown', (e) => {
+      drag = true; sx = e.clientX; sy = e.clientY;
+      knob.classList.add('is-dragging');
+      area.classList.add('is-used');
+      knob.setPointerCapture(e.pointerId);
+    });
+    knob.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const m = max();
+      // Rubber band past the edges, as iOS does
+      const band = (d: number, lim: number) => (Math.abs(d) <= lim ? d : Math.sign(d) * (lim + (Math.abs(d) - lim) * 0.25));
+      knob.style.setProperty('--x', `${band(e.clientX - sx, m.x)}px`);
+      knob.style.setProperty('--y', `${band(e.clientY - sy, m.y)}px`);
+    });
+    const release = () => {
+      if (!drag) return;
+      drag = false;
+      knob.classList.remove('is-dragging');
+      knob.style.setProperty('--x', '0px');
+      knob.style.setProperty('--y', '0px');
+    };
+    knob.addEventListener('pointerup', release);
+    knob.addEventListener('pointercancel', release);
+    // Keyboard: arrows nudge it, and it springs back
+    knob.addEventListener('keydown', (e) => {
+      const d: Record<string, [number, number]> = { ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -50], ArrowDown: [0, 50] };
+      if (!d[e.key]) return;
+      e.preventDefault();
+      area.classList.add('is-used');
+      knob.style.setProperty('--x', `${d[e.key][0]}px`);
+      knob.style.setProperty('--y', `${d[e.key][1]}px`);
+      window.setTimeout(() => { knob.style.setProperty('--x', '0px'); knob.style.setProperty('--y', '0px'); }, 180);
+    });
+  });
+
+  /* Readable: text size */
+  document.querySelectorAll<HTMLElement>('[data-readtile]').forEach((tile) => {
+    const range = tile.querySelector<HTMLInputElement>('[data-size]')!;
+    const sample = tile.querySelector<HTMLElement>('[data-sample]')!;
+    const set = () => sample.style.setProperty('--z', String(Number(range.value) / 100));
+    range.addEventListener('input', set);
+    set();
+  });
+</script>

@@ -264,7 +264,8 @@
 /* The main call to action breathes, once the page has settled */
 .js .hero__cta,
 .js .contact__cta {
-  animation: cta-pulse 3.2s 2.4s ease-in-out infinite;
+  /* Three breaths, then still: an endless outline animation repaints every frame */
+  animation: cta-pulse 3.2s 2.4s ease-in-out 3;
 }
 @keyframes cta-pulse {
   0%, 100% { outline: 0 solid color-mix(in srgb, var(--accent-fill) 45%, transparent); outline-offset: 0; }
