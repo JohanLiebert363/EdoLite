@@ -338,6 +338,11 @@ const config = {
     .dock[data-online] .dock__btn .dock__status::after { animation: none; }
     .dock__done circle, .dock__done path { animation: none; stroke-dashoffset: 0; }
   }
+  /* While the website picker is on a phone screen its own Next bar takes the bottom edge */
+  @media (max-width: 699px) {
+    :global(html[data-picker-active]) .dock:not(.is-open) .dock__btn { opacity: 0; translate: 0 calc(100% + 1.5rem); pointer-events: none; }
+    .dock__btn { transition: transform var(--dur-spring) var(--spring), opacity var(--dur-ui) var(--ease-out), translate 500ms var(--spring); }
+  }
   @media print { .dock { display: none; } }
 </style>
 

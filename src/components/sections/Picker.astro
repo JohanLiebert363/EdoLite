@@ -91,7 +91,7 @@ const total = copy.steps.length;
         <ol class="pk__dots" role="list">
           {copy.steps.map((s, i) => <li data-dot={i}><span>{s}</span></li>)}
         </ol>
-        <span class="pk__track"><span data-fill></span></span>
+        <ol class="pk__segs" role="list">{copy.steps.map(() => <li data-seg></li>)}</ol>
       </div>
       <p class="sr-only" aria-live="polite" data-announce></p>
 
@@ -150,7 +150,7 @@ const total = copy.steps.length;
           <p class="label pk__count">{copy.stepOf.replace('{n}', '3').replace('{total}', String(total))}</p>
           <h3 id="pk-h2" class="pk__h" tabindex="-1">{copy.pages.h}</h3>
           <p class="pk__p">{copy.pages.p}</p>
-          <div class="chips" data-field="pages">
+          <div class="chips chips--grid" data-field="pages">
             {P.pages.map((p) => (
               <label class="chip"><input type="checkbox" name="pages" value={p.name} checked={p.on} /><span>{p.name}</span></label>
             ))}
@@ -168,7 +168,7 @@ const total = copy.steps.length;
           <p class="label pk__count">{copy.stepOf.replace('{n}', '4').replace('{total}', String(total))}</p>
           <h3 id="pk-h3" class="pk__h" tabindex="-1">{copy.langs.h}</h3>
           <p class="pk__p">{copy.langs.p}</p>
-          <div class="chips" data-field="langs">
+          <div class="chips chips--grid" data-field="langs">
             {P.languages.map((l) => (
               <label class="chip"><input type="checkbox" name="langs" value={l.name} data-other={l.id === 'other' ? '' : undefined} checked={l.on} /><span>{l.name}</span></label>
             ))}
@@ -189,13 +189,13 @@ const total = copy.steps.length;
             {P.care.map((c) => (
               <label class="opt">
                 <input type="radio" name="care" value={c.name} />
-                <span class="opt__body"><strong>{c.name}</strong><small>{c.eg}</small></span>
+                <span class="opt__body"><span class="opt__dot" aria-hidden="true"></span><strong>{c.name}</strong><small>{c.eg}</small></span>
               </label>
             ))}
           </div>
           <p class="pk__err" data-error="care"></p>
           <p class="pk__sub">{copy.care.extras}</p>
-          <div class="chips">
+          <div class="chips chips--grid">
             {P.extras.map((x) => (
               <label class="chip"><input type="checkbox" name="extras" value={x.name} /><span>{x.name}</span></label>
             ))}
@@ -277,9 +277,11 @@ const total = copy.steps.length;
   .pk__dots li { transition: color var(--dur-ui) var(--ease-out); }
   .pk__dots li.is-done { color: var(--ink-2); }
   .pk__dots li.is-current { color: var(--accent); font-weight: 600; }
-  .pk__track { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-  :root[data-theme='dark'] .pk__track { background: #2c2c2e; }
-  .pk__track span { display: block; height: 100%; width: calc(var(--p, 0.14) * 100%); border-radius: inherit; background: linear-gradient(90deg, #2997ff, #5e5ce6); transition: width 700ms var(--spring); }
+  .pk__segs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .pk__segs li { position: relative; height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  :root[data-theme='dark'] .pk__segs li { background: #2c2c2e; }
+  .pk__segs li::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-fill); transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--spring); }
+  .pk__segs li.is-on::after { transform: none; }
 
   /* ---------- Steps ---------- */
   .pk__step { display: grid; gap: 1rem; }
@@ -432,7 +434,10 @@ const total = copy.steps.length;
   .opt { position: relative; cursor: pointer; }
   .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .opt__body { display: grid; gap: 0.25rem; height: 100%; padding: 1rem 1.1rem; border-radius: var(--r-md); background: var(--paper-raised); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--dur-ui) var(--ease-out); }
+  .opt__body { position: relative; padding-right: 3rem !important; }
   .opt__body small { color: var(--ink-3); font-size: var(--t-small); line-height: 1.4; }
+  .opt__dot { position: absolute; top: 1rem; right: 1rem; width: 1.375rem; height: 1.375rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-strong); transition: box-shadow 300ms var(--spring); }
+  .opt input:checked + .opt__body .opt__dot { box-shadow: inset 0 0 0 7px var(--accent-fill); }
   .opt input:checked + .opt__body { box-shadow: inset 0 0 0 2px var(--accent-fill); }
   .opt input:focus-visible + .opt__body { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -499,18 +504,72 @@ const total = copy.steps.length;
   .pk__done h3 { font-size: var(--t-2); letter-spacing: -0.024em; }
   .pk__done p { color: var(--ink-3); max-width: 40ch; }
 
+  .pk label { -webkit-tap-highlight-color: transparent; }
+
   @media (max-width: 799px) {
     .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .pk__dots span { display: none; }
-    .pk__dots li { height: 0; }
+    .pk__dots { display: none; }
   }
-  @media (max-width: 559px) {
-    .opts, .pk__grid { grid-template-columns: minmax(0, 1fr); }
-    .spec__list :global(div) { grid-template-columns: 1fr auto; }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 599px) {
+    .picker__head { margin-bottom: var(--s-3); }
+    /* Use the width: the card reaches closer to the screen edges */
+    .pk {
+      margin-inline: calc(var(--gutter) * -0.6);
+      padding: 1rem 1rem 0;
+      border-radius: 22px;
+    }
+    .pk__progress { margin-bottom: 1.25rem; }
+    .pk__step { gap: 0.85rem; }
+    .pk__h { font-size: 1.5rem; line-height: 1.15; }
+    .pk__p { font-size: var(--t-small); margin-top: -0.35rem; }
+
+    .money { padding: 0.4rem 0.4rem 0.4rem 1rem; }
+    .money input { font-size: clamp(1.75rem, 9vw, 2.5rem); }
+    .money__cur span { min-width: 2.6rem; padding: 0.45rem 0.6rem; }
+
+    .styles { gap: 0.5rem; }
+    .sty__card { padding: 0.45rem 0.45rem 0.75rem; gap: 0.25rem; }
+    .sty__name { font-size: 0.9375rem; padding: 0.2rem 0.2rem 0; }
+    .sty__eg { font-size: 0.75rem; padding-inline: 0.2rem; }
+    .sty__tick { top: 0.7rem; right: 0.7rem; width: 1.35rem; height: 1.35rem; }
+    .pv { padding: 0.45rem 0.55rem; gap: 0.25rem; }
+    .pv__h { font-size: 1.2rem; }
+    .pv--bold .pv__h { font-size: 1.45rem; }
+    .pv--elegant .pv__h, .pv--warm .pv__h { font-size: 1.35rem; }
+
+    /* Chips become an even two-column grid of full-width rows */
+    .chips--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+    .chips--grid .chip span { width: 100%; justify-content: flex-start; padding: 0.55rem 0.85rem; min-height: 48px; border-radius: 14px; line-height: 1.25; }
+    .chips:not(.chips--grid) .chip span { padding: 0 0.85rem; }
+
+    .opts, .pk__grid { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    .opt__body { padding: 0.85rem 3rem 0.85rem 1rem !important; }
+
+    .spec { padding: 1rem; }
+    .spec__head { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+    .spec__list :global(div) { grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 0.6rem 0; }
     .spec__list :global(dd) { grid-column: 1 / -1; grid-row: 2; }
-  }
-  @media (max-width: 399px) {
-    .styles { grid-template-columns: minmax(0, 1fr); }
+
+    /* Back / Next stay under the thumb while you scroll through a step */
+    .pk__nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+      margin: 1.25rem -1rem 0;
+      padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+      background: var(--material-thick);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      border-top: 1px solid var(--line);
+      border-radius: 0 0 22px 22px;
+    }
+    .pk__back { padding-right: 0.5rem; }
+    .pk__navend { flex: 1; }
+    .pk__next, .pk__send { flex: 1; min-height: 50px; font-weight: 500; }
+    .pk__status { padding-bottom: 1rem; }
+    .pk__done { padding: var(--s-3) 0 var(--s-4); }
   }
   @media (prefers-reduced-motion: reduce) {
     :global(.js) .pk__step.is-entering { animation: none; }
@@ -532,7 +591,7 @@ const total = copy.steps.length;
     const form = root.querySelector<HTMLFormElement>('[data-form]')!;
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
     const dots = [...root.querySelectorAll<HTMLElement>('[data-dot]')];
-    const fill = root.querySelector<HTMLElement>('[data-fill]')!;
+    const segs = [...root.querySelectorAll<HTMLElement>('[data-seg]')];
     const nav = root.querySelector<HTMLElement>('.pk__nav')!;
     const back = root.querySelector<HTMLButtonElement>('[data-back]')!;
     const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
@@ -647,7 +706,7 @@ const total = copy.steps.length;
     let furthest = 0;
     const render = () => {
       dots.forEach((d, i) => { d.classList.toggle('is-current', i === current); d.classList.toggle('is-done', i < current); });
-      fill.style.setProperty('--p', String((current + 1) / steps.length));
+      segs.forEach((s, i) => s.classList.toggle('is-on', i <= current));
       back.hidden = current === 0;
       nav.toggleAttribute('data-last', current === last);
     };
@@ -759,6 +818,11 @@ const total = copy.steps.length;
       render();
       budget.focus();
     });
+
+    const phone = window.matchMedia('(max-width: 599px)');
+    new IntersectionObserver(([e]) => {
+      document.documentElement.toggleAttribute('data-picker-active', e.isIntersecting && phone.matches);
+    }, { rootMargin: '0px 0px -30% 0px' }).observe(form);
 
     render();
   }
