@@ -1,0 +1,302 @@
+---
+import { getProjects } from '../data/projects';
+import { getFaq } from '../data/faq';
+import { site } from '../data/site';
+import { href, langFromUrl, langs, sectionHref, switchPath, workHref } from '../i18n';
+
+/*
+ * Spotlight: ⌘K / Ctrl+K, "/" or the magnifier in the header opens a search
+ * over everything on the site: sections, pages, projects, FAQ answers and
+ * quick actions (call, WhatsApp, theme, language). Arrow keys move, Enter
+ * opens, Esc closes. Matching ignores case and Serbian diacritics.
+ */
+const lang = langFromUrl(Astro.url);
+const sr = lang === 'sr';
+const digits = site.contact.phone?.replace(/[^\d]/g, '') ?? '';
+const other = langs.find((l) => l !== lang)!;
+
+const t = sr
+  ? { ph: 'Pretražite sajt…', label: 'Pretraga', empty: 'Nema rezultata za', hint: 'za kretanje', open: 'otvori', close: 'zatvori',
+      groups: { go: 'Sekcije', page: 'Stranice', work: 'Radovi', faq: 'Pitanja', act: 'Radnje' } }
+  : { ph: 'Search the site…', label: 'Search', empty: 'No results for', hint: 'to move', open: 'open', close: 'close',
+      groups: { go: 'Sections', page: 'Pages', work: 'Work', faq: 'Questions', act: 'Actions' } };
+
+type Item = { g: keyof typeof t.groups; title: string; sub?: string; href?: string; act?: string; kw?: string };
+const sec = (id: string, title: string, sub: string, kw = ''): Item => ({ g: 'go', title, sub, href: sectionHref(lang, id), kw });
+const items: Item[] = [
+  ...(sr
+    ? [
+        sec('work', 'Radovi', 'Izabrani projekti', 'portfolio primeri'),
+        sec('services', 'Usluge', 'Dizajn, izrada, održavanje', 'cena'),
+        sec('features', 'Sve što sajt treba', 'Probajte: telefon, tamni režim, brzina', 'responsive mobilni'),
+        sec('process', 'Kako radimo', 'Četiri koraka do objave', 'proces rok'),
+        sec('picker', 'Sastavite svoj sajt', 'Budžet, stil, stranice, jezici', 'cena ponuda budzet konfigurator'),
+        sec('before-after', 'Pre i posle', 'Redizajn starog sajta', 'redizajn'),
+        sec('compare', 'Razlika', 'EdoLite naspram uobičajenog', 'zasto'),
+        sec('audit', 'Test brzine', 'Besplatno proverite svoj sajt', 'pagespeed google seo'),
+        sec('faq', 'Česta pitanja', 'Iskreni odgovori', 'faq'),
+        sec('about', 'O nama', 'Mali studio, namerno', 'studio'),
+        sec('contact', 'Kontakt', 'Imate projekat? Pišite.', 'email'),
+      ]
+    : [
+        sec('work', 'Work', 'Selected projects', 'portfolio examples'),
+        sec('services', 'Services', 'Design, development, care', 'price'),
+        sec('features', 'Everything a site needs', 'Try it: phone, dark mode, speed', 'responsive mobile'),
+        sec('process', 'How it works', 'Four steps to launch', 'process timeline'),
+        sec('picker', 'Build your website', 'Budget, style, pages, languages', 'price quote budget configurator'),
+        sec('before-after', 'Before and after', 'Redesigning an old site', 'redesign'),
+        sec('compare', 'The difference', 'EdoLite versus the usual', 'why'),
+        sec('audit', 'Speed test', 'Check your site for free', 'pagespeed google seo'),
+        sec('faq', 'Questions', 'Straight answers', 'faq'),
+        sec('about', 'About', 'Small, on purpose', 'studio'),
+        sec('contact', 'Contact', 'Have a project? Write.', 'email'),
+      ]),
+  { g: 'page', title: sr ? 'Upit u 4 koraka' : 'Inquiry in 4 steps', sub: sr ? 'Stranica za kontakt' : 'Contact page', href: href(lang, 'contact'), kw: 'kontakt forma upit' },
+  { g: 'page', title: sr ? 'Izrada sajtova Beograd' : 'Web design Belgrade', sub: sr ? 'Za beogradske firme' : 'For Belgrade businesses', href: href(lang, 'belgrade'), kw: 'beograd belgrade lokalno' },
+  { g: 'page', title: sr ? 'Politika privatnosti' : 'Privacy policy', href: href(lang, 'privacy'), kw: 'privatnost gdpr podaci' },
+  ...getProjects(lang).map((p): Item => ({ g: 'work', title: p.name, sub: `${p.industry} · ${p.type}`, href: workHref(lang, p.slug), kw: p.summary })),
+  ...getFaq(lang).map((f, i): Item => ({ g: 'faq', title: f.q, sub: f.a.replace(/<[^>]+>/g, ''), href: `${sectionHref(lang, 'faq')}`, act: `faq:${i}` })),
+  ...(digits ? [
+    { g: 'act' as const, title: sr ? 'Pozovite' : 'Call', sub: site.contact.phone!, href: `tel:+${digits}`, kw: 'telefon phone' },
+    { g: 'act' as const, title: 'WhatsApp', sub: site.contact.phone!, href: `https://wa.me/${digits}`, kw: 'poruka chat' },
+    { g: 'act' as const, title: 'Viber', sub: site.contact.phone!, href: `viber://chat?number=%2B${digits}`, kw: 'poruka chat' },
+  ] : []),
+  { g: 'act', title: 'Email', sub: site.contact.email, href: `mailto:${site.contact.email}`, kw: 'mejl mail' },
+  { g: 'act', title: sr ? 'Promeni temu (svetla / tamna)' : 'Switch theme (light / dark)', act: 'theme', kw: 'dark mode tamni rezim' },
+  { g: 'act', title: sr ? 'Switch to English' : 'Prebaci na srpski', href: switchPath(Astro.url.pathname, other), kw: 'jezik language english srpski' },
+];
+---
+
+<div class="spot" data-spot hidden>
+  <div class="spot__scrim" data-spot-close></div>
+  <div class="spot__panel" role="dialog" aria-modal="true" aria-label={t.label}>
+    <div class="spot__bar">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.75" cy="8.75" r="5.75" /><path d="m13 13 4 4" /></svg>
+      <input type="text" data-spot-input placeholder={t.ph} autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="true" aria-controls="spot-list" aria-autocomplete="list" />
+      <kbd class="spot__esc">esc</kbd>
+    </div>
+    <ul id="spot-list" class="spot__list" role="listbox" data-spot-list></ul>
+    <p class="spot__empty" data-spot-empty hidden>{t.empty} „<span></span>”</p>
+    <footer class="spot__foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> {t.hint}</span>
+      <span><kbd>↵</kbd> {t.open}</span>
+      <span><kbd>esc</kbd> {t.close}</span>
+    </footer>
+  </div>
+  <script is:inline type="application/json" data-spot-data set:html={JSON.stringify({ items, groups: t.groups })} />
+</div>
+
+<style>
+  .spot { position: fixed; inset: 0; z-index: 80; display: grid; justify-items: center; align-items: start; padding: min(14vh, 7rem) 1rem 1rem; }
+  .spot__scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.28); animation: s-fade 200ms var(--ease-out); }
+  :root[data-theme='dark'] .spot__scrim { background: rgba(0, 0, 0, 0.55); }
+  .spot__panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    width: min(640px, 100%);
+    max-height: min(560px, 76vh);
+    border-radius: 20px;
+    background: var(--material-thick);
+    -webkit-backdrop-filter: saturate(180%) blur(30px);
+    backdrop-filter: saturate(180%) blur(30px);
+    box-shadow: inset 0 0 0 1px var(--material-edge), 0 30px 80px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    animation: s-in 420ms var(--spring) both;
+  }
+  @keyframes s-in { from { opacity: 0; transform: translateY(-12px) scale(0.97); } }
+  @keyframes s-fade { from { opacity: 0; } }
+  .spot.is-closing .spot__panel { animation: s-out 160ms var(--ease-in-out) forwards; }
+  .spot.is-closing .spot__scrim { animation: s-fade 160ms reverse forwards; }
+  @keyframes s-out { to { opacity: 0; transform: scale(0.98); } }
+
+  .spot__bar { display: flex; align-items: center; gap: 0.75rem; padding: 0 1.1rem; border-bottom: 1px solid var(--line); }
+  .spot__bar svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--ink-3); stroke-width: 1.7; stroke-linecap: round; }
+  .spot__bar input { flex: 1; min-width: 0; height: 60px; border: 0; background: none; outline: none; font-size: 1.375rem; letter-spacing: -0.02em; }
+  .spot__bar input::placeholder { color: var(--ink-3); }
+  kbd { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.35rem; border-radius: 6px; background: var(--fill); font-family: var(--font-sans); font-size: 0.6875rem; color: var(--ink-3); }
+  .spot__esc { cursor: pointer; }
+
+  .spot__list { overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem; list-style: none; margin: 0; }
+  .spot__list :global(.spot__g) { padding: 0.6rem 0.75rem 0.3rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+  .spot__list :global(.spot__i) {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .spot__list :global(.spot__i[aria-selected='true']) { background: var(--accent-fill); color: #fff; }
+  .spot__list :global(.spot__ico) { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; background: var(--fill); font-size: 0.9rem; }
+  .spot__list :global(.spot__i[aria-selected='true'] .spot__ico) { background: rgba(255, 255, 255, 0.2); }
+  .spot__list :global(.spot__txt) { display: grid; min-width: 0; }
+  .spot__list :global(.spot__t) { font-weight: 500; letter-spacing: -0.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spot__list :global(.spot__s) { font-size: 0.8125rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spot__list :global(.spot__i[aria-selected='true'] .spot__s) { color: rgba(255, 255, 255, 0.8); }
+  .spot__list :global(.spot__ret) { opacity: 0; font-size: 0.8125rem; }
+  .spot__list :global(.spot__i[aria-selected='true'] .spot__ret) { opacity: 1; }
+  .spot__list :global(mark) { background: none; color: inherit; font-weight: 700; }
+
+  .spot__empty { padding: 2rem 1rem; text-align: center; color: var(--ink-3); }
+  .spot__foot { display: flex; gap: 1.25rem; padding: 0.6rem 1.1rem; border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--ink-3); }
+  .spot__foot span { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+  @media (max-width: 599px) {
+    .spot { padding-top: 0.75rem; }
+    .spot__panel { max-height: 70vh; }
+    .spot__bar input { height: 54px; font-size: 1.125rem; }
+    .spot__foot { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spot__panel, .spot__scrim { animation-duration: 1ms !important; }
+  }
+</style>
+
+<script>
+  type Item = { g: string; title: string; sub?: string; href?: string; act?: string; kw?: string };
+  const root = document.querySelector<HTMLElement>('[data-spot]');
+  if (root) {
+    const { items, groups } = JSON.parse(root.querySelector('[data-spot-data]')!.textContent!) as { items: Item[]; groups: Record<string, string> };
+    const input = root.querySelector<HTMLInputElement>('[data-spot-input]')!;
+    const list = root.querySelector<HTMLElement>('[data-spot-list]')!;
+    const empty = root.querySelector<HTMLElement>('[data-spot-empty]')!;
+    const icons: Record<string, string> = { go: '§', page: '◻︎', work: '◆', faq: '?', act: '↗' };
+    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'dj').replace(/Đ/g, 'Dj').toLowerCase();
+    const indexed = items.map((it) => ({ it, hay: norm(`${it.title} ${it.sub ?? ''} ${it.kw ?? ''}`), title: norm(it.title) }));
+    let shown: Item[] = [];
+    let sel = 0;
+    let opener: HTMLElement | null = null;
+
+    const mark = (text: string, q: string) => {
+      const frag = document.createDocumentFragment();
+      if (!q) { frag.append(text); return frag; }
+      const i = norm(text).indexOf(q);
+      if (i < 0) { frag.append(text); return frag; }
+      const m = document.createElement('mark');
+      m.textContent = text.slice(i, i + q.length);
+      frag.append(text.slice(0, i), m, text.slice(i + q.length));
+      return frag;
+    };
+
+    const render = () => {
+      const q = norm(input.value.trim());
+      const words = q.split(/\s+/).filter(Boolean);
+      const scored = indexed
+        .filter(({ hay }) => words.every((w) => hay.includes(w)))
+        .map((x) => ({ ...x, score: !q ? 0 : x.title.startsWith(q) ? 3 : x.title.includes(q) ? 2 : 1 }))
+        .sort((a, b) => b.score - a.score);
+      // Without a query: sections and actions only, so the list stays short
+      const pool = q ? scored.slice(0, 40) : scored.filter(({ it }) => it.g === 'go' || it.g === 'act');
+      shown = pool.map((x) => x.it);
+      sel = Math.min(sel, Math.max(0, shown.length - 1));
+      list.replaceChildren();
+      let last = '';
+      const order = q ? shown : shown;
+      order.forEach((it, i) => {
+        if (it.g !== last && !q) {
+          const g = document.createElement('li');
+          g.className = 'spot__g';
+          g.setAttribute('role', 'presentation');
+          g.textContent = groups[it.g];
+          list.append(g);
+          last = it.g;
+        }
+        const li = document.createElement('li');
+        li.className = 'spot__i';
+        li.id = `spot-${i}`;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', String(i === sel));
+        const ico = document.createElement('span');
+        ico.className = 'spot__ico';
+        ico.textContent = icons[it.g] ?? '•';
+        const txt = document.createElement('span');
+        txt.className = 'spot__txt';
+        const tt = document.createElement('span');
+        tt.className = 'spot__t';
+        tt.append(mark(it.title, words[0] ?? ''));
+        txt.append(tt);
+        if (it.sub) {
+          const s = document.createElement('span');
+          s.className = 'spot__s';
+          s.textContent = q ? `${groups[it.g]} · ${it.sub}` : it.sub;
+          txt.append(s);
+        }
+        const ret = document.createElement('span');
+        ret.className = 'spot__ret';
+        ret.textContent = '↵';
+        li.append(ico, txt, ret);
+        li.addEventListener('pointermove', () => { if (sel !== i) { sel = i; highlight(); } });
+        li.addEventListener('click', () => run(it));
+        list.append(li);
+      });
+      empty.hidden = shown.length > 0;
+      empty.querySelector('span')!.textContent = input.value.trim();
+      input.setAttribute('aria-activedescendant', shown.length ? `spot-${sel}` : '');
+    };
+    const highlight = () => {
+      list.querySelectorAll<HTMLElement>('.spot__i').forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
+      input.setAttribute('aria-activedescendant', `spot-${sel}`);
+      list.querySelector<HTMLElement>(`#spot-${sel}`)?.scrollIntoView({ block: 'nearest' });
+    };
+
+    const open = () => {
+      if (!root.hidden) return;
+      opener = document.activeElement as HTMLElement | null;
+      root.hidden = false;
+      root.classList.remove('is-closing');
+      input.value = '';
+      sel = 0;
+      render();
+      document.documentElement.style.overflow = 'hidden';
+      input.focus();
+    };
+    const close = (restore = true) => {
+      if (root.hidden) return;
+      root.classList.add('is-closing');
+      document.documentElement.style.overflow = '';
+      window.setTimeout(() => { root.hidden = true; root.classList.remove('is-closing'); }, 170);
+      if (restore) opener?.focus?.({ preventScroll: true });
+    };
+
+    const run = (it: Item) => {
+      close(false);
+      if (it.act === 'theme') {
+        window.setTimeout(() => document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click(), 180);
+        return;
+      }
+      if (it.act?.startsWith('faq:')) {
+        const i = Number(it.act.slice(4));
+        const details = document.querySelectorAll<HTMLDetailsElement>('[data-faq] details')[i];
+        if (details) {
+          details.open = true;
+          window.setTimeout(() => details.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+          details.querySelector('summary')?.focus({ preventScroll: true });
+          return;
+        }
+      }
+      if (!it.href) return;
+      if (/^https?:/.test(it.href) && !it.href.startsWith(location.origin)) window.open(it.href, '_blank', 'noopener');
+      else location.href = it.href;
+    };
+
+    input.addEventListener('input', () => { sel = 0; render(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); highlight(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(1, shown.length); highlight(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (shown[sel]) run(shown[sel]); }
+      else if (e.key === 'Tab') { e.preventDefault(); }
+    });
+    root.querySelectorAll('[data-spot-close], .spot__esc').forEach((el) => el.addEventListener('click', () => close()));
+    document.querySelectorAll('[data-spot-open]').forEach((b) => b.addEventListener('click', open));
+    document.addEventListener('keydown', (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName) || (e.target as HTMLElement)?.isContentEditable;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); root.hidden ? open() : close(); }
+      else if (e.key === '/' && !typing && root.hidden) { e.preventDefault(); open(); }
+      else if (e.key === 'Escape' && !root.hidden) { e.preventDefault(); close(); }
+    });
+  }
+</script>

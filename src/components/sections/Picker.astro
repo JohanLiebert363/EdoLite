@@ -22,13 +22,13 @@ const copy = {
     aside: 'Recite nam koliko želite da uložite i šta vam treba. Na kraju dobijate specifikaciju projekta, a mi predlog koji se uklapa u vaš budžet.',
     steps: ['Budžet', 'Stil', 'Stranice', 'Jezici', 'Održavanje', 'Vi', 'Specifikacija'],
     stepOf: 'Korak {n} od {total}',
-    budget: { h: 'Koliki je vaš budžet?', p: 'Upišite iznos koji vam odgovara. Prilagodićemo predlog njemu, ne obrnuto.', label: 'Iznos', ph: 'npr. 500', unsure: 'Još ne znam, predložite mi' },
+    budget: { h: 'Koliki je vaš budžet?', p: 'Upišite iznos koji vam odgovara. Prilagodićemo predlog njemu, ne obrnuto.', label: 'Iznos', ph: 'npr. 500', unsure: 'Još ne znam, videćemo' },
     style: { h: 'Koji stil vam se dopada?', p: 'Izaberite jedan ili više. Primeri ispod pokazuju kome koji stil najčešće odgovara.', unsure: 'Nisam siguran, predložite mi', note: 'Sajt koji vam se dopada (opciono)', notePh: 'npr. link ka sajtu čiji izgled volite' },
     pages: { h: 'Koje stranice su vam potrebne?', p: 'Označite šta treba da postoji na sajtu. Početna i Kontakt su već uključeni.', count: 'Izabrano stranica:', more: 'Još nešto? (opciono)', morePh: 'npr. Karijera, Partneri…' },
     langs: { h: 'Na kojim jezicima?', p: 'Izaberite sve jezike na kojima sajt treba da bude.', other: 'Koji jezik?' },
     care: { h: 'Održavanje posle objave', p: 'Kako želite da se sajt održava kada bude objavljen?', extras: 'Da li vam treba još nešto? (opciono)' },
     you: { h: 'Kome da pošaljemo predlog?', name: 'Ime i prezime', business: 'Firma ili delatnost', email: 'Email', phone: 'Telefon (opciono)', when: 'Kada želite da sajt bude gotov?', note: 'Napomena (opciono)', notePh: 'Bilo šta što bi trebalo da znamo.' },
-    spec: { h: 'Specifikacija projekta', p: 'Proverite sve pre slanja. Svaku stavku možete izmeniti.', no: 'Br.', date: 'Datum', client: 'Naručilac', budget: 'Budžet', style: 'Stil', pages: 'Stranice', langs: 'Jezici', care: 'Održavanje', extras: 'Dodaci', deadline: 'Rok', note: 'Napomena', ref: 'Primer sajta', edit: 'Izmeni', none: '—', unsure: 'Predlog studija', print: 'Sačuvaj / štampaj', footer: 'Specifikacija nije ugovor. Na osnovu nje šaljemo predlog sa obimom, rokom i cenom, koji potvrđujete pre početka rada.' },
+    spec: { h: 'Specifikacija projekta', p: 'Proverite sve pre slanja. Svaku stavku možete izmeniti.', no: 'Br.', date: 'Datum', client: 'Naručilac', budget: 'Budžet', style: 'Stil', pages: 'Stranice', langs: 'Jezici', care: 'Održavanje', extras: 'Dodaci', deadline: 'Rok', note: 'Napomena', ref: 'Primer sajta', edit: 'Izmeni', none: '—', unsure: 'Predlog studija', budgetUnsure: 'Videćemo', print: 'Sačuvaj / štampaj', footer: 'Specifikacija nije ugovor. Na osnovu nje šaljemo predlog sa obimom, rokom i cenom, koji potvrđujete pre početka rada.' },
     back: 'Nazad', next: 'Dalje', send: 'Pošalji specifikaciju', sending: 'Šaljemo…',
     errors: {
       budget: 'Upišite iznos ili označite da još ne znate.',
@@ -53,7 +53,7 @@ const copy = {
     langs: { h: 'In which languages?', p: 'Choose every language the site should be in.', other: 'Which language?' },
     care: { h: 'Maintenance after launch', p: 'How would you like the site looked after once it is live?', extras: 'Anything else you need? (optional)' },
     you: { h: 'Where should we send the proposal?', name: 'Full name', business: 'Company or trade', email: 'Email', phone: 'Phone (optional)', when: 'When should the site be ready?', note: 'Note (optional)', notePh: 'Anything we should know.' },
-    spec: { h: 'Project specification', p: 'Check everything before sending. You can change any item.', no: 'No.', date: 'Date', client: 'Client', budget: 'Budget', style: 'Style', pages: 'Pages', langs: 'Languages', care: 'Maintenance', extras: 'Extras', deadline: 'Deadline', note: 'Note', ref: 'Reference site', edit: 'Edit', none: '—', unsure: 'Studio to suggest', print: 'Save / print', footer: 'This specification is not a contract. Based on it we send a proposal with scope, timeline and price, which you confirm before work starts.' },
+    spec: { h: 'Project specification', p: 'Check everything before sending. You can change any item.', no: 'No.', date: 'Date', client: 'Client', budget: 'Budget', style: 'Style', pages: 'Pages', langs: 'Languages', care: 'Maintenance', extras: 'Extras', deadline: 'Deadline', note: 'Note', ref: 'Reference site', edit: 'Edit', none: '—', unsure: 'Studio to suggest', budgetUnsure: 'Studio to suggest', print: 'Save / print', footer: 'This specification is not a contract. Based on it we send a proposal with scope, timeline and price, which you confirm before work starts.' },
     back: 'Back', next: 'Next', send: 'Send specification', sending: 'Sending…',
     errors: {
       budget: 'Enter an amount or tick that you are not sure yet.',
@@ -110,7 +110,7 @@ const total = copy.steps.length;
             </div>
           </div>
           <label class="pk__check"><input type="checkbox" name="budgetUnsure" value="1" /> <span>{copy.budget.unsure}</span></label>
-          <p class="pk__err" data-error="budget"></p>
+          <p class="pk__err field-msg" data-error="budget"></p>
         </section>
 
         <!-- 2 Style -->
@@ -140,9 +140,9 @@ const total = copy.steps.length;
           <label class="pk__check"><input type="checkbox" name="styleUnsure" value="1" /> <span>{copy.style.unsure}</span></label>
           <label class="pk__field">
             <span>{copy.style.note}</span>
-            <input name="reference" type="text" inputmode="url" placeholder={copy.style.notePh} maxlength="300" />
+            <input class="input" name="reference" type="text" inputmode="url" placeholder={copy.style.notePh} maxlength="300" />
           </label>
-          <p class="pk__err" data-error="style"></p>
+          <p class="pk__err field-msg" data-error="style"></p>
         </section>
 
         <!-- 3 Pages -->
@@ -158,9 +158,9 @@ const total = copy.steps.length;
           <p class="pk__tally"><span>{copy.pages.count}</span> <strong data-page-count>2</strong></p>
           <label class="pk__field">
             <span>{copy.pages.more}</span>
-            <input name="pagesMore" type="text" placeholder={copy.pages.morePh} maxlength="300" />
+            <input class="input" name="pagesMore" type="text" placeholder={copy.pages.morePh} maxlength="300" />
           </label>
-          <p class="pk__err" data-error="pages"></p>
+          <p class="pk__err field-msg" data-error="pages"></p>
         </section>
 
         <!-- 4 Languages -->
@@ -175,9 +175,9 @@ const total = copy.steps.length;
           </div>
           <label class="pk__field" data-other-field hidden>
             <span>{copy.langs.other}</span>
-            <input name="langOther" type="text" maxlength="100" />
+            <input class="input" name="langOther" type="text" maxlength="100" />
           </label>
-          <p class="pk__err" data-error="langs"></p>
+          <p class="pk__err field-msg" data-error="langs"></p>
         </section>
 
         <!-- 5 Maintenance -->
@@ -193,7 +193,7 @@ const total = copy.steps.length;
               </label>
             ))}
           </div>
-          <p class="pk__err" data-error="care"></p>
+          <p class="pk__err field-msg" data-error="care"></p>
           <p class="pk__sub">{copy.care.extras}</p>
           <div class="chips chips--grid">
             {P.extras.map((x) => (
@@ -207,10 +207,10 @@ const total = copy.steps.length;
           <p class="label pk__count">{copy.stepOf.replace('{n}', '6').replace('{total}', String(total))}</p>
           <h3 id="pk-h5" class="pk__h" tabindex="-1">{copy.you.h}</h3>
           <div class="pk__grid">
-            <label class="pk__field" data-field="name"><span>{copy.you.name}</span><input name="name" type="text" autocomplete="name" maxlength="100" /><em class="pk__err" data-error="name"></em></label>
-            <label class="pk__field"><span>{copy.you.business}</span><input name="business" type="text" autocomplete="organization" maxlength="120" /></label>
-            <label class="pk__field" data-field="email"><span>{copy.you.email}</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" /><em class="pk__err" data-error="email"></em></label>
-            <label class="pk__field"><span>{copy.you.phone}</span><input name="phone" type="tel" autocomplete="tel" maxlength="40" /></label>
+            <label class="pk__field" data-field="name"><span>{copy.you.name}</span><input class="input" name="name" type="text" autocomplete="name" maxlength="100" /><em class="pk__err field-msg" data-error="name"></em></label>
+            <label class="pk__field"><span>{copy.you.business}</span><input class="input" name="business" type="text" autocomplete="organization" maxlength="120" /></label>
+            <label class="pk__field" data-field="email"><span>{copy.you.email}</span><input class="input" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" /><em class="pk__err field-msg" data-error="email"></em></label>
+            <label class="pk__field"><span>{copy.you.phone}</span><input class="input" name="phone" type="tel" autocomplete="tel" maxlength="40" /></label>
           </div>
           <p class="pk__sub">{copy.you.when}</p>
           <div class="chips">
@@ -218,7 +218,7 @@ const total = copy.steps.length;
           </div>
           <label class="pk__field">
             <span>{copy.you.note}</span>
-            <textarea name="note" rows="3" maxlength="2000" placeholder={copy.you.notePh}></textarea>
+            <textarea class="input" name="note" rows="3" maxlength="2000" placeholder={copy.you.notePh}></textarea>
           </label>
           <input class="pk__hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         </section>
@@ -422,8 +422,12 @@ const total = copy.steps.length;
     transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), transform var(--dur-spring) var(--spring);
   }
   .chip:active span { transform: scale(0.95); }
-  .chip input:checked + span { background: var(--accent-fill); color: #fff; box-shadow: none; }
-  .chip input:checked + span::before { content: '✓'; font-weight: 700; }
+  @media (hover: hover) {
+    .chip:hover input:not(:checked) + span { box-shadow: inset 0 0 0 1px var(--ink-3); transform: translateY(-1px); }
+  }
+  .chip input:checked + span { background: var(--accent-fill); color: #fff; box-shadow: 0 6px 16px -8px rgba(0, 113, 227, 0.7); }
+  .chip input:checked + span::before { content: '✓'; font-weight: 700; animation: tick-pop 460ms var(--spring-bounce) both; }
+  @keyframes tick-pop { from { opacity: 0; scale: 0.2; rotate: -30deg; } }
   .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pk__tally { color: var(--ink-3); font-size: var(--t-small); }
   .pk__tally strong { color: var(--ink); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
@@ -433,7 +437,9 @@ const total = copy.steps.length;
   .opts[data-invalid] .opt__body { box-shadow: inset 0 0 0 1px var(--danger); }
   .opt { position: relative; cursor: pointer; }
   .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .opt__body { display: grid; gap: 0.25rem; height: 100%; padding: 1rem 1.1rem; border-radius: var(--r-md); background: var(--paper-raised); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--dur-ui) var(--ease-out); }
+  .opt__body { display: grid; gap: 0.25rem; height: 100%; padding: 1rem 1.1rem; border-radius: var(--r-md); background: var(--paper-raised); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--dur-ui) var(--ease-out), transform var(--dur-spring) var(--spring); }
+  @media (hover: hover) { .opt:hover .opt__body { transform: translateY(-2px); } }
+  .opt:active .opt__body { transform: scale(0.98); }
   .opt__body { position: relative; padding-right: 3rem !important; }
   .opt__body small { color: var(--ink-3); font-size: var(--t-small); line-height: 1.4; }
   .opt__dot { position: absolute; top: 1rem; right: 1rem; width: 1.375rem; height: 1.375rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-strong); transition: box-shadow 300ms var(--spring); }
@@ -444,21 +450,10 @@ const total = copy.steps.length;
   /* Fields */
   .pk__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
   .pk__field { display: grid; gap: 0.35rem; font-size: var(--t-small); color: var(--ink-2); }
-  .pk__field input,
-  .pk__field textarea {
-    width: 100%;
-    padding: 0.75rem 0.9rem;
-    border: 0;
-    border-radius: var(--r-sm);
-    background: var(--paper-raised);
-    box-shadow: inset 0 0 0 1px var(--line);
-    font-size: 1rem;
-    color: var(--ink);
-    resize: vertical;
-  }
-  .pk__field input:focus,
-  .pk__field textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent-fill); }
-  .pk__field [aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--danger); }
+  /* Fields use the shared .input look (global.css); the label turns blue with focus */
+  .pk__field > span { transition: color var(--dur-ui) var(--ease-out); }
+  .pk__field:focus-within > span { color: var(--accent); }
+  .pk__field textarea { min-height: 0; }
   .pk__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
   /* Specification: laid out like a document */
@@ -490,7 +485,6 @@ const total = copy.steps.length;
   :global(.js) .pk__nav[data-last] .pk__send { display: inline-flex; }
   :global(.js) .pk__nav[data-last] .pk__next { display: none; }
   :global(html:not(.js)) .pk__next { display: none; }
-  .pk__send[disabled] { opacity: 0.6; cursor: progress; }
   .pk__status { margin-top: 0.75rem; font-size: var(--t-small); color: var(--danger); }
   .pk__status:empty { display: none; }
   .pk__status :global(a) { color: var(--accent); text-decoration: underline; }
@@ -665,7 +659,7 @@ const total = copy.steps.length;
 
     const rows = () => {
       const S = T.spec;
-      const b = unsure.checked ? S.unsure : `${nf.format(budgetValue())} ${val('currency') === 'EUR' ? '€' : 'RSD'}`;
+      const b = unsure.checked ? S.budgetUnsure : `${nf.format(budgetValue())} ${val('currency') === 'EUR' ? '€' : 'RSD'}`;
       const styles = [...all('style'), ...(styleUnsure.checked ? [S.unsure] : [])].join(', ');
       const langs = all('langs').map((l) => (otherLang?.checked && l === otherLang.value && val('langOther') ? val('langOther') : l)).join(', ');
       const pages = [...all('pages'), ...(val('pagesMore') ? [val('pagesMore')] : [])];

@@ -10,6 +10,8 @@ import Compare from '../components/sections/Compare.astro';
 import Picker from '../components/sections/Picker.astro';
 import Statement from '../components/sections/Statement.astro';
 import Bento from '../components/sections/Bento.astro';
+import BeforeAfter from '../components/sections/BeforeAfter.astro';
+import Marquee from '../components/sections/Marquee.astro';
 import Audit from '../components/sections/Audit.astro';
 import Faq from '../components/sections/Faq.astro';
 import { faqJsonLd } from '../data/faq';
@@ -30,11 +32,13 @@ const jsonLd = [website, faqJsonLd(lang)];
 
 <BaseLayout jsonLd={jsonLd}>
   <Hero />
+  <Marquee />
   <Work />
   <Services />
   <Statement />
   <Bento />
   <Process />
+  <BeforeAfter />
   <Picker />
   <Compare />
   <Audit />

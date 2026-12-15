@@ -250,16 +250,23 @@
 @media (hover: hover) {
   .go:hover svg,
   .to-top:hover svg { animation: nudge 900ms var(--ease-in-out) infinite; }
-  .btn:hover .btn__label .btn__arrow { animation: nudge-up 900ms var(--ease-in-out) infinite; }
 }
 @keyframes nudge {
   0%, 100% { transform: translateX(2px); }
   50% { transform: translateX(6px); }
 }
-@keyframes nudge-up {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(2px, -2px); }
+
+/* Header search: the glass tilts as if picked up */
+.spot-btn svg { transition: rotate var(--dur-spring) var(--spring-bounce), scale var(--dur-spring) var(--spring-bounce); }
+@media (hover: hover) {
+  .spot-btn:hover svg { rotate: -14deg; scale: 1.1; }
 }
+.spot-btn:active { scale: 0.9; transition: scale 100ms; }
+
+/* Buttons arrive with a little spring the first time they scroll into view */
+.js [data-rise].is-in .btn,
+.js .reveal.is-in .btn { animation: btn-arrive 800ms var(--spring-bounce) backwards; animation-delay: calc(var(--d, 0ms) + 200ms); }
+@keyframes btn-arrive { from { scale: 0.92; opacity: 0; } }
 
 /* The main call to action breathes, once the page has settled */
 .js .hero__cta,
@@ -323,7 +330,10 @@ html.js .site-header.is-hidden {
   .js .load-in { animation-name: fade-in !important; }
   .js .hero__cta,
   .js .contact__cta,
+  .js [data-rise].is-in .btn,
+  .js .reveal.is-in .btn,
   .site-header::after { animation: none !important; }
+  .spot-btn svg { transition: none; }
   .site-header::after { display: none; }
   [data-tilt] { transform: none !important; }
 }

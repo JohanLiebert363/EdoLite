@@ -12,8 +12,8 @@ const home = routes.home[lang];
 const path = Astro.url.pathname.replace(/\/index\.html$/, '/');
 const isHome = path === home || path === home.replace(/\/$/, '') || path === '';
 const t = sr
-  ? { home: 'početna', menu: 'Meni', close: 'Zatvori', cta: 'Započnite projekat', contact: 'Kontakt', primary: 'Glavna navigacija', mobile: 'Mobilna navigacija', language: 'Jezik' }
-  : { home: 'home', menu: 'Menu', close: 'Close', cta: 'Start a project', contact: 'Contact', primary: 'Primary', mobile: 'Mobile', language: 'Language' };
+  ? { home: 'početna', menu: 'Meni', close: 'Zatvori', cta: 'Započnite projekat', search: 'Pretraga', contact: 'Kontakt', primary: 'Glavna navigacija', mobile: 'Mobilna navigacija', language: 'Jezik' }
+  : { home: 'home', menu: 'Menu', close: 'Close', cta: 'Start a project', search: 'Search', contact: 'Contact', primary: 'Primary', mobile: 'Mobile', language: 'Language' };
 const contactHref = href(lang, 'contact');
 ---
 
@@ -55,6 +55,9 @@ const contactHref = href(lang, 'contact');
           ))
         }
       </nav>
+      <button type="button" class="spot-btn" data-spot-open aria-label={t.search} title={`${t.search} (Ctrl K)`}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.75" cy="8.75" r="5.75" /><path d="m13 13 4 4" /></svg>
+      </button>
       <ThemeToggle />
       <Button href={contactHref} size="sm" class="actions__cta">{t.cta}</Button>
       <button
@@ -97,6 +100,18 @@ const contactHref = href(lang, 'contact');
 {isHome && <div data-home hidden></div>}
 
 <style>
+  .spot-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--ink-2);
+    transition: color var(--dur-fast) linear, background-color var(--dur-fast) linear;
+  }
+  .spot-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  @media (hover: hover) { .spot-btn:hover { color: var(--ink); background: var(--fill); } }
+
   .site-header {
     position: fixed;
     inset: 0 0 auto 0;

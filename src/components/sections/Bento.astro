@@ -205,6 +205,15 @@ const c = {
     background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
   }
   .bento input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }
+  /* The knob grows while held and shows a ring for the keyboard */
+  .bento input[type='range']::-webkit-slider-thumb { transition: scale var(--dur-spring) var(--spring-bounce), box-shadow var(--dur-ui) var(--ease-out); }
+  .bento input[type='range']::-moz-range-thumb { transition: scale var(--dur-spring) var(--spring-bounce), box-shadow var(--dur-ui) var(--ease-out); }
+  .bento input[type='range']:active::-webkit-slider-thumb { scale: 1.15; }
+  .bento input[type='range']:active::-moz-range-thumb { scale: 1.15; }
+  .bento input[type='range']:focus-visible { outline: none; }
+  .bento input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent), 0 3px 8px rgba(0, 0, 0, 0.15); }
+  .bento input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--accent), 0 3px 8px rgba(0, 0, 0, 0.15); }
+  .ios-switch:focus-visible { outline-offset: 2px; }
 
   /* ---------- Responsive ---------- */
   .resp__stage { display: grid; place-items: center; height: clamp(220px, 26vw, 300px); border-radius: var(--r-md); background: var(--surface); }

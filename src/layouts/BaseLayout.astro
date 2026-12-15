@@ -9,6 +9,7 @@ import '../styles/motion.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ContactDock from '../components/ContactDock.astro';
+import Spotlight from '../components/Spotlight.astro';
 import { site, siteText } from '../data/site';
 import { langFromUrl, langMeta, langs, switchPath } from '../i18n';
 
@@ -124,6 +125,7 @@ const organization = {
     </main>
     <SiteFooter />
     <ContactDock />
+    <Spotlight />
 
     <script>
       import { initReveal } from '../scripts/reveal';

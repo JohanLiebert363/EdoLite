@@ -1,0 +1,64 @@
+---
+import { langFromUrl } from '../../i18n';
+
+/*
+ * A slow, endless line of the kinds of businesses we build for, under the hero.
+ * Pure CSS: two copies of the list slide left together and loop seamlessly.
+ * It pauses on hover, while off screen and for reduced motion.
+ */
+const lang = langFromUrl(Astro.url);
+const c = {
+  sr: { label: 'Za koga pravimo sajtove', items: ['Restorani', 'Frizerski saloni', 'Stomatolozi', 'Advokati', 'Stolarije', 'Teretane', 'Apartmani', 'Auto servisi', 'Kafići', 'Fotografi', 'Agencije za nekretnine', 'Kozmetički saloni', 'Majstori', 'Prodavnice'] },
+  en: { label: 'Who we build for', items: ['Restaurants', 'Hair salons', 'Dentists', 'Lawyers', 'Joineries', 'Gyms', 'Apartments', 'Car services', 'Cafés', 'Photographers', 'Real estate agents', 'Beauty salons', 'Tradespeople', 'Shops'] },
+}[lang];
+---
+
+<div class="mq" data-mq>
+  <p class="sr-only">{c.label}: {c.items.join(', ')}</p>
+  <div class="mq__track" aria-hidden="true">
+    {[0, 1].map(() => (
+      <ul class="mq__list">{c.items.map((t) => <li>{t}</li>)}</ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .mq {
+    padding: 1.4rem 0;
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .mq__track { display: flex; width: max-content; animation: mq 60s linear infinite; will-change: transform; }
+  .mq:hover .mq__track, .mq.is-paused .mq__track { animation-play-state: paused; }
+  .mq__list { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
+  .mq__list li {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    padding-right: 2.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-3);
+    white-space: nowrap;
+    transition: color var(--dur-fast) linear;
+  }
+  .mq__list li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-fill); opacity: 0.6; }
+  @media (hover: hover) { .mq__list li:hover { color: var(--ink); } }
+  @keyframes mq { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .mq__track { animation: none; }
+    .mq { mask-image: none; -webkit-mask-image: none; }
+    .mq__list:last-child { display: none; }
+    .mq__track { width: auto; flex-wrap: wrap; justify-content: center; }
+    .mq__list { flex-wrap: wrap; justify-content: center; row-gap: 0.5rem; }
+  }
+</style>
+
+<script>
+  const mq = document.querySelector<HTMLElement>('[data-mq]');
+  if (mq) new IntersectionObserver(([e]) => mq.classList.toggle('is-paused', !e.isIntersecting)).observe(mq);
+</script>

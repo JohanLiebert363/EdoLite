@@ -192,7 +192,7 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
       <div class="field" data-field="message">
         <label for="wz-message" class="field__label">{t.s2.message} <span aria-hidden="true">*</span></label>
         <textarea id="wz-message" name="message" rows="6" required minlength="20" maxlength="4000"
-          aria-describedby="wz-message-hint wz-message-error" class="field__input field__textarea"></textarea>
+          aria-describedby="wz-message-hint wz-message-error" class="input field__input field__textarea"></textarea>
         <div class="field__meta">
           <p id="wz-message-hint" class="field__hint">{t.s2.hint}</p>
           <p class="field__count label" data-count aria-hidden="true">0</p>
@@ -202,7 +202,7 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
 
       <div class="field" data-field="budget">
         <label for="wz-budget" class="field__label">{t.s2.budget} <span class="field__opt">{t.optional}</span></label>
-        <input id="wz-budget" name="budget" type="text" maxlength="60" placeholder={t.s2.budgetPh} class="field__input" />
+        <input id="wz-budget" name="budget" type="text" maxlength="60" placeholder={t.s2.budgetPh} class="input field__input" />
       </div>
     </section>
 
@@ -218,19 +218,19 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
         <div class="field" data-field="name">
           <label for="wz-name" class="field__label">{t.s3.name} <span aria-hidden="true">*</span></label>
           <input id="wz-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100"
-            aria-describedby="wz-name-error" class="field__input" />
+            aria-describedby="wz-name-error" class="input field__input" />
           <p id="wz-name-error" class="field__error" data-error></p>
         </div>
         <div class="field" data-field="email">
           <label for="wz-email" class="field__label">{t.s3.email} <span aria-hidden="true">*</span></label>
           <input id="wz-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"
-            spellcheck="false" aria-describedby="wz-email-error" class="field__input" />
+            spellcheck="false" aria-describedby="wz-email-error" class="input field__input" />
           <p id="wz-email-error" class="field__error" data-error></p>
         </div>
       </div>
       <div class="field" data-field="business">
         <label for="wz-business" class="field__label">{t.s3.business} <span class="field__opt">{t.optional}</span></label>
-        <input id="wz-business" name="business" type="text" autocomplete="organization" maxlength="120" class="field__input" />
+        <input id="wz-business" name="business" type="text" autocomplete="organization" maxlength="120" class="input field__input" />
       </div>
 
       <!-- Spam trap: invisible to people, tempting to bots -->
@@ -405,23 +405,13 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
   .field__label { padding: 0; font-weight: 600; font-size: 1rem; }
   .field__opt { color: var(--ink-3); font-weight: 400; }
 
-  .field__input {
-    width: 100%;
-    min-height: 3.5rem;
-    padding: 0.875rem 1rem;
-    background: var(--paper-raised);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-sm);
-    color: var(--ink);
-    font-size: 1.0625rem;
-    line-height: 1.4;
-    caret-color: var(--accent);
-    transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
-  }
-  .field__input:hover { border-color: var(--ink-3); }
-  .field__input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .field__input[aria-invalid='true'] { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 16%, transparent); }
-  .field__textarea { resize: vertical; min-height: 9rem; }
+  /* The shared .input look (global.css), a size up for this full-page form */
+  .field__input { min-height: 3.5rem; padding: 0.875rem 1rem; font-size: 1.0625rem; }
+  /* The whole .field shakes here, so the input itself doesn't shake too */
+  .field__input[aria-invalid='true'] { animation: none; }
+  .field__textarea { min-height: 9rem; }
+  .field__label { transition: color var(--dur-ui) var(--ease-out); }
+  .field:focus-within .field__label { color: var(--accent); }
 
   .field__meta { display: flex; justify-content: space-between; gap: 1rem; }
   .field__hint { color: var(--ink-2); font-size: 0.875rem; }
