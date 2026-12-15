@@ -1,0 +1,518 @@
+---
+import { site, siteText } from '../data/site';
+import { href, langFromUrl, sectionHref } from '../i18n';
+
+/*
+ * The contact button that never leaves the screen.
+ *
+ * A glass pill sits in the bottom-right corner (bottom centre on phones). It
+ * opens a panel: call, WhatsApp and Viber, a three-field quick message, and
+ * links to the full inquiry and the price calculator. A dot shows whether
+ * the studio is inside working hours (Belgrade time, site.contact.hours).
+ *
+ * Desktop: a card that springs out of the button. Phone: a bottom sheet you
+ * can drag down to dismiss. Escape, the scrim and the close button all close it.
+ */
+const lang = langFromUrl(Astro.url);
+const { email, phone, whatsapp, viber, hours } = site.contact;
+const digits = phone?.replace(/[^\d]/g, '') ?? '';
+const { responseTime } = siteText[lang];
+const onContactPage = Astro.url.pathname.replace(/\/$/, '') === href(lang, 'contact');
+
+const t = {
+  sr: {
+    open: 'Započnite projekat', openShort: 'Pišite nam', close: 'Zatvori',
+    title: 'Hajde da napravimo vaš sajt.',
+    online: 'Dostupni smo sada', offline: 'Van radnog vremena, odgovaramo sledećeg radnog dana',
+    call: 'Pozovite', wa: 'WhatsApp', viber: 'Viber', mail: 'Email',
+    or: 'ili ostavite kratku poruku',
+    name: 'Ime', contact: 'Email ili telefon', message: 'Šta vam treba?',
+    messagePh: 'Npr. sajt za frizerski salon, 5 stranica…',
+    send: 'Pošalji', sending: 'Šaljemo…',
+    sentTitle: 'Poruka je stigla.', sentText: `Javljamo se lično, najkasnije u roku od ${responseTime}.`,
+    errorFields: 'Popunite ime, kontakt i poruku.',
+    errorContact: 'Upišite ispravan email ili broj telefona.',
+    errorSend: 'Slanje nije uspelo. Pišite nam na',
+    full: 'Detaljan upit u 4 koraka', price: 'Izračunajte cenu',
+    subject: 'Brza poruka sa sajta',
+  },
+  en: {
+    open: 'Start a project', openShort: 'Message us', close: 'Close',
+    title: 'Let’s build your website.',
+    online: 'Available now', offline: 'Outside working hours, we reply next working day',
+    call: 'Call', wa: 'WhatsApp', viber: 'Viber', mail: 'Email',
+    or: 'or leave a short message',
+    name: 'Name', contact: 'Email or phone', message: 'What do you need?',
+    messagePh: 'E.g. a site for a hair salon, 5 pages…',
+    send: 'Send', sending: 'Sending…',
+    sentTitle: 'Message received.', sentText: `We will reply personally within ${responseTime}.`,
+    errorFields: 'Fill in your name, contact and message.',
+    errorContact: 'Enter a valid email or phone number.',
+    errorSend: 'Sending failed. Email us at',
+    full: 'Detailed inquiry in 4 steps', price: 'Work out the price',
+    subject: 'Quick message from the site',
+  },
+}[lang];
+
+const config = {
+  t, hours, email,
+  endpoint: site.form.endpoint, accessKey: site.form.accessKey,
+};
+---
+
+<div class="dock" data-dock data-config={JSON.stringify(config)}>
+  <button type="button" class="dock__btn" data-dock-open aria-expanded="false" aria-controls="dock-panel" aria-haspopup="dialog">
+    <span class="dock__status" data-status-dot aria-hidden="true"></span>
+    <span class="dock__label dock__label--long">{onContactPage ? t.openShort : t.open}</span>
+    <span class="dock__label dock__label--short">{t.openShort}</span>
+    <svg class="dock__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4" /></svg>
+  </button>
+
+  <div class="dock__scrim" data-dock-scrim hidden></div>
+
+  <div id="dock-panel" class="dock__panel" role="dialog" aria-modal="false" aria-labelledby="dock-title" data-dock-panel hidden>
+    <span class="dock__grab" data-dock-grab aria-hidden="true"></span>
+    <header class="dock__head">
+      <div>
+        <p class="dock__avail" data-status-text><span class="dock__status" data-status-dot aria-hidden="true"></span><span></span></p>
+        <h2 id="dock-title" class="dock__title" tabindex="-1">{t.title}</h2>
+      </div>
+      <button type="button" class="dock__x" data-dock-close aria-label={t.close}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+      </button>
+    </header>
+
+    <ul class="dock__ch" role="list">
+      {phone && (
+        <li><a href={`tel:+${digits}`}>
+          <span class="dock__ico dock__ico--call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" /></svg></span>
+          {t.call}
+        </a></li>
+      )}
+      {phone && whatsapp && (
+        <li><a href={`https://wa.me/${digits}`} target="_blank" rel="noopener">
+          <span class="dock__ico dock__ico--wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.4 11.4 0 0 1-4.4-3.9c-.4-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c0 .2.1.3 0 .5l-.3.5-.4.5c-.2.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.1z" /></svg></span>
+          {t.wa}
+        </a></li>
+      )}
+      {phone && viber && (
+        <li><a href={`viber://chat?number=%2B${digits}`}>
+          <span class="dock__ico dock__ico--viber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 2C9.3 2 4.8 2.3 3.2 6.5c-.6 1.8-.7 4-.7 5.9 0 2 .2 4.6 1.6 6.3.6.7 1.4 1.2 2.4 1.5V22c0 .5.6.7 1 .4l2.2-2.4c.6 0 1.3.1 2 .1 2.1 0 6.6-.3 8.2-4.5.6-1.8.7-4 .7-5.9s-.1-4.1-.7-5.9C18.5 2.3 14 2 11.9 2h-.5zm-2.6 3.9c.3 0 .5.1.7.4l1 1.5c.2.4.1.9-.2 1.2l-.5.4c-.2.2-.2.5-.1.7.8 1.6 1.9 2.7 3.5 3.5.2.1.5.1.7-.1l.4-.5c.3-.3.8-.4 1.2-.2l1.5 1c.4.3.5.8.2 1.2l-.6.8c-.4.5-1.1.7-1.8.5-3-1-5.4-3.4-6.4-6.4-.2-.7 0-1.4.5-1.8l.8-.6c.1-.1.3-.2.5-.2z" /></svg></span>
+          {t.viber}
+        </a></li>
+      )}
+      <li><a href={`mailto:${email}`}>
+        <span class="dock__ico dock__ico--mail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.4 2 7.6 5.6L19.6 7z" /></svg></span>
+        {t.mail}
+      </a></li>
+    </ul>
+
+    <form class="dock__form" data-dock-form novalidate>
+      <p class="dock__or"><span>{t.or}</span></p>
+      <div class="dock__row">
+        <label class="dock__field">
+          <span class="sr-only">{t.name}</span>
+          <input name="name" type="text" autocomplete="name" placeholder={t.name} maxlength="100" required />
+        </label>
+        <label class="dock__field">
+          <span class="sr-only">{t.contact}</span>
+          <input name="contact" type="text" autocomplete="email" placeholder={t.contact} maxlength="254" required />
+        </label>
+      </div>
+      <label class="dock__field">
+        <span class="sr-only">{t.message}</span>
+        <textarea name="message" rows="3" placeholder={t.messagePh} maxlength="2000" required></textarea>
+      </label>
+      <input class="dock__hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="dock__msg" role="status" aria-live="polite" data-dock-msg></p>
+      <button type="submit" class="pill dock__send" data-dock-send>{t.send}</button>
+    </form>
+
+    <div class="dock__done" data-dock-done hidden tabindex="-1">
+      <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="m15 27 7 7 15-16" /></svg>
+      <p class="dock__done-title">{t.sentTitle}</p>
+      <p>{t.sentText}</p>
+    </div>
+
+    <nav class="dock__links">
+      {!onContactPage && <a class="go" href={href(lang, 'contact')}>{t.full} ›</a>}
+      <a class="go" href={sectionHref(lang, 'pricing')}>{t.price} ›</a>
+    </nav>
+  </div>
+</div>
+
+<style>
+  .dock {
+    --dock-gap: max(1rem, env(safe-area-inset-bottom));
+    position: fixed;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: var(--dock-gap);
+    z-index: 35; /* under the header (50) and the mobile menu (40): the menu covers it */
+  }
+  .dock.is-open { z-index: 60; }
+
+  /* ---------- The button ---------- */
+  .dock__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 52px;
+    padding: 0 1.1rem 0 1rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-fill);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    color: #fff;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 24px color-mix(in srgb, var(--accent-fill) 38%, transparent), 0 2px 6px rgba(0, 0, 0, 0.12);
+    transition: transform var(--dur-spring) var(--spring), box-shadow var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
+    animation: dock-in 900ms var(--spring-bounce) 1200ms backwards;
+  }
+  @keyframes dock-in { from { opacity: 0; transform: translateY(24px) scale(0.9); } }
+  @media (hover: hover) {
+    .dock__btn:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 32px color-mix(in srgb, var(--accent-fill) 48%, transparent), 0 2px 6px rgba(0, 0, 0, 0.12); }
+  }
+  .dock__btn:active { transform: scale(0.95); transition-duration: 100ms; }
+  .dock__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .dock.is-open .dock__btn { opacity: 0; transform: scale(0.9); pointer-events: none; }
+  .dock__label--short { display: none; }
+  .dock__chev { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .dock__status {
+    position: relative;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffd60a;
+  }
+  .dock[data-online] .dock__status { background: #30d158; }
+  .dock[data-online] .dock__btn .dock__status::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid #30d158;
+    animation: ping 2.4s var(--ease-out) infinite;
+  }
+  @keyframes ping { 0% { opacity: 0.9; scale: 0.6; } 80%, 100% { opacity: 0; scale: 1.6; } }
+
+  /* ---------- The panel ---------- */
+  .dock__panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(392px, calc(100vw - 2.5rem));
+    max-height: calc(100dvh - var(--header-h) - 2.5rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: var(--r-lg);
+    background: var(--material-thick);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: inset 0 0 0 1px var(--material-edge), 0 24px 64px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.08);
+    color: var(--ink);
+    transform-origin: 100% 100%;
+    transition: opacity 260ms var(--ease-out), transform 560ms var(--spring), translate 560ms var(--spring);
+  }
+  .dock__panel:not(.is-in) { opacity: 0; transform: scale(0.6); }
+  .dock__grab { display: none; }
+  .dock__scrim { display: none; }
+
+  .dock__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .dock__avail { display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; color: var(--ink-3); }
+  .dock__title { margin-top: 0.3rem; font-size: 1.3125rem; letter-spacing: -0.022em; line-height: 1.15; outline: none; }
+  .dock__x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fill); color: var(--ink-3); }
+  .dock__x svg { width: 0.75rem; height: 0.75rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @media (hover: hover) { .dock__x:hover { color: var(--ink); } }
+
+  .dock__ch { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.5rem; }
+  .dock__ch a {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 0.25rem 0.6rem;
+    border-radius: var(--r-md);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: transform var(--dur-spring) var(--spring);
+  }
+  .dock__ch a:active { transform: scale(0.94); }
+  @media (hover: hover) { .dock__ch a:hover { transform: translateY(-2px); } }
+  .dock__ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; }
+  .dock__ico svg { width: 22px; height: 22px; fill: #fff; }
+  .dock__ico--call { background: linear-gradient(180deg, #5ee07a, #29b84a); }
+  .dock__ico--wa { background: linear-gradient(180deg, #4ce07f, #1faa52); }
+  .dock__ico--viber { background: linear-gradient(180deg, #8f7ff7, #6150e6); }
+  .dock__ico--mail { background: linear-gradient(180deg, #4aa7ff, #0a6fe3); }
+
+  .dock__form { display: grid; gap: 0.5rem; }
+  .dock__or { display: flex; align-items: center; gap: 0.75rem; font-size: 0.75rem; color: var(--ink-3); margin-bottom: 0.25rem; }
+  .dock__or::before, .dock__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .dock__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .dock__field input,
+  .dock__field textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 1rem; /* 16px: no zoom on iOS */
+    resize: none;
+    transition: box-shadow var(--dur-ui) var(--ease-out);
+  }
+  .dock__field input:focus,
+  .dock__field textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent-fill); }
+  .dock__field [aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--danger); }
+  .dock__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .dock__msg { min-height: 0; font-size: 0.8125rem; color: var(--danger); }
+  .dock__msg:empty { display: none; }
+  .dock__msg :global(a) { color: var(--accent); text-decoration: underline; }
+  .dock__send { width: 100%; }
+  .dock__send[disabled] { opacity: 0.6; cursor: progress; }
+
+  .dock__done { display: grid; justify-items: center; gap: 0.35rem; padding: 0.75rem 0; text-align: center; outline: none; }
+  .dock__done svg { width: 52px; height: 52px; margin-bottom: 0.35rem; }
+  .dock__done circle { fill: #30d158; transform-origin: center; animation: pop 600ms var(--spring-bounce) both; }
+  .dock__done path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw 500ms var(--ease-out) 250ms forwards; }
+  @keyframes pop { from { scale: 0.4; opacity: 0; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .dock__done-title { font-weight: 600; font-size: 1.125rem; }
+  .dock__done p:last-child { color: var(--ink-3); font-size: var(--t-small); }
+
+  .dock__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-top: 0.25rem; border-top: 1px solid var(--line); font-size: var(--t-small); }
+  .dock__links .go { min-height: 40px; }
+
+  /* ---------- Phones: a bottom bar and a bottom sheet ---------- */
+  @media (max-width: 699px) {
+    .dock { left: 0; right: 0; bottom: 0; padding: 0 0.75rem var(--dock-gap); pointer-events: none; display: flex; justify-content: center; }
+    .dock > * { pointer-events: auto; }
+    .dock__btn { width: min(100%, 420px); justify-content: center; }
+    .dock__label--long { display: none; }
+    .dock__label--short { display: inline; }
+    .dock__chev { margin-left: auto; }
+    .dock__btn .dock__status { margin-right: auto; }
+
+    .dock__scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.32);
+      transition: opacity 320ms var(--ease-out);
+    }
+    .dock__scrim:not(.is-in) { opacity: 0; }
+    .dock__panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      max-height: 88dvh;
+      padding: 0.5rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+      border-radius: 22px 22px 0 0;
+      background: var(--paper);
+      transform-origin: 50% 100%;
+      touch-action: pan-y;
+    }
+    .dock__panel:not(.is-in) { opacity: 1; transform: translateY(100%); }
+    .dock__panel.is-dragging { transition: none; }
+    .dock__grab { display: block; justify-self: center; width: 36px; height: 5px; border-radius: 3px; background: var(--line-strong); margin-bottom: 0.25rem; cursor: grab; }
+    .dock__row { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Keep page content clear of the bar on phones */
+  @media (max-width: 699px) {
+    :global(body) { padding-bottom: calc(52px + 1.5rem + env(safe-area-inset-bottom)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock__btn { animation: none; }
+    .dock__panel { transition: opacity 200ms linear; }
+    .dock__panel:not(.is-in) { transform: none !important; }
+    .dock[data-online] .dock__btn .dock__status::after { animation: none; }
+    .dock__done circle, .dock__done path { animation: none; stroke-dashoffset: 0; }
+  }
+  @media print { .dock { display: none; } }
+</style>
+
+<script>
+  type Cfg = {
+    t: Record<string, string>;
+    hours: { timeZone: string; days: number[]; from: number; to: number };
+    email: string; endpoint: string; accessKey: string;
+  };
+  const dock = document.querySelector<HTMLElement>('[data-dock]');
+  if (dock) {
+    const C = JSON.parse(dock.dataset.config!) as Cfg;
+    const T = C.t;
+    const btn = dock.querySelector<HTMLButtonElement>('[data-dock-open]')!;
+    const panel = dock.querySelector<HTMLElement>('[data-dock-panel]')!;
+    const scrim = dock.querySelector<HTMLElement>('[data-dock-scrim]')!;
+    const form = dock.querySelector<HTMLFormElement>('[data-dock-form]')!;
+    const msg = dock.querySelector<HTMLElement>('[data-dock-msg]')!;
+    const send = dock.querySelector<HTMLButtonElement>('[data-dock-send]')!;
+    const done = dock.querySelector<HTMLElement>('[data-dock-done]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const phone = window.matchMedia('(max-width: 699px)');
+
+    /* ---------- Working hours, in Belgrade time ---------- */
+    const status = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: C.hours.timeZone, weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+      const wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.find((p) => p.type === 'weekday')!.value) + 1;
+      const h = Number(parts.find((p) => p.type === 'hour')!.value);
+      const online = C.hours.days.includes(wd) && h >= C.hours.from && h < C.hours.to;
+      dock.toggleAttribute('data-online', online);
+      dock.querySelector('[data-status-text] span:last-child')!.textContent = online ? T.online : T.offline;
+    };
+    status();
+    window.setInterval(status, 60_000);
+
+    /* ---------- Open / close ---------- */
+    let open = false;
+    let closeTimer = 0;
+    const setOpen = (next: boolean, { restore = true } = {}) => {
+      if (next === open) return;
+      open = next;
+      window.clearTimeout(closeTimer);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        dock.classList.add('is-open');
+        panel.hidden = false;
+        scrim.hidden = false;
+        panel.style.translate = '';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          panel.classList.add('is-in');
+          scrim.classList.add('is-in');
+        }));
+        if (phone.matches) document.documentElement.style.overflow = 'hidden';
+        const first = done.hidden ? form.querySelector<HTMLInputElement>('input[name="name"]') : done;
+        // On phones, focusing a field would pop the keyboard over the sheet: focus the title instead.
+        (phone.matches ? panel.querySelector<HTMLElement>('.dock__title') : first)?.focus({ preventScroll: true });
+      } else {
+        panel.classList.remove('is-in');
+        scrim.classList.remove('is-in');
+        document.documentElement.style.overflow = '';
+        closeTimer = window.setTimeout(() => {
+          panel.hidden = true;
+          scrim.hidden = true;
+          dock.classList.remove('is-open');
+          panel.style.translate = '';
+        }, reduced.matches ? 200 : 480);
+        if (restore) btn.focus({ preventScroll: true });
+      }
+    };
+    btn.addEventListener('click', () => setOpen(true));
+    dock.querySelector('[data-dock-close]')!.addEventListener('click', () => setOpen(false));
+    scrim.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) setOpen(false); });
+    // Clicking anywhere else on desktop closes the card
+    document.addEventListener('pointerdown', (e) => {
+      if (open && !phone.matches && !dock.contains(e.target as Node)) setOpen(false, { restore: false });
+    });
+    // Any link inside (call, WhatsApp, section links) closes the panel after it is followed
+    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false, { restore: false })));
+
+    /* ---------- Drag the sheet down to dismiss (phones) ---------- */
+    const grab = dock.querySelector<HTMLElement>('[data-dock-grab]')!;
+    const head = dock.querySelector<HTMLElement>('.dock__head')!;
+    let startY = 0, dy = 0, lastY = 0, lastT = 0, v = 0, dragging = false;
+    const down = (e: PointerEvent) => {
+      if (!phone.matches) return;
+      dragging = true; startY = lastY = e.clientY; lastT = e.timeStamp; dy = 0; v = 0;
+      panel.classList.add('is-dragging');
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    };
+    const move = (e: PointerEvent) => {
+      if (!dragging) return;
+      dy = e.clientY - startY;
+      // Rubber band upwards, free downwards
+      const y = dy < 0 ? dy / 4 : dy;
+      panel.style.translate = `0 ${y}px`;
+      v = (e.clientY - lastY) / Math.max(1, e.timeStamp - lastT);
+      lastY = e.clientY; lastT = e.timeStamp;
+    };
+    const up = () => {
+      if (!dragging) return;
+      dragging = false;
+      panel.classList.remove('is-dragging');
+      // Project where the flick would land; close if past a third of the sheet
+      const projected = dy + v * 200;
+      if (projected > panel.offsetHeight / 3) setOpen(false);
+      else panel.style.translate = '';
+    };
+    [grab, head].forEach((el) => {
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+
+    /* ---------- Quick message ---------- */
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const PHONE = /^\+?[\d\s()/-]{6,}$/;
+    const field = (n: string) => form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${n}"]`)!;
+    form.addEventListener('input', (e) => (e.target as HTMLElement).removeAttribute('aria-invalid'));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data.website) return; // bot
+      const missing = ['name', 'contact', 'message'].filter((n) => !String(data[n] ?? '').trim());
+      missing.forEach((n) => field(n).setAttribute('aria-invalid', 'true'));
+      if (missing.length) { msg.textContent = T.errorFields; field(missing[0]).focus(); return; }
+      const contact = data.contact.trim();
+      const isEmail = EMAIL.test(contact);
+      if (!isEmail && !PHONE.test(contact)) {
+        field('contact').setAttribute('aria-invalid', 'true');
+        msg.textContent = T.errorContact;
+        field('contact').focus();
+        return;
+      }
+
+      const subject = `${T.subject} — ${data.name.trim()}`;
+      const body = `${data.message.trim()}\n\n${data.name.trim()} · ${contact}\n${location.href}`;
+      if (!C.endpoint) {
+        location.href = `mailto:${C.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+
+      send.disabled = true;
+      send.textContent = T.sending;
+      try {
+        const res = await fetch(C.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: C.accessKey,
+            subject,
+            from_name: data.name.trim(),
+            ...(isEmail ? { replyto: contact, email: contact } : { phone: contact }),
+            name: data.name.trim(),
+            contact,
+            message: data.message.trim(),
+            page: location.href,
+            botcheck: '',
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) throw new Error();
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+        form.reset();
+      } catch {
+        msg.replaceChildren(`${T.errorSend} `, Object.assign(document.createElement('a'), { href: `mailto:${C.email}`, textContent: C.email }), '.');
+      } finally {
+        send.disabled = false;
+        send.textContent = T.send;
+      }
+    });
+  }
+</script>

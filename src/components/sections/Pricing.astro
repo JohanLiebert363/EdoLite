@@ -468,7 +468,8 @@ const config = { pricing, text: t, copy, locale, contact: href(lang, 'contact') 
     .calc__summary { position: static; }
     .calc__mini {
       position: sticky;
-      bottom: max(0.75rem, env(safe-area-inset-bottom));
+      /* sits just above the always-on contact button */
+      bottom: calc(52px + 1.75rem + env(safe-area-inset-bottom));
       z-index: 5;
       display: flex;
       align-items: center;

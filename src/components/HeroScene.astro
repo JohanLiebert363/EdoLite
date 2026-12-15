@@ -1,0 +1,331 @@
+---
+import { pricing } from '../data/pricing';
+import { langFromUrl } from '../i18n';
+
+/*
+ * The hero visual, drawn in HTML and CSS instead of a photo: a browser and a
+ * phone showing a freshly built site, with three cards floating around them
+ * that tell the studio's story in one glance: it is fast (a 100 speed ring),
+ * the price is known up front, and inquiries arrive.
+ *
+ * Everything is sized in em against a font-size tied to the scene's width
+ * (container query units), so the whole composition scales as one piece.
+ */
+const lang = langFromUrl(Astro.url);
+const company = pricing.types.find((t) => t.id === 'company')!;
+const price = new Intl.NumberFormat(lang === 'sr' ? 'sr-Latn-RS' : 'en-GB', { style: 'currency', currency: pricing.currency, maximumFractionDigits: 0 }).format(company.base);
+const t = {
+  sr: {
+    url: 'vasafirma.rs', brand: 'Vaša firma', nav: ['Usluge', 'Radovi', 'Kontakt'],
+    h: 'Ovde počinje vaš sledeći kupac.', cta: 'Zatražite ponudu',
+    cards: ['Usluge', 'Cene', 'Utisci'],
+    speed: 'Brzina', speedSub: 'Google PageSpeed',
+    priceLabel: 'Sajt za firmu', from: 'od',
+    notif: 'Novi upit', notifText: 'Marko: Treba mi sajt za salon…', now: 'sada',
+  },
+  en: {
+    url: 'yourcompany.com', brand: 'Your company', nav: ['Services', 'Work', 'Contact'],
+    h: 'Your next customer starts here.', cta: 'Request a quote',
+    cards: ['Services', 'Pricing', 'Reviews'],
+    speed: 'Performance', speedSub: 'Google PageSpeed',
+    priceLabel: 'Business website', from: 'from',
+    notif: 'New inquiry', notifText: 'Mark: I need a site for my salon…', now: 'now',
+  },
+}[lang];
+---
+
+<div class="scene" aria-hidden="true">
+  <div class="scene__glow"></div>
+
+  <!-- Browser -->
+  <div class="win">
+    <div class="win__bar">
+      <span class="win__dots"><i></i><i></i><i></i></span>
+      <span class="win__url">
+        <svg viewBox="0 0 12 12"><path d="M3.5 5V3.8a2.5 2.5 0 0 1 5 0V5M2.5 5h7v5h-7z" /></svg>
+        {t.url}
+      </span>
+    </div>
+    <div class="site">
+      <div class="site__nav">
+        <span class="site__logo"><i></i>{t.brand}</span>
+        <span class="site__links">{t.nav.map((n) => <span>{n}</span>)}</span>
+      </div>
+      <div class="site__hero">
+        <p class="site__h">{t.h}</p>
+        <span class="site__line"></span>
+        <span class="site__line site__line--short"></span>
+        <span class="site__btn">{t.cta}</span>
+      </div>
+      <div class="site__cards">
+        {t.cards.map((c, i) => (
+          <span class={`site__card site__card--${i}`}><b>{c}</b><i></i><i></i></span>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone -->
+  <div class="phone">
+    <div class="phone__screen">
+      <span class="phone__island"></span>
+      <span class="site__logo site__logo--sm"><i></i>{t.brand}</span>
+      <p class="phone__h">{t.h}</p>
+      <span class="site__line"></span>
+      <span class="site__line site__line--short"></span>
+      <span class="site__btn site__btn--sm">{t.cta}</span>
+      <span class="phone__img"></span>
+    </div>
+  </div>
+
+  <!-- Floating cards -->
+  <div class="card card--speed">
+    <span class="ring">
+      <svg viewBox="0 0 40 40"><circle class="ring__bg" cx="20" cy="20" r="16" /><circle class="ring__fg" cx="20" cy="20" r="16" pathLength="100" /></svg>
+      <b>100</b>
+    </span>
+    <span class="card__txt"><b>{t.speed}</b><small>{t.speedSub}</small></span>
+  </div>
+
+  <div class="card card--price">
+    <small>{t.priceLabel}</small>
+    <b><span>{t.from}</span> {price}</b>
+  </div>
+
+  <div class="card card--notif">
+    <span class="card__app"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.4 2 7.6 5.6L19.6 7z" /></svg></span>
+    <span class="card__txt"><b>{t.notif} <small>{t.now}</small></b><small>{t.notifText}</small></span>
+  </div>
+</div>
+
+<style>
+  .scene {
+    --ink-s: #1d1d1f;
+    --muted-s: #86868b;
+    --line-s: rgba(0, 0, 0, 0.08);
+    --paper-s: #ffffff;
+    --tile-s: #f5f5f7;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    container-type: size;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 70% at 15% 10%, rgba(0, 113, 227, 0.16), transparent 70%),
+      radial-gradient(55% 60% at 90% 90%, rgba(191, 90, 242, 0.16), transparent 70%),
+      radial-gradient(50% 50% at 80% 15%, rgba(94, 92, 230, 0.12), transparent 70%),
+      linear-gradient(180deg, #fbfbfd, #eef0f6);
+    font-family: var(--font-sans);
+    color: var(--ink-s);
+  }
+  /* One em = 1/62.5 of the scene's width, so everything scales together */
+  .scene > * { font-size: 1.6cqi; }
+  :root[data-theme='dark'] .scene {
+    --ink-s: #f5f5f7;
+    --muted-s: #a1a1a6;
+    --line-s: rgba(255, 255, 255, 0.1);
+    --paper-s: #1c1c1e;
+    --tile-s: #2c2c2e;
+    background:
+      radial-gradient(60% 70% at 15% 10%, rgba(41, 151, 255, 0.22), transparent 70%),
+      radial-gradient(55% 60% at 90% 90%, rgba(191, 90, 242, 0.2), transparent 70%),
+      radial-gradient(50% 50% at 80% 15%, rgba(94, 92, 230, 0.18), transparent 70%),
+      linear-gradient(180deg, #111113, #0a0a0b);
+  }
+  .scene__glow {
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    width: 60%;
+    aspect-ratio: 2;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, rgba(0, 113, 227, 0.22), transparent);
+    filter: blur(2em);
+  }
+
+  /* ---------- Browser window ---------- */
+  .win {
+    position: absolute;
+    left: 8%;
+    top: 12%;
+    width: 64%;
+    height: 80%;
+    border-radius: 0.9em;
+    background: var(--paper-s);
+    box-shadow: 0 0 0 1px var(--line-s), 0 2em 4em rgba(0, 20, 60, 0.18), 0 0.4em 1em rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    animation: rise-in 1200ms var(--spring) 450ms backwards;
+  }
+  .win__bar {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    height: 2.4em;
+    padding: 0 0.9em;
+    background: var(--tile-s);
+    border-bottom: 1px solid var(--line-s);
+  }
+  .win__dots { display: flex; gap: 0.4em; }
+  .win__dots i { width: 0.7em; height: 0.7em; border-radius: 50%; background: #ff5f57; }
+  .win__dots i:nth-child(2) { background: #febc2e; }
+  .win__dots i:nth-child(3) { background: #28c840; }
+  .win__url {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-inline: auto;
+    padding: 0.3em 1.6em;
+    border-radius: 0.5em;
+    background: var(--paper-s);
+    font-size: 0.75em;
+    color: var(--muted-s);
+  }
+  .win__url svg { width: 0.9em; height: 0.9em; fill: none; stroke: currentColor; stroke-width: 1.3; }
+
+  .site { padding: 1.4em 2em; display: grid; gap: 1.6em; }
+  .site__nav { display: flex; justify-content: space-between; align-items: center; font-size: 0.8em; }
+  .site__logo { display: inline-flex; align-items: center; gap: 0.45em; font-weight: 600; letter-spacing: -0.02em; }
+  .site__logo i { width: 1.1em; height: 1.1em; border-radius: 0.35em; background: linear-gradient(135deg, #0071e3, #5e5ce6); }
+  .site__links { display: flex; gap: 1.4em; color: var(--muted-s); }
+  .site__hero { display: grid; gap: 0.7em; justify-items: start; }
+  .site__h {
+    max-width: 13em;
+    font-family: var(--font-display);
+    font-size: 2.3em;
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    background: linear-gradient(90deg, var(--ink-s) 40%, #5e5ce6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .site__line { display: block; width: 62%; height: 0.55em; border-radius: 1em; background: var(--tile-s); }
+  .site__line--short { width: 40%; }
+  .site__btn {
+    margin-top: 0.4em;
+    padding: 0.55em 1.2em;
+    border-radius: 2em;
+    background: #0071e3;
+    color: #fff;
+    font-size: 0.8em;
+    font-weight: 500;
+  }
+  .site__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8em; }
+  .site__card {
+    display: grid;
+    align-content: end;
+    gap: 0.35em;
+    aspect-ratio: 1.25;
+    padding: 0.8em;
+    border-radius: 0.7em;
+    font-size: 0.75em;
+    color: #fff;
+  }
+  .site__card b { font-size: 1.15em; letter-spacing: -0.01em; }
+  .site__card i { display: block; height: 0.45em; width: 70%; border-radius: 1em; background: rgba(255, 255, 255, 0.45); }
+  .site__card i + i { width: 45%; }
+  .site__card--0 { background: linear-gradient(150deg, #2997ff, #0050b8); }
+  .site__card--1 { background: linear-gradient(150deg, #7d7aff, #4b2fd8); }
+  .site__card--2 { background: linear-gradient(150deg, #ff9f6b, #ff375f); }
+
+  /* ---------- Phone ---------- */
+  .phone {
+    position: absolute;
+    right: 9%;
+    top: 22%;
+    width: 21%;
+    aspect-ratio: 9 / 19;
+    padding: 0.45em;
+    border-radius: 2.2em;
+    background: #1d1d1f;
+    box-shadow: inset 0 0 0 0.15em #3a3a3c, 0 2.4em 4em rgba(0, 20, 60, 0.28);
+    animation: rise-in 1300ms var(--spring) 650ms backwards;
+  }
+  .phone__screen {
+    position: relative;
+    height: 100%;
+    display: grid;
+    align-content: start;
+    gap: 0.55em;
+    padding: 2.8em 1em 1em;
+    border-radius: 1.8em;
+    background: var(--paper-s);
+    overflow: hidden;
+  }
+  .phone__island { position: absolute; top: 0.6em; left: 50%; width: 32%; height: 1.15em; translate: -50% 0; border-radius: 1em; background: #000; }
+  .site__logo--sm { font-size: 0.7em; }
+  .phone__h { font-family: var(--font-display); font-size: 1.35em; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; margin-top: 0.4em; }
+  .phone__screen .site__line { width: 90%; height: 0.45em; }
+  .phone__screen .site__line--short { width: 60%; }
+  .site__btn--sm { justify-self: start; font-size: 0.65em; }
+  .phone__img { display: block; margin-top: 0.4em; aspect-ratio: 1.1; border-radius: 0.8em; background: linear-gradient(150deg, #2997ff, #5e5ce6 55%, #bf5af2); }
+
+  /* ---------- Floating cards ---------- */
+  .card {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    padding: 0.8em 1.1em 0.8em 0.8em;
+    border-radius: 1.1em;
+    background: color-mix(in srgb, var(--paper-s) 82%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 0 0 1px var(--line-s), 0 1.2em 3em rgba(0, 20, 60, 0.16);
+    white-space: nowrap;
+  }
+  .card__txt { display: grid; gap: 0.1em; }
+  .card__txt b { font-size: 0.95em; letter-spacing: -0.015em; }
+  .card__txt small { font-size: 0.75em; color: var(--muted-s); }
+
+  .card--speed { left: 2.5%; top: 52%; animation: pop-in 900ms var(--spring-bounce) 1000ms backwards, bob 6s ease-in-out 2s infinite; }
+  .ring { position: relative; display: grid; place-items: center; width: 3em; height: 3em; }
+  .ring svg { position: absolute; inset: 0; rotate: -90deg; }
+  .ring circle { fill: none; stroke-width: 4.5; }
+  .ring__bg { stroke: rgba(48, 194, 84, 0.18); }
+  .ring__fg { stroke: #30c254; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw-ring 1600ms var(--spring) 1300ms forwards; }
+  .ring b { font-size: 0.95em; font-weight: 700; color: #1f9d43; font-variant-numeric: tabular-nums; }
+  :root[data-theme='dark'] .ring b { color: #30d158; }
+
+  .card--price {
+    right: 4%;
+    top: 7%;
+    display: grid;
+    gap: 0.1em;
+    padding: 0.8em 1.2em;
+    animation: pop-in 900ms var(--spring-bounce) 1150ms backwards, bob 7s ease-in-out 2.4s infinite reverse;
+  }
+  .card--price small { font-size: 0.75em; color: var(--muted-s); }
+  .card--price b { font-family: var(--font-display); font-size: 1.5em; letter-spacing: -0.03em; }
+  .card--price b span { font-size: 0.55em; font-weight: 500; color: var(--muted-s); letter-spacing: 0; }
+
+  .card--notif { left: 30%; bottom: 4%; animation: drop-in 900ms var(--spring-bounce) 1700ms backwards, bob 6.5s ease-in-out 3s infinite; }
+  .card__app { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 0.6em; background: linear-gradient(180deg, #4aa7ff, #0a6fe3); }
+  .card__app svg { width: 1.3em; height: 1.3em; fill: #fff; }
+  .card--notif .card__txt b small { margin-left: 0.5em; font-weight: 400; }
+
+  @keyframes rise-in { from { opacity: 0; translate: 0 3em; scale: 0.96; } }
+  @keyframes pop-in { from { opacity: 0; scale: 0.6; } }
+  @keyframes drop-in { from { opacity: 0; translate: 0 2em; scale: 0.9; } }
+  @keyframes draw-ring { to { stroke-dashoffset: 0; } }
+  @keyframes bob { 50% { transform: translateY(-0.5em); } }
+
+  /* ---------- Portrait (phones): stack the window over the phone ---------- */
+  @container (max-aspect-ratio: 1/1) {
+    .scene > * { font-size: 2.6cqi; }
+    .win { left: 5%; top: 6%; width: 90%; height: 54%; }
+    .site { gap: 1.1em; padding: 1.1em 1.3em; }
+    .site__h { font-size: 1.9em; }
+    .site__cards { display: none; }
+    .phone { right: 8%; top: auto; bottom: -14%; width: 40%; }
+    .card--speed { left: 5%; top: 64%; }
+    .card--price { right: auto; left: 5%; top: auto; bottom: 7%; }
+    .card--notif { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .win, .phone, .card { animation: none !important; }
+    .ring__fg { animation: none; stroke-dashoffset: 0; }
+  }
+</style>

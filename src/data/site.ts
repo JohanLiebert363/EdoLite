@@ -20,6 +20,11 @@ export const site = {
     /** Show WhatsApp and Viber buttons next to the phone number. */
     whatsapp: true,
     viber: true,
+    /**
+     * Working hours in Belgrade time. The contact button shows "available now"
+     * inside them and "we reply next working day" outside. Days: 1 = Monday … 7 = Sunday.
+     */
+    hours: { timeZone: 'Europe/Belgrade', days: [1, 2, 3, 4, 5, 6], from: 9, to: 20 },
   },
 
   /**
