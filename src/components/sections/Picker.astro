@@ -302,7 +302,7 @@ const total = copy.steps.length;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    padding: 0.35rem 0.35rem 0.35rem 0.9rem;
     border-radius: var(--r-md);
     background: var(--paper-raised);
     box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 0 0 transparent;
@@ -315,7 +315,8 @@ const total = copy.steps.length;
   .money[data-invalid] { box-shadow: inset 0 0 0 2px var(--danger), 0 0 0 4px color-mix(in srgb, var(--danger) 14%, transparent); animation: field-shake 420ms var(--ease-out); }
   .money:has(input:disabled) { opacity: 0.55; cursor: default; }
   @media (prefers-reduced-motion: reduce) { .money[data-invalid] { animation: none; } }
-  .money { min-width: 0; max-width: 100%; }
+  /* A compact box, aligned to the left edge of the text above it */
+  .money { justify-self: start; width: min(100%, 22rem); min-width: 0; margin-left: -0.25rem; }
   .money input {
     /* width 0 + flex 1: take the space left beside the currency switch, never
        push the box wider (a text input is ~20 characters wide by default) */
@@ -331,7 +332,7 @@ const total = copy.steps.length;
     caret-color: var(--accent);
     outline: none;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 6vw, 3.25rem);
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
     font-weight: 600;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
@@ -534,8 +535,8 @@ const total = copy.steps.length;
     .pk__h { font-size: 1.5rem; line-height: 1.15; }
     .pk__p { font-size: var(--t-small); margin-top: -0.35rem; }
 
-    .money { padding: 0.4rem 0.4rem 0.4rem 1rem; }
-    .money input { font-size: clamp(1.75rem, 9vw, 2.5rem); }
+    .money { padding: 0.3rem 0.3rem 0.3rem 0.8rem; }
+    .money input { font-size: clamp(1.375rem, 6.5vw, 1.75rem); }
     .money__cur span { min-width: 2.6rem; padding: 0.45rem 0.6rem; }
 
     .styles { gap: 0.5rem; }
