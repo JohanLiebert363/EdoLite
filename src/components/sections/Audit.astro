@@ -1,0 +1,383 @@
+---
+import { site } from '../../data/site';
+import { href, langFromUrl } from '../../i18n';
+
+/*
+ * A free site check. The visitor types an address; Google PageSpeed Insights
+ * scores it on a phone, and the four scores close like activity rings.
+ * The result links straight to an inquiry with the scores filled in.
+ */
+const lang = langFromUrl(Astro.url);
+const copy = {
+  sr: {
+    title: 'Koliko je brz vaš sajt?',
+    titleEm: 'Proverite besplatno.',
+    aside: 'Upišite adresu i za pola minuta dobijate ocenu brzine, pristupačnosti i SEO-a, merenu na telefonu, kao što vas vidi Google.',
+    label: 'Adresa sajta',
+    placeholder: 'vasafirma.rs',
+    run: 'Proveri',
+    running: 'Merimo…',
+    stages: ['Otvaramo sajt na telefonu…', 'Merimo učitavanje…', 'Proveravamo pristupačnost…', 'Čitamo SEO…', 'Sabiramo rezultate…'],
+    cats: { performance: 'Brzina', accessibility: 'Pristupačnost', 'best-practices': 'Dobra praksa', seo: 'SEO' },
+    metrics: { lcp: 'Glavni sadržaj vidljiv', cls: 'Pomeranje rasporeda', tbt: 'Blokiranje', fcp: 'Prvi prikaz' },
+    good: 'Odlično', ok: 'Može bolje', poor: 'Sporo',
+    verdict: {
+      good: 'Odličan rezultat. Ovaj sajt je brži od većine.',
+      ok: 'Solidno, ali ostavljate posetioce da čekaju. Tu se gube upiti.',
+      poor: 'Sajt je spor na telefonu, a svaka sekunda čekanja košta vas posetilaca i upita.',
+    },
+    ours: 'Naš cilj za svaki sajt koji izradimo: 90+ u sve četiri kategorije.',
+    cta: 'Želim brži sajt',
+    full: 'Ceo izveštaj na Google-u',
+    errors: {
+      url: 'Upišite ispravnu adresu, na primer vasafirma.rs.',
+      fail: 'Merenje trenutno nije uspelo. Pokušajte ponovo za minut, ili otvorite',
+      failLink: 'PageSpeed Insights',
+    },
+    msg: 'Proverio/la sam sajt na vašoj stranici:',
+    privacy: 'Adresu šaljemo Google-ovom servisu PageSpeed Insights radi merenja. Ne čuvamo je.',
+  },
+  en: {
+    title: 'How fast is your site?',
+    titleEm: 'Check for free.',
+    aside: 'Type an address and in about thirty seconds get scores for speed, accessibility and SEO, measured on a phone, the way Google sees it.',
+    label: 'Website address',
+    placeholder: 'yourcompany.com',
+    run: 'Check',
+    running: 'Measuring…',
+    stages: ['Opening the site on a phone…', 'Measuring load time…', 'Checking accessibility…', 'Reading the SEO…', 'Adding it up…'],
+    cats: { performance: 'Performance', accessibility: 'Accessibility', 'best-practices': 'Best practices', seo: 'SEO' },
+    metrics: { lcp: 'Main content visible', cls: 'Layout shift', tbt: 'Blocking time', fcp: 'First paint' },
+    good: 'Good', ok: 'Needs work', poor: 'Slow',
+    verdict: {
+      good: 'A great result. This site is faster than most.',
+      ok: 'Decent, but visitors are kept waiting, and that is where inquiries are lost.',
+      poor: 'This site is slow on phones, and every second of waiting costs you visitors and inquiries.',
+    },
+    ours: 'Our target for every site we build: 90+ in all four categories.',
+    cta: 'I want a faster site',
+    full: 'Full report on Google',
+    errors: {
+      url: 'Enter a valid address, for example yourcompany.com.',
+      fail: 'The check did not work just now. Try again in a minute, or open',
+      failLink: 'PageSpeed Insights',
+    },
+    msg: 'I checked a site with the tool on your page:',
+    privacy: 'The address is sent to Google PageSpeed Insights for the check. We do not keep it.',
+  },
+}[lang];
+
+const cats = Object.entries(copy.cats) as [string, string][];
+const config = { copy, key: site.pagespeed.key, contact: href(lang, 'contact'), locale: lang === 'sr' ? 'sr-Latn' : 'en' };
+---
+
+<section class="section audit" id="audit" aria-labelledby="audit-title">
+  <div class="container">
+    <header class="intro audit__head">
+      <h2 id="audit-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
+      <p>{copy.aside}</p>
+    </header>
+
+    <div class="audit__card" data-audit data-config={JSON.stringify(config)}>
+      <form class="audit__form" data-audit-form novalidate>
+        <label class="sr-only" for="audit-url">{copy.label}</label>
+        <div class="audit__field">
+          <svg class="audit__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="audit-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"
+            placeholder={copy.placeholder} required aria-describedby="audit-msg audit-privacy" />
+          <button type="submit" class="pill audit__run" data-run>{copy.run}</button>
+        </div>
+        <p id="audit-msg" class="audit__msg" role="status" aria-live="polite" data-msg></p>
+        <p id="audit-privacy" class="audit__privacy">{copy.privacy}</p>
+      </form>
+
+      <div class="audit__progress" data-progress hidden>
+        <span class="audit__spinner" aria-hidden="true"></span>
+        <p data-stage>{copy.stages[0]}</p>
+        <span class="audit__track" aria-hidden="true"><span data-track></span></span>
+      </div>
+
+      <div class="audit__result" data-result hidden>
+        <p class="audit__site label" data-site></p>
+        <ul class="rings" role="list">
+          {cats.map(([id, name]) => (
+            <li class="ring" data-cat={id}>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring__bg" cx="60" cy="60" r="52" />
+                <circle class="ring__fg" cx="60" cy="60" r="52" pathLength="100" />
+              </svg>
+              <span class="ring__score" data-score>–</span>
+              <span class="ring__name">{name}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="audit__verdict" data-verdict></p>
+        <dl class="metrics" data-metrics></dl>
+        <p class="audit__ours">{copy.ours}</p>
+        <div class="audit__actions">
+          <a class="pill" href={href(lang, 'contact')} data-cta>{copy.cta}</a>
+          <a class="go" href="https://pagespeed.web.dev/" target="_blank" rel="noopener" data-full>{copy.full} ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .audit__head { margin-bottom: var(--s-5); }
+  .audit__card {
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: var(--r-lg);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-tile);
+  }
+
+  .audit__field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow var(--dur-ui) var(--ease-out);
+  }
+  .audit__field:focus-within { box-shadow: inset 0 0 0 2px var(--accent-fill), 0 0 0 4px color-mix(in srgb, var(--accent-fill) 18%, transparent); }
+  .audit__icon { width: 1.15rem; height: 1.15rem; color: var(--ink-3); flex: none; }
+  .audit__field input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    font-size: 1.125rem;
+    outline: none;
+  }
+  .audit__field input::placeholder { color: var(--ink-3); }
+  .audit__run[disabled] { opacity: 0.6; cursor: progress; }
+  .audit__msg { min-height: 1.4em; margin-top: 0.5rem; padding-inline: 1.1rem; font-size: var(--t-small); color: var(--danger); }
+  .audit__msg :global(a) { color: var(--accent); text-decoration: underline; }
+  .audit__privacy { padding-inline: 1.1rem; font-size: 0.75rem; color: var(--ink-3); }
+
+  .audit__progress { display: grid; justify-items: center; gap: 0.75rem; padding: var(--s-4) 0 var(--s-2); text-align: center; color: var(--ink-3); }
+  .audit__spinner {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 3px solid var(--surface-2);
+    border-top-color: var(--accent-fill);
+    animation: spin 800ms linear infinite;
+  }
+  @keyframes spin { to { rotate: 360deg; } }
+  .audit__track { width: min(100%, 20rem); height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .audit__track span { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--accent-fill); border-radius: inherit; transition: width 900ms var(--ease-out); }
+
+  .audit__result { margin-top: var(--s-4); display: grid; gap: var(--s-3); }
+  .audit__site { text-align: center; color: var(--ink-3); overflow-wrap: anywhere; }
+
+  /* ---------- Rings ---------- */
+  .rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); }
+  .ring { position: relative; display: grid; justify-items: center; gap: 0.5rem; text-align: center; }
+  .ring svg { width: min(100%, 120px); rotate: -90deg; }
+  .ring circle { fill: none; stroke-width: 11; }
+  .ring__bg { stroke: var(--surface-2); }
+  .ring__fg {
+    stroke: var(--c, var(--ink-3));
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - var(--v, 0));
+    transition: stroke-dashoffset 1400ms var(--spring), stroke 400ms linear;
+    transition-delay: calc(var(--i, 0) * 120ms);
+  }
+  .ring[data-tone='good'] { --c: #30c254; }
+  .ring[data-tone='ok'] { --c: #ff9f0a; }
+  .ring[data-tone='poor'] { --c: #ff3b30; }
+  .ring__score {
+    position: absolute;
+    top: 0;
+    width: min(100%, 120px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ring__name { font-size: var(--t-small); font-weight: 500; }
+
+  .audit__verdict { text-align: center; font-size: var(--t-3); font-weight: 600; letter-spacing: -0.02em; max-width: 34ch; margin-inline: auto; }
+
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+  .metrics :global(div) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 1.1rem; }
+  .metrics :global(div:nth-child(n + 3)) { border-top: 1px solid var(--line); }
+  .metrics :global(div:nth-child(odd)) { border-right: 1px solid var(--line); }
+  .metrics :global(dt) { font-size: var(--t-small); color: var(--ink-2); }
+  .metrics :global(dd) { display: flex; align-items: center; gap: 0.45rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .metrics :global(dd::before) { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .metrics :global([data-tone='good']) { --c: #30c254; }
+  .metrics :global([data-tone='ok']) { --c: #ff9f0a; }
+  .metrics :global([data-tone='poor']) { --c: #ff3b30; }
+
+  .audit__ours { text-align: center; color: var(--ink-3); font-size: var(--t-small); }
+  .audit__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem 1.5rem; }
+
+  @media (max-width: 599px) {
+    .rings { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-3); }
+    .metrics { grid-template-columns: minmax(0, 1fr); }
+    .metrics :global(div:nth-child(odd)) { border-right: 0; }
+    .metrics :global(div:nth-child(n + 2)) { border-top: 1px solid var(--line); }
+    .audit__run { padding-inline: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring__fg { transition: none; }
+    .audit__spinner { animation-duration: 2.4s; }
+  }
+</style>
+
+<script>
+  type Copy = {
+    run: string; running: string; stages: string[];
+    metrics: Record<string, string>; good: string; ok: string; poor: string;
+    verdict: Record<'good' | 'ok' | 'poor', string>;
+    errors: { url: string; fail: string; failLink: string };
+    msg: string; cats: Record<string, string>;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-audit]');
+  if (root) {
+    const { copy: T, key, contact, locale } = JSON.parse(root.dataset.config!) as { copy: Copy; key: string; contact: string; locale: string };
+    const form = root.querySelector<HTMLFormElement>('[data-audit-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const run = root.querySelector<HTMLButtonElement>('[data-run]')!;
+    const msg = root.querySelector<HTMLElement>('[data-msg]')!;
+    const progress = root.querySelector<HTMLElement>('[data-progress]')!;
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    const metricsEl = root.querySelector<HTMLElement>('[data-metrics]')!;
+
+    const tone = (s: number) => (s >= 90 ? 'good' : s >= 50 ? 'ok' : 'poor');
+
+    const normalise = (raw: string) => {
+      let v = raw.trim();
+      if (!v) return null;
+      if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+      try {
+        const u = new URL(v);
+        if (!/\.[a-z]{2,}$/i.test(u.hostname)) return null;
+        return u.toString();
+      } catch {
+        return null;
+      }
+    };
+
+    // Lighthouse thresholds for each metric (good / needs work)
+    const METRICS: { id: string; audit: string; good: number; ok: number; fmt: (v: number) => string }[] = [
+      { id: 'lcp', audit: 'largest-contentful-paint', good: 2500, ok: 4000, fmt: (v) => `${(v / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} s` },
+      { id: 'fcp', audit: 'first-contentful-paint', good: 1800, ok: 3000, fmt: (v) => `${(v / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} s` },
+      { id: 'tbt', audit: 'total-blocking-time', good: 200, ok: 600, fmt: (v) => `${Math.round(v).toLocaleString(locale)} ms` },
+      { id: 'cls', audit: 'cumulative-layout-shift', good: 0.1, ok: 0.25, fmt: (v) => v.toLocaleString(locale, { maximumFractionDigits: 3 }) },
+    ];
+
+    let timer = 0;
+    const startProgress = () => {
+      let i = 0;
+      progress.hidden = false;
+      result.hidden = true;
+      stage.textContent = T.stages[0];
+      track.style.setProperty('--p', '0.05');
+      timer = window.setInterval(() => {
+        i = Math.min(i + 1, T.stages.length - 1);
+        stage.textContent = T.stages[i];
+        track.style.setProperty('--p', String(Math.min(0.92, 0.05 + i * 0.2)));
+      }, 5000);
+    };
+    const stopProgress = () => {
+      window.clearInterval(timer);
+      progress.hidden = true;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = normalise(input.value);
+      msg.textContent = '';
+      if (!url) {
+        msg.textContent = T.errors.url;
+        input.focus();
+        return;
+      }
+      run.disabled = true;
+      run.textContent = T.running;
+      startProgress();
+
+      const api = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
+      api.searchParams.set('url', url);
+      api.searchParams.set('strategy', 'mobile');
+      for (const c of ['performance', 'accessibility', 'best-practices', 'seo']) api.searchParams.append('category', c);
+      if (key) api.searchParams.set('key', key);
+      const report = `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(url)}`;
+
+      try {
+        const res = await fetch(api);
+        const json = await res.json();
+        if (!res.ok || !json.lighthouseResult) throw new Error(json.error?.message ?? String(res.status));
+        const lh = json.lighthouseResult;
+        stopProgress();
+        result.hidden = false;
+        root.querySelector('[data-site]')!.textContent = new URL(lh.finalUrl ?? lh.finalDisplayedUrl ?? url).hostname;
+
+        const scores: Record<string, number> = {};
+        root.querySelectorAll<HTMLElement>('[data-cat]').forEach((el, i) => {
+          const s = Math.round((lh.categories[el.dataset.cat!]?.score ?? 0) * 100);
+          scores[el.dataset.cat!] = s;
+          el.dataset.tone = tone(s);
+          el.style.setProperty('--i', String(i));
+          const fg = el.querySelector<SVGCircleElement>('.ring__fg')!;
+          fg.style.setProperty('--v', '0');
+          requestAnimationFrame(() => requestAnimationFrame(() => fg.style.setProperty('--v', String(s))));
+          el.querySelector('[data-score]')!.textContent = String(s);
+          el.setAttribute('aria-label', `${T.cats[el.dataset.cat!]}: ${s} / 100`);
+        });
+
+        const perf = scores.performance;
+        root.querySelector('[data-verdict]')!.textContent = T.verdict[tone(perf)];
+
+        metricsEl.replaceChildren(
+          ...METRICS.map((m) => {
+            const v = lh.audits[m.audit]?.numericValue ?? 0;
+            const t = v <= m.good ? 'good' : v <= m.ok ? 'ok' : 'poor';
+            const div = document.createElement('div');
+            const dt = document.createElement('dt');
+            const dd = document.createElement('dd');
+            dt.textContent = T.metrics[m.id];
+            dd.textContent = m.fmt(v);
+            dd.dataset.tone = t;
+            dd.title = T[t];
+            div.append(dt, dd);
+            return div;
+          }),
+        );
+
+        const summary = Object.entries(scores).map(([k, v]) => `${T.cats[k]} ${v}`).join(', ');
+        const params = new URLSearchParams({ t: '1', m: `${T.msg}\n${url}\n${summary}` });
+        root.querySelector<HTMLAnchorElement>('[data-cta]')!.href = `${contact}?${params}`;
+        root.querySelector<HTMLAnchorElement>('[data-full]')!.href = report;
+        result.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+      } catch {
+        stopProgress();
+        msg.innerHTML = '';
+        const a = document.createElement('a');
+        a.href = report;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = T.errors.failLink;
+        msg.append(`${T.errors.fail} `, a, '.');
+      } finally {
+        run.disabled = false;
+        run.textContent = T.run;
+      }
+    });
+  }
+</script>

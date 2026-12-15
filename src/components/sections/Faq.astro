@@ -1,0 +1,106 @@
+---
+import { getFaq } from '../../data/faq';
+import { langFromUrl } from '../../i18n';
+
+/*
+ * Questions people ask before they write. Native <details>, so it works
+ * without JavaScript; the script only animates the height open and shut.
+ * The same entries go into FAQPage structured data on the home page.
+ */
+const lang = langFromUrl(Astro.url);
+const faq = getFaq(lang);
+const copy = {
+  sr: { title: 'Pitanja.', titleEm: 'I iskreni odgovori.' },
+  en: { title: 'Questions.', titleEm: 'And straight answers.' },
+}[lang];
+---
+
+<section class="section section--alt faq" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <header class="intro faq__head">
+      <h2 id="faq-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
+    </header>
+
+    <div class="faq__list" data-faq>
+      {faq.map((f) => (
+        <details class="qa">
+          <summary class="qa__q">
+            <span>{f.q}</span>
+            <span class="qa__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="qa__a"><p set:html={f.a} /></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__head { margin-bottom: var(--s-5); }
+  .faq__list { max-width: 50rem; margin-inline: auto; border-top: 1px solid var(--line); }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa__q {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 44px;
+    padding: 1.35rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+    font-weight: 600;
+    letter-spacing: -0.018em;
+  }
+  .qa__q::-webkit-details-marker { display: none; }
+  .qa__icon { position: relative; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--paper-raised); box-shadow: var(--shadow-tile); transition: background-color var(--dur-ui) var(--ease-out); }
+  .qa__icon::before,
+  .qa__icon::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 0.7rem;
+    height: 2px;
+    margin: -1px 0 0 -0.35rem;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: rotate var(--dur-spring) var(--spring);
+  }
+  .qa__icon::after { rotate: 90deg; }
+  .qa[open] .qa__icon { background: var(--accent-fill); }
+  .qa[open] .qa__icon::before,
+  .qa[open] .qa__icon::after { background: #fff; }
+  .qa[open] .qa__icon::after { rotate: 0deg; }
+  @media (hover: hover) {
+    .qa__q:hover .qa__icon { background: var(--surface-2); box-shadow: none; }
+    .qa[open] .qa__q:hover .qa__icon { background: var(--accent-fill-hover); }
+  }
+  .qa__a { overflow: hidden; }
+  .qa__a p { padding-bottom: 1.5rem; max-width: 62ch; color: var(--ink-2); }
+  .qa__a :global(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 0.18em; }
+</style>
+
+<script>
+  /* Animate <details> height; the native element still does the work. */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLDetailsElement>('[data-faq] details').forEach((d) => {
+    const summary = d.querySelector('summary')!;
+    const body = d.querySelector<HTMLElement>('.qa__a')!;
+    let anim: Animation | null = null;
+    summary.addEventListener('click', (e) => {
+      if (reduced.matches) return;
+      e.preventDefault();
+      anim?.cancel();
+      if (d.open) {
+        anim = body.animate({ height: [`${body.offsetHeight}px`, '0px'], opacity: [1, 0] }, { duration: 320, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' });
+        anim.onfinish = () => { d.open = false; anim = null; };
+      } else {
+        d.open = true;
+        const h = body.offsetHeight;
+        anim = body.animate({ height: ['0px', `${h}px`], opacity: [0, 1] }, { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        anim.onfinish = () => { anim = null; };
+      }
+    });
+  });
+</script>

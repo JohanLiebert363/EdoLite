@@ -6,11 +6,16 @@ import Services from '../components/sections/Services.astro';
 import Process from '../components/sections/Process.astro';
 import About from '../components/sections/About.astro';
 import Contact from '../components/sections/Contact.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import Compare from '../components/sections/Compare.astro';
+import Audit from '../components/sections/Audit.astro';
+import Faq from '../components/sections/Faq.astro';
+import { faqJsonLd } from '../data/faq';
 import { getServices } from '../data/services';
 import { langFromUrl, langMeta } from '../i18n';
 
 const lang = langFromUrl(Astro.url);
-const jsonLd = {
+const website = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'EdoLite',
@@ -18,6 +23,7 @@ const jsonLd = {
   inLanguage: langMeta[lang].htmlLang,
   about: getServices(lang).map((s) => ({ '@type': 'Service', name: s.title, description: s.summary })),
 };
+const jsonLd = [website, faqJsonLd(lang)];
 ---
 
 <BaseLayout jsonLd={jsonLd}>
@@ -25,6 +31,10 @@ const jsonLd = {
   <Work />
   <Services />
   <Process />
+  <Pricing />
+  <Compare />
+  <Audit />
+  <Faq />
   <About />
   <Contact />
 </BaseLayout>

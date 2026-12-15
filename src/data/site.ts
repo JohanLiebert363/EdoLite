@@ -13,10 +13,13 @@ export const site = {
   contact: {
     /** The studio's public email address (shown site-wide and used by the contact form). */
     email: 'edintahiri.2013@gmail.com',
-    /** Optional, e.g. '+381 60 000 0000'. */
-    phone: null as string | null,
+    /** Optional, e.g. '+381 60 000 0000'. Also used for the WhatsApp and Viber buttons. */
+    phone: '+381 61 611 5567' as string | null,
     /** Optional, e.g. 'Beograd, Srbija'. */
-    location: null as string | null,
+    location: 'Beograd, Srbija' as string | null,
+    /** Show WhatsApp and Viber buttons next to the phone number. */
+    whatsapp: true,
+    viber: true,
   },
 
   /**
@@ -43,40 +46,52 @@ export const site = {
     endpoint: 'https://api.web3forms.com/submit',
     accessKey: '0a200302-9255-458c-93f4-b64ef6b2b4c5',
   },
+
+  /**
+   * The free speed check (#audit) calls Google PageSpeed Insights from the browser.
+   * It works without a key, but keyless calls share a small daily quota. Create a free
+   * key (Google Cloud → APIs → PageSpeed Insights API → Credentials), restrict it to
+   * this site's domain, and paste it here.
+   */
+  pagespeed: {
+    key: '',
+  },
 } as const;
 
 /** Text that changes with the language. */
 export const siteText = {
   sr: {
     descriptor: 'Nezavisni digitalni studio',
-    title: 'EdoLite — Nezavisni studio za dizajn i izradu sajtova',
+    title: 'EdoLite — Izrada sajtova Beograd · Dizajn i izrada sajtova',
     description:
-      'EdoLite je nezavisni studio za strategiju, dizajn i izradu sajtova. Promišljeni, brzi sajtovi za firme, brendove i pojedince.',
+      'EdoLite je studio za dizajn i izradu sajtova iz Beograda. Brzi sajtovi po meri za firme i preduzetnike, sa javnim cenama i besplatnim testom brzine.',
     responseTime: 'dva radna dana',
     projectTypes: ['Novi sajt', 'Redizajn', 'Landing stranica', 'Održavanje', 'Nešto drugo'],
     /** PLACEHOLDER — adjust ranges and currency to your pricing. */
-    budgets: ['Do 3.000 €', '3.000 – 6.000 €', '6.000 – 12.000 €', 'Preko 12.000 €', 'Još ne znam'],
+    budgets: ['Do 500 €', '500 – 1.000 €', '1.000 – 2.000 €', 'Preko 2.000 €', 'Još ne znam'],
     timelines: ['Što pre', 'U narednih mesec dana', 'Za 2–3 meseca', 'Fleksibilno'],
     nav: [
       { label: 'Radovi', id: 'work' },
       { label: 'Usluge', id: 'services' },
-      { label: 'Proces', id: 'process' },
+      { label: 'Cene', id: 'pricing' },
+      { label: 'Test brzine', id: 'audit' },
       { label: 'O nama', id: 'about' },
     ],
   },
   en: {
     descriptor: 'Independent digital studio',
-    title: 'EdoLite — Independent web design & development studio',
+    title: 'EdoLite — Web design & development studio in Belgrade',
     description:
-      'EdoLite is an independent studio for website strategy, design and development. Considered, high-performing websites for businesses, brands and individuals.',
+      'EdoLite is a web design and development studio in Belgrade. Fast, custom websites for businesses, with public prices and a free speed test.',
     responseTime: 'two working days',
     projectTypes: ['New website', 'Redesign', 'Landing page', 'Maintenance', 'Something else'],
-    budgets: ['Under €3k', '€3k – 6k', '€6k – 12k', '€12k +', 'Not sure yet'],
+    budgets: ['Under €500', '€500 – 1,000', '€1,000 – 2,000', '€2,000 +', 'Not sure yet'],
     timelines: ['As soon as possible', 'Within a month', 'In 2–3 months', 'Flexible'],
     nav: [
       { label: 'Work', id: 'work' },
       { label: 'Services', id: 'services' },
-      { label: 'Process', id: 'process' },
+      { label: 'Pricing', id: 'pricing' },
+      { label: 'Speed test', id: 'audit' },
       { label: 'About', id: 'about' },
     ],
   },

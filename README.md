@@ -36,6 +36,16 @@ Built with [Astro](https://astro.build): it outputs plain HTML and CSS, adds a f
 2. **Form delivery:** set `form.endpoint` in `src/data/site.ts` to any service that accepts a JSON `POST` (Formspree, Basin, a serverless function…).
    While it is empty, the form validates and then opens the visitor's email app with the message pre-filled and addressed to `contact.email`.
 3. **Budget ranges and currency:** `siteText.<lang>.budgets` in `src/data/site.ts`.
+4. **Prices:** every number the price calculator (`#pricing`) uses is in `src/data/pricing.ts`; the FAQ reads
+   its prices from the same file. Payment terms in `src/data/faq.ts` are a placeholder too.
+5. **Speed test key:** the free speed check (`#audit`) calls Google PageSpeed Insights. Keyless calls share a
+   quota that is usually exhausted, so create a free API key (Google Cloud → PageSpeed Insights API →
+   Credentials), restrict it to your domain, and set `pagespeed.key` in `src/data/site.ts`. Without a working
+   key the tool shows a link to the full report on pagespeed.web.dev instead.
+6. **Launch prices:** `pricing.launch.active` shows the "Uvodne cene" badge. When you raise prices, set it to
+   `false`, update the numbers and remove the "Zašto su cene tako niske?" entry in `src/data/faq.ts`.
+7. **City pages:** copy lives in `src/data/cities.ts`; the layout in `src/views/CityPage.astro` is shared.
+8. **Comparison table:** each row in `src/components/sections/Compare.astro` is a promise. Keep them true.
 
 ## Languages
 
@@ -46,6 +56,7 @@ Serbian (Latin script) is the main language, served from the root. English mirro
 | Home          | `/`               | `/en/`             |
 | Case study    | `/radovi/<slug>`  | `/en/work/<slug>`  |
 | Contact       | `/kontakt`        | `/en/contact`      |
+| Belgrade      | `/izrada-sajtova-beograd` | `/en/web-design-belgrade` |
 | Privacy       | `/privatnost`     | `/en/privacy`      |
 
 - Routes and the language helpers live in `src/i18n/index.ts`. Components read the language from the URL

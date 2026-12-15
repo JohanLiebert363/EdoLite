@@ -14,6 +14,7 @@ const copy = {
     sub: 'Dizajn i izrada sajtova, od prve skice do objave.',
     cta: 'Započnite projekat',
     work: 'Pogledajte radove',
+    perks: [['Cena odmah', '#pricing'], ['Besplatan test brzine', '#audit'], ['Sajt je vaš', '#compare']],
     alt: 'Bela kuhinja sa farbanim frontovima, rad radionice Profarb, čiji je sajt izrađen u studiju',
   },
   en: {
@@ -21,6 +22,7 @@ const copy = {
     sub: 'Design and development, from first sketch to launch.',
     cta: 'Start a project',
     work: 'See the work',
+    perks: [['Instant pricing', '#pricing'], ['Free speed test', '#audit'], ['You own the site', '#compare']],
     alt: 'A white kitchen with repainted fronts by the Profarb workshop, whose website the studio built',
   },
 }[lang];
@@ -38,6 +40,11 @@ const copy = {
       <Button href={href(lang, 'contact')} size="lg" arrow class="hero__cta">{copy.cta}</Button>
       <Button href="#work" size="lg" variant="secondary">{copy.work}</Button>
     </div>
+    <ul class="hero__perks" role="list">
+      {copy.perks.map(([label, to]) => (
+        <li><a href={to}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.3 2.8 2.8 6.2-6.4" /></svg>{label}</a></li>
+      ))}
+    </ul>
   </div>
 
   <a href={workHref(lang, 'profarb')} class="hero__visual" tabindex="-1" aria-hidden="true" data-tilt>
@@ -106,6 +113,21 @@ const copy = {
     animation: rise 1000ms var(--spring) 260ms both;
   }
 
+  .hero__perks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+    margin-top: var(--s-2);
+    font-size: var(--t-small);
+    animation: rise 1000ms var(--spring) 320ms both;
+  }
+  .hero__perks a { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 36px; color: var(--ink-2); transition: color var(--dur-fast) linear; }
+  .hero__perks svg { width: 1em; height: 1em; fill: none; stroke: var(--live); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) {
+    .hero__perks a:hover { color: var(--accent); }
+  }
+
   @keyframes rise {
     from { opacity: 0; transform: translateY(18px); }
   }
@@ -166,6 +188,7 @@ const copy = {
     .hero__word,
     .hero__sub,
     .hero__actions,
+    .hero__perks,
     .hero__visual { animation-name: hero-fade !important; }
     .hero__visual { transform: none !important; }
   }

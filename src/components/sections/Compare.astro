@@ -1,0 +1,100 @@
+---
+import { langFromUrl } from '../../i18n';
+
+/*
+ * What working with the studio looks like next to the usual agency route.
+ * Every line here is a commitment, so keep it true: edit freely.
+ */
+const lang = langFromUrl(Astro.url);
+const copy = {
+  sr: {
+    title: 'Razlika.',
+    titleEm: 'Crno na belo.',
+    aside: 'Ono što obično saznate tek kad potpišete, kod nas piše unapred.',
+    us: 'EdoLite',
+    them: 'Uobičajeno',
+    rows: [
+      ['Cena', 'Javni kalkulator, cena za par sekundi', '„Pošaljite upit, javićemo se”'],
+      ['Ko radi na sajtu', 'Osoba sa kojom razgovarate', 'Prosleđivanje mlađim kolegama'],
+      ['Tok izrade', 'Probni link koji otvarate dok sajt nastaje', 'Vidite sajt tek na kraju'],
+      ['Brzina', 'Merimo pre objave, rezultati u primopredaji', 'Retko se meri'],
+      ['Vlasništvo', 'Kod, domen i nalozi su na vaše ime', 'Često ostaju kod agencije'],
+      ['Šabloni', 'Dizajn i kod pisani za vas', 'Kupljena tema sa izmenjenim bojama'],
+      ['Pristupačnost', 'WCAG 2.2 AA, tastatura i čitači ekrana', 'Uglavnom se preskače'],
+      ['Posle objave', 'Održavanje po fiksnoj mesečnoj ceni', 'Svaka izmena posebna ponuda'],
+    ],
+  },
+  en: {
+    title: 'The difference.',
+    titleEm: 'In black and white.',
+    aside: 'What you usually learn only after signing, we write down up front.',
+    us: 'EdoLite',
+    them: 'The usual',
+    rows: [
+      ['Price', 'Public calculator, a price in seconds', '“Send an inquiry, we will get back to you”'],
+      ['Who builds it', 'The person you talk to', 'Handed off to juniors'],
+      ['Progress', 'A staging link you can open as it takes shape', 'You see the site at the end'],
+      ['Speed', 'Measured before launch, results in the handover', 'Rarely measured'],
+      ['Ownership', 'Code, domain and accounts in your name', 'Often kept by the agency'],
+      ['Templates', 'Design and code written for you', 'A bought theme with new colours'],
+      ['Accessibility', 'WCAG 2.2 AA, keyboard and screen readers', 'Usually skipped'],
+      ['After launch', 'Care plan at a fixed monthly price', 'Every change is a new quote'],
+    ],
+  },
+}[lang];
+---
+
+<section class="section section--alt compare" id="compare" aria-labelledby="compare-title">
+  <div class="container">
+    <header class="intro compare__head">
+      <h2 id="compare-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
+      <p>{copy.aside}</p>
+    </header>
+
+    <div class="cmp" role="table" aria-labelledby="compare-title">
+      <div class="cmp__row cmp__row--head" role="row">
+        <span role="columnheader"><span class="sr-only">—</span></span>
+        <span role="columnheader" class="cmp__us-h">{copy.us}</span>
+        <span role="columnheader" class="cmp__them-h">{copy.them}</span>
+      </div>
+      {copy.rows.map(([label, us, them], i) => (
+        <div class="cmp__row" role="row" data-rise style={`--rise-delay:${i * 40}`}>
+          <span role="rowheader" class="cmp__label">{label}</span>
+          <span role="cell" class="cmp__us">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" /><path d="m6 10.2 2.6 2.6L14.2 7.4" /></svg>
+            {us}
+          </span>
+          <span role="cell" class="cmp__them">{them}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .compare__head { margin-bottom: var(--s-5); }
+  .cmp { max-width: 62rem; margin-inline: auto; }
+  .cmp__row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.8fr) 1.3fr 1fr;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cmp__row--head { padding-top: 0; border-bottom-color: var(--line-strong); }
+  .cmp__us-h { font-weight: 600; color: var(--accent); letter-spacing: -0.014em; }
+  .cmp__them-h { font-weight: 600; color: var(--ink-3); }
+  .cmp__label { font-weight: 600; letter-spacing: -0.014em; }
+  .cmp__us { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 500; }
+  .cmp__us svg { flex: none; width: 1.2rem; height: 1.2rem; margin-top: 0.1rem; }
+  .cmp__us svg circle { fill: var(--accent-fill); }
+  .cmp__us svg path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cmp__them { color: var(--ink-3); font-size: var(--t-small); }
+
+  @media (max-width: 699px) {
+    .cmp__row { grid-template-columns: 1fr 1fr; gap: 0.4rem 1rem; }
+    .cmp__label { grid-column: 1 / -1; }
+    .cmp__row--head > :first-child { display: none; }
+  }
+</style>

@@ -10,12 +10,12 @@ const nav = text.nav.map((n) => ({ label: n.label, href: sectionHref(lang, n.id)
 const t = sr
   ? {
       line: 'Nezavisni studio za strategiju, dizajn i izradu — radimo direktno sa ljudima koji stoje iza posla.',
-      navigate: 'Navigacija', contact: 'Kontakt', footer: 'Podnožje', top: 'Nazad na vrh', newTab: ' (otvara se u novoj kartici)',
+      navigate: 'Navigacija', contact: 'Kontakt', city: 'Izrada sajtova Beograd', footer: 'Podnožje', top: 'Nazad na vrh', newTab: ' (otvara se u novoj kartici)',
       privacy: 'Politika privatnosti',
     }
   : {
       line: 'An independent studio for strategy, design and development — working directly with the people behind the business.',
-      navigate: 'Navigate', contact: 'Contact', footer: 'Footer', top: 'Back to top', newTab: ' (opens in a new tab)',
+      navigate: 'Navigate', contact: 'Contact', city: 'Web design Belgrade', footer: 'Footer', top: 'Back to top', newTab: ' (opens in a new tab)',
       privacy: 'Privacy policy',
     };
 
@@ -35,6 +35,7 @@ const { email, phone, location } = site.contact;
         <ul role="list">
           {nav.map((item) => <li><a class="link-quiet" href={item.href}>{item.label}</a></li>)}
           <li><a class="link-quiet" href={href(lang, 'contact')}>{t.contact}</a></li>
+          <li><a class="link-quiet" href={href(lang, 'belgrade')}>{t.city}</a></li>
         </ul>
       </nav>
 

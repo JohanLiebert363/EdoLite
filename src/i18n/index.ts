@@ -18,6 +18,7 @@ export const routes = {
   work: { sr: '/radovi', en: '/en/work' },
   contact: { sr: '/kontakt', en: '/en/contact' },
   privacy: { sr: '/privatnost', en: '/en/privacy' },
+  belgrade: { sr: '/izrada-sajtova-beograd', en: '/en/web-design-belgrade' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteKey = keyof typeof routes;

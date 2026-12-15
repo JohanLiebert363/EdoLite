@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactWizard from '../components/ContactWizard.astro';
+import Channels from '../components/Channels.astro';
 import { site, siteText } from '../data/site';
 import { langFromUrl } from '../i18n';
 
@@ -59,6 +60,7 @@ const t = {
       </div>
 
       <aside class="cp__aside">
+        <Channels align="start" class="cp__channels load-in" style="--i:5" />
         <dl class="cp__details load-in" style="--i:5">
           <div>
             <dt class="label">{t.email}</dt>

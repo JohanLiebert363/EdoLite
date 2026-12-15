@@ -17,7 +17,7 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
-  jsonLd?: Record<string, unknown> | null;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null;
 }
 
 const lang = langFromUrl(Astro.url);
@@ -44,6 +44,9 @@ const organization = {
   description: text.description,
   url: Astro.site?.toString(),
   email: site.contact.email,
+  telephone: site.contact.phone ?? undefined,
+  address: site.contact.location ? { '@type': 'PostalAddress', addressLocality: 'Belgrade', addressCountry: 'RS' } : undefined,
+  areaServed: ['Belgrade', 'Serbia'],
   logo: new URL('/favicon.svg', Astro.site).toString(),
   knowsAbout: ['Web design', 'Web development', 'UI/UX design', 'Website maintenance'],
 };

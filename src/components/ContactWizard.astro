@@ -901,6 +901,21 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
       steps[0].querySelector<HTMLElement>('.wz__title')?.focus();
     });
 
+    /* ---------- Prefill from the calculator or the speed check ---------- */
+    const params = new URLSearchParams(window.location.search);
+    const pick = (name: string, key: string) => {
+      const i = Number(params.get(key));
+      const radios = form.querySelectorAll<HTMLInputElement>(`[name="${name}"]`);
+      if (params.has(key) && Number.isInteger(i) && radios[i]) radios[i].checked = true;
+    };
+    pick('type', 't');
+    pick('budget', 'b');
+    const preset = params.get('m');
+    if (preset) {
+      message.value = `${preset.slice(0, 3500)}\n\n`;
+      updateCount();
+    }
+
     // Start
     steps[0].classList.add('is-current');
     render();

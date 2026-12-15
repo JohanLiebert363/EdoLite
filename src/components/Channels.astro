@@ -1,0 +1,66 @@
+---
+import { site } from '../data/site';
+import { langFromUrl } from '../i18n';
+
+/* Call, WhatsApp and Viber as a row of pills. Renders nothing without a phone number. */
+interface Props { class?: string; align?: 'center' | 'start'; style?: string }
+const { class: className, align = 'center', style } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const { phone, whatsapp, viber } = site.contact;
+const digits = phone?.replace(/[^\d]/g, '') ?? '';
+const t = lang === 'sr'
+  ? { call: 'Pozovite', wa: 'WhatsApp', viber: 'Viber', label: 'Brzi kontakt', newTab: ' (otvara se u novoj kartici)' }
+  : { call: 'Call', wa: 'WhatsApp', viber: 'Viber', label: 'Quick contact', newTab: ' (opens in a new tab)' };
+---
+
+{phone && (
+  <ul class:list={['ch', `ch--${align}`, className]} style={style} role="list" aria-label={t.label}>
+    <li>
+      <a class="ch__a" href={`tel:+${digits}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" /></svg>
+        {t.call}
+      </a>
+    </li>
+    {whatsapp && (
+      <li>
+        <a class="ch__a ch__a--wa" href={`https://wa.me/${digits}`} target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.4 11.4 0 0 1-4.4-3.9c-.4-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c0 .2.1.3 0 .5l-.3.5-.4.5c-.2.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.1z" /></svg>
+          {t.wa}<span class="sr-only">{t.newTab}</span>
+        </a>
+      </li>
+    )}
+    {viber && (
+      <li>
+        <a class="ch__a ch__a--viber" href={`viber://chat?number=%2B${digits}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 2C9.3 2 4.8 2.3 3.2 6.5c-.6 1.8-.7 4-.7 5.9 0 2 .2 4.6 1.6 6.3.6.7 1.4 1.2 2.4 1.5V22c0 .5.6.7 1 .4l2.2-2.4c.6 0 1.3.1 2 .1 2.1 0 6.6-.3 8.2-4.5.6-1.8.7-4 .7-5.9s-.1-4.1-.7-5.9C18.5 2.3 14 2 11.9 2h-.5zm-2.6 3.9c.3 0 .5.1.7.4l1 1.5c.2.4.1.9-.2 1.2l-.5.4c-.2.2-.2.5-.1.7.8 1.6 1.9 2.7 3.5 3.5.2.1.5.1.7-.1l.4-.5c.3-.3.8-.4 1.2-.2l1.5 1c.4.3.5.8.2 1.2l-.6.8c-.4.5-1.1.7-1.8.5-3-1-5.4-3.4-6.4-6.4-.2-.7 0-1.4.5-1.8l.8-.6c.1-.1.3-.2.5-.2z" /></svg>
+          {t.viber}
+        </a>
+      </li>
+    )}
+  </ul>
+)}
+
+<style>
+  .ch { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .ch--center { justify-content: center; }
+  .ch__a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border-radius: var(--r-pill);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-weight: 500;
+    transition: transform var(--dur-spring) var(--spring), box-shadow var(--dur-ui) var(--ease-out);
+  }
+  .ch__a svg { width: 1.1rem; height: 1.1rem; fill: var(--accent); }
+  .ch__a--wa svg { fill: #25d366; }
+  .ch__a--viber svg { fill: #7360f2; }
+  .ch__a:active { transform: scale(0.96); }
+  @media (hover: hover) {
+    .ch__a:hover { box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-tile); transform: translateY(-1px); }
+  }
+</style>

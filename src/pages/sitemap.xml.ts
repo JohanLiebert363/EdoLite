@@ -3,7 +3,7 @@ import { projects } from '../data/projects';
 import { langMeta, langs, routes, switchPath, workHref, type RouteKey } from '../i18n';
 
 export const GET: APIRoute = ({ site }) => {
-  const pages: RouteKey[] = ['home', 'contact', 'privacy'];
+  const pages: RouteKey[] = ['home', 'belgrade', 'contact', 'privacy'];
   const paths = langs.flatMap((lang) => [
     ...pages.map((key) => routes[key][lang]),
     ...projects.map((p) => workHref(lang, p.slug)),

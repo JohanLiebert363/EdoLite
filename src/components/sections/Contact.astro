@@ -1,6 +1,7 @@
 ---
 import Button from '../Button.astro';
 import Arrow from '../Arrow.astro';
+import Channels from '../Channels.astro';
 import { site, siteText } from '../../data/site';
 import { href, langFromUrl } from '../../i18n';
 
@@ -45,6 +46,7 @@ const copy = {
       <a class="go" href={`mailto:${email}`}>{copy.write} <Arrow /></a>
     </div>
     <p class="contact__form">{copy.form}</p>
+    <Channels class="contact__channels" />
 
     <p class="contact__reply">{copy.reply}</p>
 
@@ -96,6 +98,7 @@ const copy = {
     gap: 0.75rem 1.75rem;
     margin-top: var(--s-4);
   }
+  .contact__inner :global(.contact__channels) { margin-top: var(--s-3); }
   .contact__form { margin-top: 0.75rem; font-size: var(--t-small); color: var(--ink-3); }
 
   .contact__reply {

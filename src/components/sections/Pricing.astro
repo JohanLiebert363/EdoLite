@@ -1,0 +1,681 @@
+---
+import Button from '../Button.astro';
+import { pricing, getPricingText } from '../../data/pricing';
+import { href, langFromUrl } from '../../i18n';
+
+/*
+ * A live price calculator: pick a type, pages, languages, extras and care,
+ * and the estimate and timeline update as you go. "Send this estimate" opens
+ * the inquiry with everything already filled in.
+ * Without JavaScript the controls still show, with the starting prices.
+ */
+const lang = langFromUrl(Astro.url);
+const t = getPricingText(lang);
+const copy = {
+  sr: {
+    title: 'Cena.',
+    titleEm: 'Odmah, bez čekanja na ponudu.',
+    launch: 'Uvodne cene',
+    launchText: 'Studio je nov, pa prve projekte radimo po nižoj ceni, u zamenu za iskrenu preporuku i dozvolu da rad pokažemo u portfoliju.',
+    aside: 'Izaberite šta vam treba i vidite okvirnu cenu i rok. Konačnu ponudu potvrđujemo posle kratkog razgovora.',
+    step1: 'Vrsta sajta',
+    step2: 'Obim',
+    pages: 'Broj stranica',
+    langs: 'Broj jezika',
+    step3: 'Dodaci',
+    step4: 'Održavanje',
+    express: 'Ekspresna izrada',
+    expressNote: 'Prioritet u rasporedu, oko 30% brže.',
+    from: 'od',
+    estimate: 'Okvirna cena',
+    time: 'Rok izrade',
+    weeks: 'nedelja',
+    week: 'nedelje',
+    monthly: 'mesečno',
+    perPage: 'po stranici',
+    breakdown: 'Šta je uračunato',
+    included: 'Uvek uključeno: dizajn po meri, prilagođeno telefonu, brzo učitavanje, osnovni SEO, kontakt forma, SSL.',
+    cta: 'Pošaljite ovu procenu',
+    note: 'Bez obaveze. Odgovaramo lično, u roku od dva radna dana.',
+    minus: 'Manje', plus: 'Više',
+    base: 'Osnova', extraPages: 'Dodatne stranice', extraLangs: 'Dodatni jezici', expressRow: 'Ekspresno',
+    msgIntro: 'Procena iz kalkulatora na sajtu:',
+    msgPages: 'Stranica', msgLangs: 'Jezika', msgExtras: 'Dodaci', msgCare: 'Održavanje', msgEstimate: 'Procena', msgTime: 'Rok',
+    bar: 'Procena',
+    barLink: 'Detalji',
+  },
+  en: {
+    title: 'Pricing.',
+    titleEm: 'Right now, no waiting for a quote.',
+    launch: 'Launch prices',
+    launchText: 'The studio is new, so our first projects cost less, in exchange for an honest review and permission to show the work.',
+    aside: 'Choose what you need and see a ballpark price and timeline. We confirm the final quote after a short call.',
+    step1: 'Type of site',
+    step2: 'Scope',
+    pages: 'Pages',
+    langs: 'Languages',
+    step3: 'Extras',
+    step4: 'Care plan',
+    express: 'Express delivery',
+    expressNote: 'Priority in the schedule, about 30% faster.',
+    from: 'from',
+    estimate: 'Ballpark price',
+    time: 'Timeline',
+    weeks: 'weeks',
+    week: 'weeks',
+    monthly: 'per month',
+    perPage: 'per page',
+    breakdown: 'What is included',
+    included: 'Always included: custom design, mobile-ready, fast loading, basic SEO, contact form, SSL.',
+    cta: 'Send this estimate',
+    note: 'No obligation. A personal reply within two working days.',
+    minus: 'Fewer', plus: 'More',
+    base: 'Base', extraPages: 'Extra pages', extraLangs: 'Extra languages', expressRow: 'Express',
+    msgIntro: 'Estimate from the calculator on the site:',
+    msgPages: 'Pages', msgLangs: 'Languages', msgExtras: 'Extras', msgCare: 'Care plan', msgEstimate: 'Estimate', msgTime: 'Timeline',
+    bar: 'Estimate',
+    barLink: 'Details',
+  },
+}[lang];
+
+const locale = lang === 'sr' ? 'sr-Latn-RS' : 'en-GB';
+const money = (n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: pricing.currency, maximumFractionDigits: 0 }).format(n);
+const first = pricing.types[1];
+const config = { pricing, text: t, copy, locale, contact: href(lang, 'contact') };
+---
+
+<section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+  <div class="container">
+    <header class="intro pricing__head">
+      <h2 id="pricing-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
+      <p>{copy.aside}</p>
+      {pricing.launch.active && (
+        <p class="launch"><span class="launch__tag">{copy.launch}</span> <span class="launch__text">{copy.launchText}</span></p>
+      )}
+    </header>
+
+    <form class="calc" data-calc data-config={JSON.stringify(config)} onsubmit="return false">
+      <div class="calc__controls">
+        <fieldset class="calc__group" data-rise>
+          <legend class="calc__legend"><span class="calc__n">1</span>{copy.step1}</legend>
+          <div class="calc__types">
+            {pricing.types.map((type) => (
+              <label class="type">
+                <input type="radio" name="type" value={type.id} checked={type.id === first.id} />
+                <span class="type__body">
+                  <span class="type__name">{t.types[type.id].name}</span>
+                  <span class="type__note">{t.types[type.id].note}</span>
+                  <span class="type__price">{copy.from} {money(type.base)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="calc__group" data-rise>
+          <legend class="calc__legend"><span class="calc__n">2</span>{copy.step2}</legend>
+          <div class="calc__scope">
+            <div class="stepper" data-stepper="pages">
+              <span class="stepper__label" id="calc-pages-l">{copy.pages}</span>
+              <div class="stepper__ctl">
+                <button type="button" class="stepper__btn" data-dec aria-label={copy.minus}>−</button>
+                <output class="stepper__val" data-val aria-labelledby="calc-pages-l">{first.pages}</output>
+                <button type="button" class="stepper__btn" data-inc aria-label={copy.plus}>+</button>
+              </div>
+              <input type="hidden" name="pages" value={first.pages} />
+            </div>
+            <div class="stepper" data-stepper="langs">
+              <span class="stepper__label" id="calc-langs-l">{copy.langs}</span>
+              <div class="stepper__ctl">
+                <button type="button" class="stepper__btn" data-dec aria-label={copy.minus}>−</button>
+                <output class="stepper__val" data-val aria-labelledby="calc-langs-l">1</output>
+                <button type="button" class="stepper__btn" data-inc aria-label={copy.plus}>+</button>
+              </div>
+              <input type="hidden" name="langs" value="1" />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="calc__group" data-rise>
+          <legend class="calc__legend"><span class="calc__n">3</span>{copy.step3}</legend>
+          <ul class="calc__extras" role="list">
+            {pricing.extras.map((x) => (
+              <li>
+                <label class="switch-row">
+                  <span class="switch-row__text">
+                    <span class="switch-row__name">{t.extras[x.id].name}</span>
+                    <span class="switch-row__note">{t.extras[x.id].note}</span>
+                  </span>
+                  <span class="switch-row__price">
+                    {'perPage' in x ? `+${money(x.perPage)} ${copy.perPage}` : `+${money(x.price)}`}
+                  </span>
+                  <input type="checkbox" name="extra" value={x.id} class="switch" role="switch" />
+                </label>
+              </li>
+            ))}
+            <li>
+              <label class="switch-row">
+                <span class="switch-row__text">
+                  <span class="switch-row__name">{copy.express}</span>
+                  <span class="switch-row__note">{copy.expressNote}</span>
+                </span>
+                <span class="switch-row__price">+{Math.round((pricing.express.price - 1) * 100)}%</span>
+                <input type="checkbox" name="express" value="1" class="switch" role="switch" />
+              </label>
+            </li>
+          </ul>
+        </fieldset>
+
+        <fieldset class="calc__group" data-rise>
+          <legend class="calc__legend"><span class="calc__n">4</span>{copy.step4}</legend>
+          <div class="seg" role="presentation">
+            {pricing.care.map((c, i) => (
+              <label class="seg__opt">
+                <input type="radio" name="care" value={c.id} checked={i === 0} />
+                <span>
+                  <strong>{t.care[c.id].name}</strong>
+                  <small>{c.monthly ? `${money(c.monthly)} / ${copy.monthly}` : t.care[c.id].note}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <aside class="calc__summary" id="estimate" aria-labelledby="calc-est-l">
+        <div class="sum">
+          <p class="label sum__label" id="calc-est-l">{copy.estimate}</p>
+          <p class="sum__price" aria-live="polite" aria-atomic="true">
+            <span data-low>{money(Math.round(first.base * pricing.rangeLow / 50) * 50)}</span>
+            <span class="sum__dash">–</span>
+            <span data-high>{money(Math.round(first.base * pricing.rangeHigh / 50) * 50)}</span>
+          </p>
+          <div class="sum__meta">
+            <p><span class="label">{copy.time}</span> <strong data-weeks>{first.weeks}–{first.weeks + 1} {copy.weeks}</strong></p>
+            <p data-care-row hidden><span class="label">{copy.step4}</span> <strong data-care></strong></p>
+          </div>
+          <div class="sum__bar" aria-hidden="true"><span data-meter></span></div>
+          <details class="sum__details">
+            <summary>{copy.breakdown}</summary>
+            <ul role="list" data-breakdown></ul>
+            <p class="sum__included">{copy.included}</p>
+          </details>
+          <Button href={href(lang, 'contact')} size="lg" arrow class="sum__cta" data-send>{copy.cta}</Button>
+          <p class="sum__note">{copy.note}</p>
+        </div>
+      </aside>
+
+      <a class="calc__mini" href="#estimate" data-mini aria-hidden="true" tabindex="-1">
+        <span class="label">{copy.bar}</span>
+        <strong data-mini-price></strong>
+        <span class="calc__mini-link">{copy.barLink}</span>
+      </a>
+    </form>
+  </div>
+</section>
+
+<style>
+  .pricing__head { margin-bottom: var(--s-5); }
+  .pricing__head .launch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.4rem 0.6rem;
+    max-width: 40rem;
+    margin-top: 0.25rem;
+    font-size: var(--t-small);
+    line-height: 1.45;
+    letter-spacing: -0.008em;
+    color: var(--ink-2);
+  }
+  .launch__tag {
+    flex: none;
+    padding: 0.2rem 0.7rem;
+    border-radius: var(--r-pill);
+    background: linear-gradient(90deg, #ff9f0a, #ff375f);
+    color: #fff;
+    font-size: var(--t-label);
+    font-weight: 600;
+  }
+
+  .calc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    gap: var(--col-gap) clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  .calc__controls { display: grid; gap: var(--col-gap); }
+
+  .calc__group {
+    border: 0;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    min-width: 0;
+  }
+  .calc__legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    float: left;
+    width: 100%;
+    margin-bottom: 1.1rem;
+    font-family: var(--font-display);
+    font-size: 1.3125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .calc__legend + * { clear: both; }
+  .calc__n {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  /* ---------- Type cards ---------- */
+  .calc__types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .type { position: relative; display: block; cursor: pointer; }
+  .type input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .type__body {
+    display: grid;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border-radius: var(--r-md);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow var(--dur-ui) var(--ease-out), transform var(--dur-spring) var(--spring);
+  }
+  .type__name { font-weight: 600; letter-spacing: -0.016em; }
+  .type__note { font-size: var(--t-small); color: var(--ink-3); line-height: 1.38; }
+  .type__price { margin-top: 0.35rem; font-size: var(--t-label); font-weight: 600; color: var(--accent); }
+  .type input:checked + .type__body { box-shadow: inset 0 0 0 2px var(--accent-fill); }
+  .type input:focus-visible + .type__body { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .type:active .type__body { transform: scale(0.98); }
+
+  /* ---------- Steppers ---------- */
+  .calc__scope { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+    border-radius: var(--r-md);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .stepper__label { font-weight: 500; }
+  .stepper__ctl { display: flex; align-items: center; gap: 0.25rem; }
+  .stepper__btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--fill);
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--accent);
+    transition: transform var(--dur-spring) var(--spring), opacity var(--dur-fast) linear;
+  }
+  .stepper__btn:active { transform: scale(0.88); }
+  .stepper__btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+  .stepper__val {
+    min-width: 2.25ch;
+    text-align: center;
+    font-size: 1.3125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Extras as iOS switches ---------- */
+  .calc__extras { display: grid; border-radius: var(--r-md); background: var(--paper-raised); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .calc__extras li + li { border-top: 1px solid var(--line); }
+  .switch-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+  }
+  .switch-row__text { display: grid; gap: 0.1rem; }
+  .switch-row__name { font-weight: 500; letter-spacing: -0.014em; }
+  .switch-row__note { font-size: var(--t-small); color: var(--ink-3); line-height: 1.38; }
+  .switch-row__price { font-size: var(--t-small); color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .switch {
+    appearance: none;
+    position: relative;
+    width: 51px;
+    height: 31px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: background-color 250ms var(--ease-out);
+  }
+  :root[data-theme='dark'] .switch { background: #48484a; }
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16);
+    transition: translate var(--dur-spring) var(--spring), width 200ms var(--ease-out);
+  }
+  .switch:active::after { width: 32px; }
+  .switch:checked { background: #34c759; }
+  .switch:checked::after { translate: 20px 0; }
+  .switch:checked:active::after { translate: 15px 0; }
+
+  /* ---------- Segmented care plan ---------- */
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; padding: 0.25rem; border-radius: var(--r-md); background: var(--surface-2); }
+  :root[data-theme='dark'] .seg { background: #2c2c2e; }
+  .seg__opt { position: relative; cursor: pointer; }
+  .seg__opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg__opt span {
+    display: grid;
+    gap: 0.1rem;
+    height: 100%;
+    padding: 0.65rem 0.5rem;
+    border-radius: calc(var(--r-md) - 4px);
+    text-align: center;
+    transition: background-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+  }
+  .seg__opt strong { font-size: var(--t-small); font-weight: 600; }
+  .seg__opt small { font-size: 0.75rem; color: var(--ink-3); line-height: 1.3; }
+  .seg__opt input:checked + span { background: var(--paper-raised); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); }
+  :root[data-theme='dark'] .seg__opt input:checked + span { background: #636366; }
+  .seg__opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Summary ---------- */
+  .calc__summary { position: sticky; top: calc(var(--header-h) + 1.25rem); }
+  .sum {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.5rem, 2.5vw, 2rem);
+    border-radius: var(--r-lg);
+    background: var(--inverse-tile);
+    color: var(--on-ink);
+  }
+  :root[data-theme='dark'] .sum { box-shadow: var(--shadow-tile); }
+  .sum__label { color: var(--on-ink-2); }
+  .sum__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.4rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .sum__dash { color: var(--on-ink-2); }
+  .sum__meta { display: grid; gap: 0.35rem; }
+  .sum__meta p { display: flex; justify-content: space-between; gap: 1rem; }
+  .sum__meta .label { color: var(--on-ink-2); font-size: var(--t-small); }
+  .sum__meta strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sum__bar { height: 6px; border-radius: 6px; background: var(--line-on-ink); overflow: hidden; }
+  .sum__bar span {
+    display: block;
+    height: 100%;
+    width: calc(var(--m, 0.1) * 100%);
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2997ff, #5e5ce6 60%, #bf5af2);
+    transition: width 700ms var(--spring);
+  }
+  .sum__details { border-top: 1px solid var(--line-on-ink); padding-top: 0.75rem; }
+  .sum__details summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 32px;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--t-small);
+    color: var(--accent-bright);
+  }
+  .sum__details summary::-webkit-details-marker { display: none; }
+  .sum__details summary::after { content: '+'; font-size: 1.125rem; transition: rotate var(--dur-spring) var(--spring); }
+  .sum__details[open] summary::after { rotate: 45deg; }
+  .sum__details ul { display: grid; gap: 0.35rem; margin-top: 0.6rem; font-size: var(--t-small); }
+  .sum__details :global(li) { display: flex; justify-content: space-between; gap: 1rem; color: var(--on-ink-2); }
+  .sum__details :global(li span:last-child) { color: var(--on-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sum__included { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--on-ink-2); line-height: 1.45; }
+  .sum :global(.sum__cta) { width: 100%; justify-content: center; }
+  .sum__note { font-size: 0.8125rem; color: var(--on-ink-2); text-align: center; }
+
+  /* Mobile: a slim bar keeps the price in view while you toggle things */
+  .calc__mini { display: none; }
+
+  @media (max-width: 959px) {
+    .calc { grid-template-columns: minmax(0, 1fr); }
+    .calc__summary { position: static; }
+    .calc__mini {
+      position: sticky;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.1rem;
+      border-radius: var(--r-pill);
+      background: var(--material-thick);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      box-shadow: inset 0 0 0 1px var(--material-edge), var(--shadow-lift);
+      transition: opacity var(--dur-ui) var(--ease-out), translate var(--dur-spring) var(--spring);
+    }
+    .calc__mini strong { flex: 1; font-variant-numeric: tabular-nums; }
+    .calc__mini .label { color: var(--ink-3); }
+    .calc__mini-link { color: var(--accent); font-size: var(--t-small); }
+    .calc__mini[data-hide] { opacity: 0; translate: 0 1rem; pointer-events: none; }
+  }
+  @media (max-width: 599px) {
+    .calc__types, .calc__scope { grid-template-columns: minmax(0, 1fr); }
+    .switch-row { grid-template-columns: 1fr auto; }
+    .switch-row__price { grid-column: 1; grid-row: 2; margin-top: -0.6rem; }
+    .switch-row .switch { grid-column: 2; grid-row: 1 / span 2; }
+    .seg { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sum__bar span, .switch::after, .type__body { transition: none; }
+  }
+</style>
+
+<script>
+  type Config = {
+    pricing: {
+      currency: string; languageRate: number; languageWeeks: number;
+      express: { price: number; time: number }; rangeLow: number; rangeHigh: number;
+      budgetThresholds: number[];
+      types: { id: string; base: number; pages: number; maxPages: number; pagePrice: number; weeks: number; wizardType: number }[];
+      extras: { id: string; price: number; perPage?: number; weeks: number }[];
+      care: { id: string; monthly: number }[];
+    };
+    text: { types: Record<string, { name: string }>; extras: Record<string, { name: string }>; care: Record<string, { name: string }> };
+    copy: Record<string, string>;
+    locale: string;
+    contact: string;
+  };
+
+  const form = document.querySelector<HTMLFormElement>('[data-calc]');
+  if (form) {
+    const C = JSON.parse(form.dataset.config!) as Config;
+    const P = C.pricing;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const money = (n: number) =>
+      new Intl.NumberFormat(C.locale, { style: 'currency', currency: P.currency, maximumFractionDigits: 0 }).format(n);
+    const round50 = (n: number) => Math.round(n / 50) * 50;
+    const $ = <T extends Element>(s: string) => form.querySelector<T>(s)!;
+
+    const lowEl = $<HTMLElement>('[data-low]');
+    const highEl = $<HTMLElement>('[data-high]');
+    const weeksEl = $<HTMLElement>('[data-weeks]');
+    const careRow = $<HTMLElement>('[data-care-row]');
+    const careEl = $<HTMLElement>('[data-care]');
+    const meter = $<HTMLElement>('[data-meter]');
+    const list = $<HTMLElement>('[data-breakdown]');
+    const send = $<HTMLAnchorElement>('[data-send]');
+    const mini = $<HTMLAnchorElement>('[data-mini]');
+    const miniPrice = $<HTMLElement>('[data-mini-price]');
+
+    /* ---------- Steppers ---------- */
+    const limits: Record<string, [number, number]> = { pages: [1, 20], langs: [1, 4] };
+    const stepper = (key: string) => {
+      const el = $<HTMLElement>(`[data-stepper="${key}"]`);
+      const input = el.querySelector<HTMLInputElement>('input')!;
+      const out = el.querySelector<HTMLOutputElement>('[data-val]')!;
+      const dec = el.querySelector<HTMLButtonElement>('[data-dec]')!;
+      const inc = el.querySelector<HTMLButtonElement>('[data-inc]')!;
+      const set = (v: number) => {
+        const [min, max] = limits[key];
+        v = Math.min(max, Math.max(min, v));
+        input.value = String(v);
+        out.textContent = String(v);
+        dec.disabled = v <= min;
+        inc.disabled = v >= max;
+      };
+      dec.addEventListener('click', () => { set(Number(input.value) - 1); update(); });
+      inc.addEventListener('click', () => { set(Number(input.value) + 1); update(); });
+      return { set, get: () => Number(input.value) };
+    };
+    const pages = stepper('pages');
+    const langs = stepper('langs');
+
+    /* ---------- Model ---------- */
+    let lastType = '';
+    const compute = () => {
+      const data = new FormData(form);
+      const type = P.types.find((t) => t.id === data.get('type'))!;
+      if (type.id !== lastType) {
+        limits.pages = [1, type.maxPages];
+        if (lastType) pages.set(type.pages);
+        lastType = type.id;
+      }
+      pages.set(pages.get());
+      langs.set(langs.get());
+      const n = pages.get();
+      const extraPages = Math.max(0, n - type.pages);
+      const rows: [string, number][] = [[`${C.copy.base}: ${C.text.types[type.id].name}`, type.base]];
+      let subtotal = type.base;
+      let weeks = type.weeks;
+      if (extraPages) {
+        rows.push([`${C.copy.extraPages} (${extraPages})`, extraPages * type.pagePrice]);
+        subtotal += extraPages * type.pagePrice;
+        weeks += extraPages * 0.15;
+      }
+      const chosen = data.getAll('extra').map(String);
+      for (const x of P.extras.filter((e) => chosen.includes(e.id))) {
+        const cost = x.perPage ? x.perPage * n : x.price;
+        rows.push([C.text.extras[x.id].name, cost]);
+        subtotal += cost;
+        weeks += x.weeks;
+      }
+      const extraLangs = langs.get() - 1;
+      if (extraLangs) {
+        const cost = subtotal * P.languageRate * extraLangs;
+        rows.push([`${C.copy.extraLangs} (${extraLangs})`, cost]);
+        subtotal += cost;
+        weeks += extraLangs * P.languageWeeks;
+      }
+      const express = data.get('express') === '1';
+      if (express) {
+        const cost = subtotal * (P.express.price - 1);
+        rows.push([C.copy.expressRow, cost]);
+        subtotal += cost;
+        weeks *= P.express.time;
+      }
+      const care = P.care.find((c) => c.id === data.get('care'))!;
+      const w = Math.max(1, Math.round(weeks));
+      return {
+        type, n, langs: langs.get(), chosen, express, care, rows,
+        low: round50(subtotal * P.rangeLow),
+        high: round50(subtotal * P.rangeHigh),
+        total: subtotal,
+        weeks: [w, w + (w > 3 ? 2 : 1)] as [number, number],
+      };
+    };
+
+    /* ---------- Count-up: numbers glide to their new value ---------- */
+    const shown = new Map<HTMLElement, number>();
+    const tween = (el: HTMLElement, to: number) => {
+      const from = shown.get(el) ?? to;
+      shown.set(el, to);
+      if (reduced.matches || from === to) { el.textContent = money(to); return; }
+      const start = performance.now();
+      const dur = 650;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - start) / dur);
+        const e = 1 - Math.pow(1 - p, 4);
+        el.textContent = money(round50(from + (to - from) * e));
+        if (p < 1 && shown.get(el) === to) requestAnimationFrame(step);
+        else if (p >= 1) el.textContent = money(to);
+      };
+      requestAnimationFrame(step);
+    };
+
+    const budgetIndex = (total: number) => {
+      const i = P.budgetThresholds.findIndex((t) => total < t);
+      return i === -1 ? P.budgetThresholds.length : i;
+    };
+
+    function update() {
+      const r = compute();
+      tween(lowEl, r.low);
+      tween(highEl, r.high);
+      weeksEl.textContent = `${r.weeks[0]}–${r.weeks[1]} ${C.copy.weeks}`;
+      careRow.hidden = !r.care.monthly;
+      careEl.textContent = r.care.monthly ? `${money(r.care.monthly)} / ${C.copy.monthly}` : '';
+      meter.style.setProperty('--m', String(Math.min(1, Math.max(0.06, r.high / 9000))));
+      miniPrice.textContent = `${money(r.low)} – ${money(r.high)}`;
+
+      list.replaceChildren(
+        ...r.rows.map(([label, cost]) => {
+          const li = document.createElement('li');
+          const a = document.createElement('span');
+          const b = document.createElement('span');
+          a.textContent = label;
+          b.textContent = money(Math.round(cost));
+          li.append(a, b);
+          return li;
+        }),
+      );
+
+      const extras = r.chosen.map((id) => C.text.extras[id].name);
+      if (r.express) extras.push(C.copy.expressRow);
+      const message = [
+        C.copy.msgIntro,
+        `• ${C.text.types[r.type.id].name}`,
+        `• ${C.copy.msgPages}: ${r.n}, ${C.copy.msgLangs}: ${r.langs}`,
+        extras.length ? `• ${C.copy.msgExtras}: ${extras.join(', ')}` : '',
+        `• ${C.copy.msgCare}: ${C.text.care[r.care.id].name}`,
+        `• ${C.copy.msgEstimate}: ${money(r.low)} – ${money(r.high)}, ${C.copy.msgTime}: ${r.weeks[0]}–${r.weeks[1]} ${C.copy.weeks}`,
+      ].filter(Boolean).join('\n');
+      const params = new URLSearchParams({ t: String(r.type.wizardType), b: String(budgetIndex(r.total)), m: message });
+      send.href = `${C.contact}?${params}`;
+    }
+
+    form.addEventListener('change', update);
+    update();
+
+    /* Hide the mobile bar while the full summary is on screen */
+    const summary = $<HTMLElement>('.calc__summary');
+    new IntersectionObserver(([e]) => mini.toggleAttribute('data-hide', e.isIntersecting), { threshold: 0.2 }).observe(summary);
+  }
+</script>
