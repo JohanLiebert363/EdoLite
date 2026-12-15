@@ -1,26 +1,23 @@
 ---
-import { pricing } from '../data/pricing';
 import { langFromUrl } from '../i18n';
 
 /*
  * The hero visual, drawn in HTML and CSS instead of a photo: a browser and a
  * phone showing a freshly built site, with three cards floating around them
  * that tell the studio's story in one glance: it is fast (a 100 speed ring),
- * the price is known up front, and inquiries arrive.
+ * the client sets the budget, and inquiries arrive.
  *
  * Everything is sized in em against a font-size tied to the scene's width
  * (container query units), so the whole composition scales as one piece.
  */
 const lang = langFromUrl(Astro.url);
-const company = pricing.types.find((t) => t.id === 'company')!;
-const price = new Intl.NumberFormat(lang === 'sr' ? 'sr-Latn-RS' : 'en-GB', { style: 'currency', currency: pricing.currency, maximumFractionDigits: 0 }).format(company.base);
 const t = {
   sr: {
     url: 'vasafirma.rs', brand: 'Vaša firma', nav: ['Usluge', 'Radovi', 'Kontakt'],
     h: 'Ovde počinje vaš sledeći kupac.', cta: 'Zatražite ponudu',
     cards: ['Usluge', 'Cene', 'Utisci'],
     speed: 'Brzina', speedSub: 'Google PageSpeed',
-    priceLabel: 'Sajt za firmu', from: 'od',
+    priceLabel: 'Budžet', priceValue: 'Vi birate.',
     notif: 'Novi upit', notifText: 'Marko: Treba mi sajt za salon…', now: 'sada',
   },
   en: {
@@ -28,7 +25,7 @@ const t = {
     h: 'Your next customer starts here.', cta: 'Request a quote',
     cards: ['Services', 'Pricing', 'Reviews'],
     speed: 'Performance', speedSub: 'Google PageSpeed',
-    priceLabel: 'Business website', from: 'from',
+    priceLabel: 'Budget', priceValue: 'Your call.',
     notif: 'New inquiry', notifText: 'Mark: I need a site for my salon…', now: 'now',
   },
 }[lang];
@@ -89,7 +86,7 @@ const t = {
 
   <div class="card card--price">
     <small>{t.priceLabel}</small>
-    <b><span>{t.from}</span> {price}</b>
+    <b>{t.priceValue}</b>
   </div>
 
   <div class="card card--notif">

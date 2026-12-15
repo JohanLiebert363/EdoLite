@@ -16,7 +16,7 @@ import { site, siteText } from '../data/site';
 import { href, langFromUrl } from '../i18n';
 
 const lang = langFromUrl(Astro.url);
-const { projectTypes, budgets, timelines, responseTime } = siteText[lang];
+const { projectTypes, timelines, responseTime } = siteText[lang];
 const { endpoint, accessKey } = site.form;
 const email = site.contact.email;
 const slug = (s: string) =>
@@ -28,7 +28,7 @@ const t = {
     stepOf: 'Korak {n} od {total}',
     steps: ['Projekat', 'Detalji', 'Vaši podaci', 'Pregled'],
     s1: { title: 'Šta vam treba?', intro: 'Izaberite ono što je najbliže — detalje dogovaramo kasnije.', type: 'Vrsta projekta', timeline: 'Kada biste želeli da počnete?' },
-    s2: { title: 'Recite nam nešto više.', intro: 'Nekoliko rečenica je sasvim dovoljno.', message: 'Opis projekta', hint: 'Ciljevi, rokovi, šta već znate o sajtu.', budget: 'Okvirni budžet' },
+    s2: { title: 'Recite nam nešto više.', intro: 'Nekoliko rečenica je sasvim dovoljno.', message: 'Opis projekta', hint: 'Ciljevi, rokovi, šta već znate o sajtu.', budget: 'Vaš budžet', budgetPh: 'npr. 500 €' },
     s3: { title: 'Kako da vas kontaktiramo?', intro: `Odgovaramo lično, u roku od ${responseTime}.`, name: 'Ime i prezime', email: 'Email', business: 'Naziv firme' },
     s4: { title: 'Proverite i pošaljite.', intro: 'Ovo je ono što ćemo dobiti. Bilo šta možete da izmenite.', edit: 'Izmeni', empty: '—' },
     optional: '(nije obavezno)',
@@ -68,7 +68,7 @@ const t = {
     stepOf: 'Step {n} of {total}',
     steps: ['Project', 'Details', 'About you', 'Review'],
     s1: { title: 'What do you need?', intro: 'Pick whatever is closest — we’ll work out the details together.', type: 'Project type', timeline: 'When would you like to start?' },
-    s2: { title: 'Tell us a little more.', intro: 'A few sentences is plenty.', message: 'Project description', hint: 'Goals, timeline, anything you already know about the site.', budget: 'Budget range' },
+    s2: { title: 'Tell us a little more.', intro: 'A few sentences is plenty.', message: 'Project description', hint: 'Goals, timeline, anything you already know about the site.', budget: 'Your budget', budgetPh: 'e.g. €500' },
     s3: { title: 'How can we reach you?', intro: `You’ll get a personal reply within ${responseTime}.`, name: 'Name', email: 'Email', business: 'Business name' },
     s4: { title: 'Check and send.', intro: 'This is what we’ll receive. You can change anything.', edit: 'Edit', empty: '—' },
     optional: '(optional)',
@@ -200,19 +200,10 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
         <p id="wz-message-error" class="field__error" data-error></p>
       </div>
 
-      <fieldset class="field field--choices" data-field="budget">
-        <legend class="field__label">{t.s2.budget} <span class="field__opt">{t.optional}</span></legend>
-        <div class="chips">
-          {
-            budgets.map((v, i) => (
-              <label class="chip" style={`--i:${i}`}>
-                <input type="radio" name="budget" value={v} id={`wz-budget-${slug(v)}`} />
-                <span>{v}</span>
-              </label>
-            ))
-          }
-        </div>
-      </fieldset>
+      <div class="field" data-field="budget">
+        <label for="wz-budget" class="field__label">{t.s2.budget} <span class="field__opt">{t.optional}</span></label>
+        <input id="wz-budget" name="budget" type="text" maxlength="60" placeholder={t.s2.budgetPh} class="field__input" />
+      </div>
     </section>
 
     <!-- 3 · About you -->
@@ -901,7 +892,7 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
       steps[0].querySelector<HTMLElement>('.wz__title')?.focus();
     });
 
-    /* ---------- Prefill from the calculator or the speed check ---------- */
+    /* ---------- Prefill from the speed check ---------- */
     const params = new URLSearchParams(window.location.search);
     const pick = (name: string, key: string) => {
       const i = Number(params.get(key));
@@ -909,7 +900,6 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
       if (params.has(key) && Number.isInteger(i) && radios[i]) radios[i].checked = true;
     };
     pick('type', 't');
-    pick('budget', 'b');
     const preset = params.get('m');
     if (preset) {
       message.value = `${preset.slice(0, 3500)}\n\n`;

@@ -4,7 +4,7 @@ import Button from '../components/Button.astro';
 import Arrow from '../components/Arrow.astro';
 import Channels from '../components/Channels.astro';
 import { cities } from '../data/cities';
-import { pricing, getPricingText } from '../data/pricing';
+import { siteTypes, getSiteTypeText } from '../data/siteTypes';
 import { getStandards } from '../data/services';
 import { getProcess } from '../data/process';
 import { site } from '../data/site';
@@ -16,24 +16,20 @@ const { city } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const c = cities[city];
 const t = c.copy[lang];
-const pt = getPricingText(lang);
+const pt = getSiteTypeText(lang);
 const standards = getStandards(lang);
 const process = getProcess(lang);
-const locale = lang === 'sr' ? 'sr-Latn-RS' : 'en-GB';
-const money = (n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: pricing.currency, maximumFractionDigits: 0 }).format(n);
 
 const ui = {
   sr: {
-    calc: 'Izračunajte cenu', inquiry: 'Pošaljite upit', from: 'od', typesTitle: 'Šta izrađujemo', typesEm: 'Sa cenom unapred.',
+    calc: 'Sastavite svoj sajt', inquiry: 'Pošaljite upit', typesTitle: 'Šta izrađujemo', typesEm: 'Po vašem budžetu.',
     included: 'U svaki sajt uključeno', processTitle: 'Od razgovora do objave', weeks: 'nedelja', faqTitle: 'Pitanja iz Beograda',
     ctaTitle: 'Imate firmu u Beogradu?', ctaEm: 'Javite se danas.', speed: 'Prvo proverite brzinu postojećeg sajta',
-    launch: 'Uvodne cene za prve klijente',
   },
   en: {
-    calc: 'Work out the price', inquiry: 'Send an inquiry', from: 'from', typesTitle: 'What we build', typesEm: 'Priced up front.',
+    calc: 'Build your website', inquiry: 'Send an inquiry', typesTitle: 'What we build', typesEm: 'To your budget.',
     included: 'Included in every site', processTitle: 'From first call to launch', weeks: 'weeks', faqTitle: 'Questions from Belgrade',
     ctaTitle: 'Running a business in Belgrade?', ctaEm: 'Get in touch today.', speed: 'Check the speed of your current site first',
-    launch: 'Launch prices for our first clients',
   },
 }[lang];
 
@@ -48,12 +44,7 @@ const jsonLd = [
     email: site.contact.email,
     address: { '@type': 'PostalAddress', addressLocality: c.region, addressCountry: 'RS' },
     areaServed: { '@type': 'City', name: c.region },
-    priceRange: `${money(pricing.types[0].base)}+`,
-    makesOffer: pricing.types.map((type) => ({
-      '@type': 'Offer',
-      name: pt.types[type.id].name,
-      priceSpecification: { '@type': 'PriceSpecification', minPrice: type.base, priceCurrency: pricing.currency },
-    })),
+    makesOffer: siteTypes.map((type) => ({ '@type': 'Offer', name: pt[type.id].name, description: pt[type.id].note })),
   },
   {
     '@context': 'https://schema.org',
@@ -73,8 +64,8 @@ const jsonLd = [
       <h1 class="display city-hero__title load-in" style="--i:1">{t.h1a} <em>{t.h1b}</em></h1>
       <p class="city-hero__lede load-in" style="--i:2">{t.lede}</p>
       <div class="city-hero__actions load-in" style="--i:3">
-        <Button href={sectionHref(lang, 'pricing')} size="lg" arrow>{ui.calc}</Button>
-        <Button href={href(lang, 'contact')} size="lg" variant="secondary">{ui.inquiry}</Button>
+        <Button href={href(lang, 'contact')} size="lg" arrow>{ui.inquiry}</Button>
+        <Button href={sectionHref(lang, 'picker')} size="lg" variant="secondary">{ui.calc}</Button>
       </div>
       <Channels class="city-hero__channels load-in" style="--i:4" />
     </div>
@@ -84,19 +75,17 @@ const jsonLd = [
     <div class="container">
       <header class="intro">
         <h2 id="types-title" class="display h2">{ui.typesTitle} <em>{ui.typesEm}</em></h2>
-        {pricing.launch.active && <p class="city__launch">{ui.launch}</p>}
       </header>
       <ul class="types" role="list">
-        {pricing.types.map((type, i) => (
+        {siteTypes.map((type, i) => (
           <li class="types__item" data-rise style={`--rise-delay:${i * 70}`}>
-            <h3>{pt.types[type.id].name}</h3>
-            <p>{pt.types[type.id].note}</p>
-            <p class="types__price"><span>{ui.from}</span> {money(type.base)}</p>
+            <h3>{pt[type.id].name}</h3>
+            <p>{pt[type.id].note}</p>
             <p class="types__time">~{Math.max(1, Math.round(type.weeks))}–{Math.round(type.weeks) + 1} {ui.weeks}</p>
           </li>
         ))}
       </ul>
-      <p class="city__more"><a class="go" href={sectionHref(lang, 'pricing')}>{ui.calc} <Arrow /></a></p>
+      <p class="city__more"><a class="go" href={sectionHref(lang, 'picker')}>{ui.calc} <Arrow /></a></p>
     </div>
   </section>
 
@@ -174,21 +163,11 @@ const jsonLd = [
   .city-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1rem; margin-top: var(--s-2); }
   .city-hero__inner :global(.city-hero__channels) { margin-top: var(--s-1); }
 
-  .city__launch {
-    padding: 0.3rem 0.85rem !important;
-    border-radius: var(--r-pill);
-    background: linear-gradient(90deg, #ff9f0a, #ff375f);
-    color: #fff !important;
-    font-size: var(--t-label) !important;
-    font-weight: 600;
-    max-width: none !important;
-  }
   .types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); margin-top: var(--s-5); }
-  .types__item { display: grid; grid-template-rows: auto 1fr auto auto; gap: 0.5rem; padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: var(--r-lg); background: var(--surface); }
+  .types__item { display: grid; grid-template-rows: auto 1fr auto; gap: 0.5rem; padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: var(--r-lg); background: var(--surface); }
   .types__item h3 { font-size: 1.3125rem; letter-spacing: -0.02em; }
   .types__item p { color: var(--ink-3); font-size: var(--t-small); }
-  .types__price { margin-top: 0.75rem; font-family: var(--font-display); font-size: 1.75rem !important; font-weight: 600; letter-spacing: -0.03em; color: var(--ink) !important; }
-  .types__price span { font-size: var(--t-small); font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
+  .types__time { margin-top: 0.5rem; color: var(--ink) !important; font-weight: 600; }
   .city__more { margin-top: var(--s-3); text-align: center; }
 
   .proof { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }

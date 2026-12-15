@@ -7,7 +7,7 @@ import { href, langFromUrl, sectionHref } from '../i18n';
  *
  * A glass pill sits in the bottom-right corner (bottom centre on phones). It
  * opens a panel: call, WhatsApp and Viber, a three-field quick message, and
- * links to the full inquiry and the price calculator. A dot shows whether
+ * links to the full inquiry and the website picker. A dot shows whether
  * the studio is inside working hours (Belgrade time, site.contact.hours).
  *
  * Desktop: a card that springs out of the button. Phone: a bottom sheet you
@@ -33,7 +33,7 @@ const t = {
     errorFields: 'Popunite ime, kontakt i poruku.',
     errorContact: 'Upišite ispravan email ili broj telefona.',
     errorSend: 'Slanje nije uspelo. Pišite nam na',
-    full: 'Detaljan upit u 4 koraka', price: 'Izračunajte cenu',
+    full: 'Detaljan upit u 4 koraka', price: 'Sastavite svoj sajt',
     subject: 'Brza poruka sa sajta',
   },
   en: {
@@ -49,7 +49,7 @@ const t = {
     errorFields: 'Fill in your name, contact and message.',
     errorContact: 'Enter a valid email or phone number.',
     errorSend: 'Sending failed. Email us at',
-    full: 'Detailed inquiry in 4 steps', price: 'Work out the price',
+    full: 'Detailed inquiry in 4 steps', price: 'Build your website',
     subject: 'Quick message from the site',
   },
 }[lang];
@@ -136,7 +136,7 @@ const config = {
 
     <nav class="dock__links">
       {!onContactPage && <a class="go" href={href(lang, 'contact')}>{t.full} ›</a>}
-      <a class="go" href={sectionHref(lang, 'pricing')}>{t.price} ›</a>
+      <a class="go" href={sectionHref(lang, 'picker')}>{t.price} ›</a>
     </nav>
   </div>
 </div>

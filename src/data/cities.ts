@@ -45,7 +45,7 @@ export const cities: Record<'belgrade', { name: string; region: string; copy: Re
           },
           {
             q: 'Koliko košta izrada sajta u Beogradu?',
-            a: 'Cene su iste za sve gradove i javne su. Tačan iznos za vaš projekat vidite u kalkulatoru na početnoj strani, za par sekundi.',
+            a: 'Cena zavisi od vašeg budžeta i potreba. Nemamo unapred zadate pakete. Upišete budžet koji vam odgovara, a mi predlažemo sajt koji se u njega uklapa.',
           },
           {
             q: 'Da li ću biti vidljiv na Google-u za Beograd?',
@@ -78,7 +78,7 @@ export const cities: Record<'belgrade', { name: string; region: string; copy: Re
           },
           {
             q: 'How much does a website cost in Belgrade?',
-            a: 'Prices are the same everywhere and they are public. See the figure for your project in the calculator on the home page, in a few seconds.',
+            a: 'It depends on your budget and needs. There are no preset packages. You enter the budget that suits you, and we propose a site that fits it.',
           },
           {
             q: 'Will I show up on Google for Belgrade?',

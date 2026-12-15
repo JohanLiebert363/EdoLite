@@ -72,13 +72,11 @@ export const siteText = {
       'EdoLite je studio za dizajn i izradu sajtova iz Beograda. Brzi sajtovi po meri za firme i preduzetnike, sa javnim cenama i besplatnim testom brzine.',
     responseTime: 'dva radna dana',
     projectTypes: ['Novi sajt', 'Redizajn', 'Landing stranica', 'Održavanje', 'Nešto drugo'],
-    /** PLACEHOLDER — adjust ranges and currency to your pricing. */
-    budgets: ['Do 500 €', '500 – 1.000 €', '1.000 – 2.000 €', 'Preko 2.000 €', 'Još ne znam'],
     timelines: ['Što pre', 'U narednih mesec dana', 'Za 2–3 meseca', 'Fleksibilno'],
     nav: [
       { label: 'Radovi', id: 'work' },
       { label: 'Usluge', id: 'services' },
-      { label: 'Cene', id: 'pricing' },
+      { label: 'Sastavi sajt', id: 'picker' },
       { label: 'Test brzine', id: 'audit' },
       { label: 'O nama', id: 'about' },
     ],
@@ -90,12 +88,11 @@ export const siteText = {
       'EdoLite is a web design and development studio in Belgrade. Fast, custom websites for businesses, with public prices and a free speed test.',
     responseTime: 'two working days',
     projectTypes: ['New website', 'Redesign', 'Landing page', 'Maintenance', 'Something else'],
-    budgets: ['Under €500', '€500 – 1,000', '€1,000 – 2,000', '€2,000 +', 'Not sure yet'],
     timelines: ['As soon as possible', 'Within a month', 'In 2–3 months', 'Flexible'],
     nav: [
       { label: 'Work', id: 'work' },
       { label: 'Services', id: 'services' },
-      { label: 'Pricing', id: 'pricing' },
+      { label: 'Build yours', id: 'picker' },
       { label: 'Speed test', id: 'audit' },
       { label: 'About', id: 'about' },
     ],

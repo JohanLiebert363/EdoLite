@@ -1,11 +1,11 @@
 import type { Lang } from '../i18n';
-import { pricing, startingPrice } from './pricing';
+import { siteTypes } from './siteTypes';
 
 /**
  * Frequently asked questions. Answers may contain simple inline HTML (links).
- * Prices come from pricing.ts so the two never disagree.
+ * No prices: visitors state their own budget in the website picker.
  *
- * PLACEHOLDER: check the payment terms and the hosting answer against how you
+ * PLACEHOLDER: check the payment terms against how you
  * actually work before launch.
  */
 interface Qa {
@@ -13,20 +13,13 @@ interface Qa {
   a: string;
 }
 
-const eur = (n: number, lang: Lang) =>
-  new Intl.NumberFormat(lang === 'sr' ? 'sr-Latn-RS' : 'en-GB', { style: 'currency', currency: pricing.currency, maximumFractionDigits: 0 }).format(n);
-const company = pricing.types.find((t) => t.id === 'company')!;
-const care = pricing.care.find((c) => c.id === 'basic')!;
+const company = siteTypes.find((t) => t.id === 'company')!;
 
 const data: Record<Lang, Qa[]> = {
   sr: [
     {
       q: 'Koliko košta sajt?',
-      a: `Landing stranica kreće od ${eur(startingPrice, 'sr')}, a sajt za firmu od ${eur(company.base, 'sr')}. Tačan iznos za vaš projekat vidite odmah u <a href="#pricing">kalkulatoru</a>, bez čekanja na ponudu.`,
-    },
-    {
-      q: 'Zašto su cene tako niske?',
-      a: 'Studio je nov i gradi portfolio. Prve projekte radimo po uvodnim cenama, a zauzvrat tražimo iskrenu preporuku i dozvolu da rad pokažemo. Kvalitet i proces su isti kao kod skupljih projekata: dizajn po meri, ručno pisan kod i merenje brzine pre objave.',
+      a: `Nemamo unapred zadate pakete ni cenovnik. Najbolje je da <a href="#picker">sastavite svoj sajt</a> i upišete budžet koji vam odgovara: predlog prilagođavamo njemu.`,
     },
     {
       q: 'Koliko traje izrada?',
@@ -54,7 +47,7 @@ const data: Record<Lang, Qa[]> = {
     },
     {
       q: 'Šta posle objave?',
-      a: `Sajt predajemo vama, a ako želite mirnu glavu, održavanje kreće od ${eur(care.monthly, 'sr')} mesečno: ažuriranja, rezervne kopije i nadzor rada.`,
+      a: `Sajt predajemo vama, a ako želite mirnu glavu, nudimo mesečno održavanje: ažuriranja, rezervne kopije i nadzor rada. Uslove dogovaramo prema vašim potrebama.`,
     },
     {
       q: 'Radite li i van Srbije?',
@@ -68,11 +61,7 @@ const data: Record<Lang, Qa[]> = {
   en: [
     {
       q: 'How much does a website cost?',
-      a: `A landing page starts at ${eur(startingPrice, 'en')} and a business website at ${eur(company.base, 'en')}. See the figure for your project right away in the <a href="#pricing">calculator</a>, no waiting for a quote.`,
-    },
-    {
-      q: 'Why are the prices so low?',
-      a: 'The studio is new and building its portfolio. Our first projects are at launch prices, and in return we ask for an honest review and permission to show the work. Quality and process are the same as on bigger projects: custom design, hand-written code and speed measured before launch.',
+      a: `There are no preset packages or price lists. The best way is to <a href="#picker">build your website</a> and enter the budget that suits you: we shape the proposal around it.`,
     },
     {
       q: 'How long does it take?',
@@ -100,7 +89,7 @@ const data: Record<Lang, Qa[]> = {
     },
     {
       q: 'What happens after launch?',
-      a: `We hand the site over to you. For peace of mind, care plans start at ${eur(care.monthly, 'en')} a month: updates, backups and uptime monitoring.`,
+      a: `We hand the site over to you. For peace of mind we offer monthly care: updates, backups and uptime monitoring, on terms agreed around your needs.`,
     },
     {
       q: 'Do you work outside Serbia?',

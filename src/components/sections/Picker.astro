@@ -1,0 +1,765 @@
+---
+import { getPicker } from '../../data/picker';
+import { site, siteText } from '../../data/site';
+import { langFromUrl } from '../../i18n';
+
+/*
+ * "Sastavite svoj sajt": a step-by-step brief that reads like a contract
+ * spec. Budget comes first and is the visitor's own number (no preset
+ * ranges, no prices from us). Then style (with live previews and examples),
+ * pages, languages, maintenance and extras, contact details, and a review
+ * page laid out as a project specification that can be printed or sent.
+ *
+ * Without JavaScript every step shows at once as one long form.
+ */
+const lang = langFromUrl(Astro.url);
+const P = getPicker(lang);
+const { timelines } = siteText[lang];
+
+const copy = {
+  sr: {
+    title: 'Sastavite svoj sajt.', titleEm: 'Korak po korak.',
+    aside: 'Recite nam koliko želite da uložite i šta vam treba. Na kraju dobijate specifikaciju projekta, a mi predlog koji se uklapa u vaš budžet.',
+    steps: ['Budžet', 'Stil', 'Stranice', 'Jezici', 'Održavanje', 'Vi', 'Specifikacija'],
+    stepOf: 'Korak {n} od {total}',
+    budget: { h: 'Koliki je vaš budžet?', p: 'Upišite iznos koji vam odgovara. Prilagodićemo predlog njemu, ne obrnuto.', label: 'Iznos', ph: 'npr. 500', unsure: 'Još ne znam, predložite mi' },
+    style: { h: 'Koji stil vam se dopada?', p: 'Izaberite jedan ili više. Primeri ispod pokazuju kome koji stil najčešće odgovara.', unsure: 'Nisam siguran, predložite mi', note: 'Sajt koji vam se dopada (opciono)', notePh: 'npr. link ka sajtu čiji izgled volite' },
+    pages: { h: 'Koje stranice su vam potrebne?', p: 'Označite šta treba da postoji na sajtu. Početna i Kontakt su već uključeni.', count: 'Izabrano stranica:', more: 'Još nešto? (opciono)', morePh: 'npr. Karijera, Partneri…' },
+    langs: { h: 'Na kojim jezicima?', p: 'Izaberite sve jezike na kojima sajt treba da bude.', other: 'Koji jezik?' },
+    care: { h: 'Održavanje posle objave', p: 'Kako želite da se sajt održava kada bude objavljen?', extras: 'Da li vam treba još nešto? (opciono)' },
+    you: { h: 'Kome da pošaljemo predlog?', name: 'Ime i prezime', business: 'Firma ili delatnost', email: 'Email', phone: 'Telefon (opciono)', when: 'Kada želite da sajt bude gotov?', note: 'Napomena (opciono)', notePh: 'Bilo šta što bi trebalo da znamo.' },
+    spec: { h: 'Specifikacija projekta', p: 'Proverite sve pre slanja. Svaku stavku možete izmeniti.', no: 'Br.', date: 'Datum', client: 'Naručilac', budget: 'Budžet', style: 'Stil', pages: 'Stranice', langs: 'Jezici', care: 'Održavanje', extras: 'Dodaci', deadline: 'Rok', note: 'Napomena', ref: 'Primer sajta', edit: 'Izmeni', none: '—', unsure: 'Predlog studija', print: 'Sačuvaj / štampaj', footer: 'Specifikacija nije ugovor. Na osnovu nje šaljemo predlog sa obimom, rokom i cenom, koji potvrđujete pre početka rada.' },
+    back: 'Nazad', next: 'Dalje', send: 'Pošalji specifikaciju', sending: 'Šaljemo…',
+    errors: {
+      budget: 'Upišite iznos ili označite da još ne znate.',
+      style: 'Izaberite bar jedan stil.',
+      pages: 'Izaberite bar jednu stranicu.',
+      langs: 'Izaberite bar jedan jezik.',
+      care: 'Izaberite način održavanja.',
+      name: 'Upišite ime.', email: 'Upišite ispravan email.',
+      send: 'Slanje nije uspelo. Pošaljite nam email na',
+    },
+    done: { h: 'Specifikacija je poslata.', p: `Javljamo se lično u roku od ${siteText.sr.responseTime}, sa predlogom koji se uklapa u vaš budžet.`, again: 'Sastavi novu' },
+    subject: 'Specifikacija sajta',
+  },
+  en: {
+    title: 'Build your website.', titleEm: 'Step by step.',
+    aside: 'Tell us what you want to invest and what you need. At the end you get a project specification, and we send a proposal that fits your budget.',
+    steps: ['Budget', 'Style', 'Pages', 'Languages', 'Maintenance', 'You', 'Specification'],
+    stepOf: 'Step {n} of {total}',
+    budget: { h: 'What is your budget?', p: 'Type the amount that suits you. We shape the proposal around it, not the other way round.', label: 'Amount', ph: 'e.g. 500', unsure: 'Not sure yet, suggest something' },
+    style: { h: 'Which style do you like?', p: 'Choose one or more. The examples show who each style usually suits.', unsure: 'Not sure, suggest one', note: 'A site you like (optional)', notePh: 'e.g. a link to a site whose look you love' },
+    pages: { h: 'Which pages do you need?', p: 'Tick what should be on the site. Home and Contact are already included.', count: 'Pages selected:', more: 'Anything else? (optional)', morePh: 'e.g. Careers, Partners…' },
+    langs: { h: 'In which languages?', p: 'Choose every language the site should be in.', other: 'Which language?' },
+    care: { h: 'Maintenance after launch', p: 'How would you like the site looked after once it is live?', extras: 'Anything else you need? (optional)' },
+    you: { h: 'Where should we send the proposal?', name: 'Full name', business: 'Company or trade', email: 'Email', phone: 'Phone (optional)', when: 'When should the site be ready?', note: 'Note (optional)', notePh: 'Anything we should know.' },
+    spec: { h: 'Project specification', p: 'Check everything before sending. You can change any item.', no: 'No.', date: 'Date', client: 'Client', budget: 'Budget', style: 'Style', pages: 'Pages', langs: 'Languages', care: 'Maintenance', extras: 'Extras', deadline: 'Deadline', note: 'Note', ref: 'Reference site', edit: 'Edit', none: '—', unsure: 'Studio to suggest', print: 'Save / print', footer: 'This specification is not a contract. Based on it we send a proposal with scope, timeline and price, which you confirm before work starts.' },
+    back: 'Back', next: 'Next', send: 'Send specification', sending: 'Sending…',
+    errors: {
+      budget: 'Enter an amount or tick that you are not sure yet.',
+      style: 'Choose at least one style.',
+      pages: 'Choose at least one page.',
+      langs: 'Choose at least one language.',
+      care: 'Choose how the site should be maintained.',
+      name: 'Enter your name.', email: 'Enter a valid email.',
+      send: 'Sending failed. Email us at',
+    },
+    done: { h: 'Specification sent.', p: `We will reply personally within ${siteText.en.responseTime}, with a proposal that fits your budget.`, again: 'Start a new one' },
+    subject: 'Website specification',
+  },
+}[lang];
+
+const config = {
+  copy, lang,
+  locale: lang === 'sr' ? 'sr-Latn-RS' : 'en-GB',
+  email: site.contact.email,
+  endpoint: site.form.endpoint,
+  accessKey: site.form.accessKey,
+};
+const total = copy.steps.length;
+---
+
+<section class="section picker" id="picker" aria-labelledby="picker-title">
+  <div class="container">
+    <header class="intro picker__head">
+      <h2 id="picker-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
+      <p>{copy.aside}</p>
+    </header>
+
+    <div class="pk" data-picker data-config={JSON.stringify(config)}>
+      <div class="pk__progress" aria-hidden="true">
+        <ol class="pk__dots" role="list">
+          {copy.steps.map((s, i) => <li data-dot={i}><span>{s}</span></li>)}
+        </ol>
+        <span class="pk__track"><span data-fill></span></span>
+      </div>
+      <p class="sr-only" aria-live="polite" data-announce></p>
+
+      <form class="pk__form" data-form novalidate>
+        <!-- 1 Budget -->
+        <section class="pk__step is-current" data-step="0" aria-labelledby="pk-h0">
+          <p class="label pk__count">{copy.stepOf.replace('{n}', '1').replace('{total}', String(total))}</p>
+          <h3 id="pk-h0" class="pk__h" tabindex="-1">{copy.budget.h}</h3>
+          <p class="pk__p">{copy.budget.p}</p>
+          <div class="money" data-field="budget">
+            <label class="sr-only" for="pk-budget">{copy.budget.label}</label>
+            <input id="pk-budget" name="budget" type="text" inputmode="numeric" autocomplete="off" placeholder={copy.budget.ph} maxlength="12" />
+            <div class="money__cur" role="radiogroup" aria-label="Valuta">
+              <label><input type="radio" name="currency" value="EUR" checked /><span>€</span></label>
+              <label><input type="radio" name="currency" value="RSD" /><span>RSD</span></label>
+            </div>
+          </div>
+          <label class="pk__check"><input type="checkbox" name="budgetUnsure" value="1" /> <span>{copy.budget.unsure}</span></label>
+          <p class="pk__err" data-error="budget"></p>
+        </section>
+
+        <!-- 2 Style -->
+        <section class="pk__step" data-step="1" aria-labelledby="pk-h1">
+          <p class="label pk__count">{copy.stepOf.replace('{n}', '2').replace('{total}', String(total))}</p>
+          <h3 id="pk-h1" class="pk__h" tabindex="-1">{copy.style.h}</h3>
+          <p class="pk__p">{copy.style.p}</p>
+          <div class="styles" data-field="style">
+            {P.styles.map((s) => (
+              <label class="sty">
+                <input type="checkbox" name="style" value={s.name} />
+                <span class="sty__card">
+                  <span class={`pv pv--${s.id}`} aria-hidden="true">
+                    <span class="pv__nav"><i></i><i></i><i></i></span>
+                    <span class="pv__h">Aa</span>
+                    <span class="pv__l"></span>
+                    <span class="pv__l pv__l--s"></span>
+                    <span class="pv__row"><span class="pv__btn"></span><span class="pv__img"></span></span>
+                  </span>
+                  <span class="sty__name">{s.name}</span>
+                  <span class="sty__eg">{s.eg}</span>
+                  <span class="sty__tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 8.3 2.6 2.6L12 5.4" /></svg></span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <label class="pk__check"><input type="checkbox" name="styleUnsure" value="1" /> <span>{copy.style.unsure}</span></label>
+          <label class="pk__field">
+            <span>{copy.style.note}</span>
+            <input name="reference" type="text" inputmode="url" placeholder={copy.style.notePh} maxlength="300" />
+          </label>
+          <p class="pk__err" data-error="style"></p>
+        </section>
+
+        <!-- 3 Pages -->
+        <section class="pk__step" data-step="2" aria-labelledby="pk-h2">
+          <p class="label pk__count">{copy.stepOf.replace('{n}', '3').replace('{total}', String(total))}</p>
+          <h3 id="pk-h2" class="pk__h" tabindex="-1">{copy.pages.h}</h3>
+          <p class="pk__p">{copy.pages.p}</p>
+          <div class="chips" data-field="pages">
+            {P.pages.map((p) => (
+              <label class="chip"><input type="checkbox" name="pages" value={p.name} checked={p.on} /><span>{p.name}</span></label>
+            ))}
+          </div>
+          <p class="pk__tally"><span>{copy.pages.count}</span> <strong data-page-count>2</strong></p>
+          <label class="pk__field">
+            <span>{copy.pages.more}</span>
+            <input name="pagesMore" type="text" placeholder={copy.pages.morePh} maxlength="300" />
+          </label>
+          <p class="pk__err" data-error="pages"></p>
+        </section>
+
+        <!-- 4 Languages -->
+        <section class="pk__step" data-step="3" aria-labelledby="pk-h3">
+          <p class="label pk__count">{copy.stepOf.replace('{n}', '4').replace('{total}', String(total))}</p>
+          <h3 id="pk-h3" class="pk__h" tabindex="-1">{copy.langs.h}</h3>
+          <p class="pk__p">{copy.langs.p}</p>
+          <div class="chips" data-field="langs">
+            {P.languages.map((l) => (
+              <label class="chip"><input type="checkbox" name="langs" value={l.name} data-other={l.id === 'other' ? '' : undefined} checked={l.on} /><span>{l.name}</span></label>
+            ))}
+          </div>
+          <label class="pk__field" data-other-field hidden>
+            <span>{copy.langs.other}</span>
+            <input name="langOther" type="text" maxlength="100" />
+          </label>
+          <p class="pk__err" data-error="langs"></p>
+        </section>
+
+        <!-- 5 Maintenance -->
+        <section class="pk__step" data-step="4" aria-labelledby="pk-h4">
+          <p class="label pk__count">{copy.stepOf.replace('{n}', '5').replace('{total}', String(total))}</p>
+          <h3 id="pk-h4" class="pk__h" tabindex="-1">{copy.care.h}</h3>
+          <p class="pk__p">{copy.care.p}</p>
+          <div class="opts" data-field="care">
+            {P.care.map((c) => (
+              <label class="opt">
+                <input type="radio" name="care" value={c.name} />
+                <span class="opt__body"><strong>{c.name}</strong><small>{c.eg}</small></span>
+              </label>
+            ))}
+          </div>
+          <p class="pk__err" data-error="care"></p>
+          <p class="pk__sub">{copy.care.extras}</p>
+          <div class="chips">
+            {P.extras.map((x) => (
+              <label class="chip"><input type="checkbox" name="extras" value={x.name} /><span>{x.name}</span></label>
+            ))}
+          </div>
+        </section>
+
+        <!-- 6 You -->
+        <section class="pk__step" data-step="5" aria-labelledby="pk-h5">
+          <p class="label pk__count">{copy.stepOf.replace('{n}', '6').replace('{total}', String(total))}</p>
+          <h3 id="pk-h5" class="pk__h" tabindex="-1">{copy.you.h}</h3>
+          <div class="pk__grid">
+            <label class="pk__field" data-field="name"><span>{copy.you.name}</span><input name="name" type="text" autocomplete="name" maxlength="100" /><em class="pk__err" data-error="name"></em></label>
+            <label class="pk__field"><span>{copy.you.business}</span><input name="business" type="text" autocomplete="organization" maxlength="120" /></label>
+            <label class="pk__field" data-field="email"><span>{copy.you.email}</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" /><em class="pk__err" data-error="email"></em></label>
+            <label class="pk__field"><span>{copy.you.phone}</span><input name="phone" type="tel" autocomplete="tel" maxlength="40" /></label>
+          </div>
+          <p class="pk__sub">{copy.you.when}</p>
+          <div class="chips">
+            {timelines.map((v) => (<label class="chip"><input type="radio" name="deadline" value={v} /><span>{v}</span></label>))}
+          </div>
+          <label class="pk__field">
+            <span>{copy.you.note}</span>
+            <textarea name="note" rows="3" maxlength="2000" placeholder={copy.you.notePh}></textarea>
+          </label>
+          <input class="pk__hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        </section>
+
+        <!-- 7 Specification -->
+        <section class="pk__step" data-step="6" aria-labelledby="pk-h6">
+          <p class="label pk__count">{copy.stepOf.replace('{n}', '7').replace('{total}', String(total))}</p>
+          <h3 id="pk-h6" class="pk__h" tabindex="-1">{copy.spec.h}</h3>
+          <p class="pk__p">{copy.spec.p}</p>
+          <article class="spec" data-spec>
+            <header class="spec__head">
+              <span class="spec__brand">EdoLite</span>
+              <span class="spec__meta"><span>{copy.spec.no} <b data-spec-no></b></span><span>{copy.spec.date} <b data-spec-date></b></span></span>
+            </header>
+            <p class="spec__title">{copy.spec.h}</p>
+            <dl class="spec__list" data-spec-list></dl>
+            <p class="spec__foot">{copy.spec.footer}</p>
+          </article>
+          <button type="button" class="go pk__print" data-print>{copy.spec.print} ›</button>
+        </section>
+
+        <div class="pk__nav">
+          <button type="button" class="pk__back" data-back hidden>‹ {copy.back}</button>
+          <span class="pk__navend">
+            <button type="button" class="pill pk__next" data-next>{copy.next}</button>
+            <button type="submit" class="pill pk__send" data-send>{copy.send}</button>
+          </span>
+        </div>
+        <p class="pk__status" role="status" aria-live="polite" data-status></p>
+      </form>
+
+      <div class="pk__done" data-done hidden tabindex="-1">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="m15 27 7 7 15-16" /></svg>
+        <h3>{copy.done.h}</h3>
+        <p>{copy.done.p}</p>
+        <button type="button" class="go" data-again>{copy.done.again} ›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .picker__head { margin-bottom: var(--s-5); }
+  .pk {
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 3.5vw, 2.75rem);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  /* ---------- Progress ---------- */
+  .pk__progress { display: none; margin-bottom: var(--s-4); }
+  :global(.js) .pk__progress { display: grid; gap: 0.75rem; }
+  .pk__dots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; font-size: 0.75rem; color: var(--ink-3); text-align: center; }
+  .pk__dots li { transition: color var(--dur-ui) var(--ease-out); }
+  .pk__dots li.is-done { color: var(--ink-2); }
+  .pk__dots li.is-current { color: var(--accent); font-weight: 600; }
+  .pk__track { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  :root[data-theme='dark'] .pk__track { background: #2c2c2e; }
+  .pk__track span { display: block; height: 100%; width: calc(var(--p, 0.14) * 100%); border-radius: inherit; background: linear-gradient(90deg, #2997ff, #5e5ce6); transition: width 700ms var(--spring); }
+
+  /* ---------- Steps ---------- */
+  .pk__step { display: grid; gap: 1rem; }
+  :global(.js) .pk__step:not(.is-current) { display: none; }
+  :global(.js) .pk__step.is-entering { animation: step-in 560ms var(--spring) both; }
+  @keyframes step-in { from { opacity: 0; translate: calc(var(--dir, 1) * 28px) 0; } }
+  :global(html:not(.js)) .pk__step + .pk__step { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .pk__count { color: var(--ink-3); }
+  .pk__h { font-size: var(--t-2); letter-spacing: -0.024em; outline: none; }
+  .pk__p { color: var(--ink-3); max-width: 52ch; margin-top: -0.5rem; }
+  .pk__sub { margin-top: 0.75rem; font-weight: 600; letter-spacing: -0.014em; }
+  .pk__err { min-height: 0; font-size: var(--t-small); font-style: normal; color: var(--danger); }
+  .pk__err:empty { display: none; }
+
+  /* Budget: one big number */
+  .money {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    border-radius: var(--r-md);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow var(--dur-ui) var(--ease-out);
+  }
+  .money:focus-within { box-shadow: inset 0 0 0 2px var(--accent-fill); }
+  .money[data-invalid] { box-shadow: inset 0 0 0 2px var(--danger); }
+  .money input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    outline: none;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .money input::placeholder { color: var(--line-strong); }
+  .money input:disabled { opacity: 0.35; }
+  .money__cur { display: flex; padding: 0.2rem; border-radius: var(--r-pill); background: var(--fill); }
+  .money__cur label { position: relative; cursor: pointer; }
+  .money__cur input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .money__cur span { display: block; min-width: 3rem; padding: 0.5rem 0.8rem; border-radius: var(--r-pill); text-align: center; font-weight: 600; font-size: var(--t-small); color: var(--ink-3); transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
+  .money__cur input:checked + span { background: var(--paper-raised); color: var(--ink); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+  :root[data-theme='dark'] .money__cur input:checked + span { background: #636366; }
+  .money__cur input:focus-visible + span { outline: 2px solid var(--accent); }
+
+  .pk__check { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; justify-self: start; color: var(--ink-2); }
+  .pk__check input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent-fill); }
+
+  /* Styles with live previews */
+  .styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .styles[data-invalid] { outline: 2px solid var(--danger); outline-offset: 6px; border-radius: var(--r-md); }
+  .sty { position: relative; cursor: pointer; }
+  .sty > input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .sty__card {
+    position: relative;
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 0.6rem 0.6rem 0.9rem;
+    border-radius: var(--r-md);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow var(--dur-ui) var(--ease-out), transform var(--dur-spring) var(--spring);
+  }
+  .sty:active .sty__card { transform: scale(0.97); }
+  .sty > input:checked + .sty__card { box-shadow: inset 0 0 0 2px var(--accent-fill); }
+  .sty > input:focus-visible + .sty__card { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (hover: hover) { .sty:hover .sty__card { transform: translateY(-2px); } }
+  .sty__name { padding: 0.25rem 0.3rem 0; font-weight: 600; letter-spacing: -0.014em; }
+  .sty__eg { padding-inline: 0.3rem; font-size: 0.8125rem; color: var(--ink-3); line-height: 1.35; }
+  .sty__tick { position: absolute; top: 0.9rem; right: 0.9rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent-fill); scale: 0; transition: scale 400ms var(--spring-bounce); }
+  .sty__tick svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sty > input:checked + .sty__card .sty__tick { scale: 1; }
+
+  /* Mini previews: one skeleton, six looks */
+  .pv { display: grid; align-content: start; gap: 0.35rem; aspect-ratio: 16 / 10; padding: 0.6rem 0.75rem; border-radius: calc(var(--r-md) - 6px); overflow: hidden; }
+  .pv__nav { display: flex; gap: 0.3rem; justify-content: flex-end; }
+  .pv__nav i { width: 1.1rem; height: 0.25rem; border-radius: 1rem; background: currentColor; opacity: 0.35; }
+  .pv__h { font-size: 1.5rem; line-height: 1; font-weight: 700; letter-spacing: -0.03em; margin-top: 0.1rem; }
+  .pv__l { height: 0.3rem; width: 70%; border-radius: 1rem; background: currentColor; opacity: 0.25; }
+  .pv__l--s { width: 45%; }
+  .pv__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; margin-top: 0.2rem; }
+  .pv__btn { width: 2.4rem; height: 0.8rem; border-radius: 1rem; background: currentColor; }
+  .pv__img { width: 42%; aspect-ratio: 1.6; border-radius: 0.35rem; }
+
+  .pv--minimal { background: #fff; color: #1d1d1f; box-shadow: inset 0 0 0 1px #e5e5ea; }
+  .pv--minimal .pv__h { font-weight: 300; letter-spacing: -0.02em; }
+  .pv--minimal .pv__btn { background: none; box-shadow: inset 0 0 0 1px #1d1d1f; }
+  .pv--minimal .pv__img { background: #f2f2f4; }
+
+  .pv--bold { background: linear-gradient(135deg, #ff375f, #ff9f0a); color: #111; }
+  .pv--bold .pv__h { font-size: 1.9rem; font-weight: 900; letter-spacing: -0.05em; text-transform: uppercase; }
+  .pv--bold .pv__btn { background: #111; border-radius: 0.15rem; }
+  .pv--bold .pv__img { background: #111; border-radius: 0; }
+
+  .pv--elegant { background: #141210; color: #c8a25a; }
+  .pv--elegant .pv__h { font-family: var(--font-serif); font-weight: 400; font-style: italic; font-size: 1.75rem; letter-spacing: 0; }
+  .pv--elegant .pv__l { background: #c8a25a; opacity: 0.4; height: 1px; }
+  .pv--elegant .pv__btn { background: none; box-shadow: inset 0 0 0 1px #c8a25a; border-radius: 0; }
+  .pv--elegant .pv__img { background: linear-gradient(160deg, #3a3128, #1f1a15); border-radius: 0; }
+
+  .pv--playful { background: #fff4d6; color: #5b3cc4; }
+  .pv--playful .pv__h { font-weight: 800; color: #ff5ca8; }
+  .pv--playful .pv__btn { background: #5b3cc4; height: 1rem; }
+  .pv--playful .pv__img { background: radial-gradient(circle at 30% 40%, #3dd6c6 0 30%, transparent 31%), radial-gradient(circle at 72% 60%, #ffb020 0 28%, transparent 29%), #ffd6ec; border-radius: 1rem; }
+
+  .pv--corporate { background: #f4f7fb; color: #0b3d91; padding-top: 0; }
+  .pv--corporate .pv__nav { margin: 0 -0.75rem 0.25rem; padding: 0.4rem 0.75rem; background: #0b3d91; color: #fff; }
+  .pv--corporate .pv__nav i { opacity: 0.7; }
+  .pv--corporate .pv__h { font-size: 1.3rem; font-weight: 600; }
+  .pv--corporate .pv__btn { background: #0071e3; border-radius: 0.2rem; }
+  .pv--corporate .pv__img { background: repeating-linear-gradient(90deg, #d6e2f3 0 30%, transparent 30% 35%); border-radius: 0.2rem; }
+
+  .pv--warm { background: #f3ebdf; color: #6b4a2b; }
+  .pv--warm .pv__h { font-family: var(--font-serif); font-weight: 400; font-size: 1.7rem; letter-spacing: 0; color: #3f5a35; }
+  .pv--warm .pv__btn { background: #b5673a; }
+  .pv--warm .pv__img { background: linear-gradient(160deg, #a7b58a, #6f8450); border-radius: 2rem 0.35rem; }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chips[data-invalid] .chip span { box-shadow: inset 0 0 0 1px var(--danger); }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--r-pill);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: var(--t-small);
+    transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), transform var(--dur-spring) var(--spring);
+  }
+  .chip:active span { transform: scale(0.95); }
+  .chip input:checked + span { background: var(--accent-fill); color: #fff; box-shadow: none; }
+  .chip input:checked + span::before { content: '✓'; font-weight: 700; }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pk__tally { color: var(--ink-3); font-size: var(--t-small); }
+  .pk__tally strong { color: var(--ink); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+
+  /* Options (maintenance) */
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .opts[data-invalid] .opt__body { box-shadow: inset 0 0 0 1px var(--danger); }
+  .opt { position: relative; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opt__body { display: grid; gap: 0.25rem; height: 100%; padding: 1rem 1.1rem; border-radius: var(--r-md); background: var(--paper-raised); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--dur-ui) var(--ease-out); }
+  .opt__body small { color: var(--ink-3); font-size: var(--t-small); line-height: 1.4; }
+  .opt input:checked + .opt__body { box-shadow: inset 0 0 0 2px var(--accent-fill); }
+  .opt input:focus-visible + .opt__body { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* Fields */
+  .pk__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .pk__field { display: grid; gap: 0.35rem; font-size: var(--t-small); color: var(--ink-2); }
+  .pk__field input,
+  .pk__field textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 1rem;
+    color: var(--ink);
+    resize: vertical;
+  }
+  .pk__field input:focus,
+  .pk__field textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent-fill); }
+  .pk__field [aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--danger); }
+  .pk__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  /* Specification: laid out like a document */
+  .spec {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--r-md);
+    background: var(--paper-raised);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.08);
+  }
+  :root[data-theme='dark'] .spec { box-shadow: var(--shadow-tile); }
+  .spec__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--ink); }
+  .spec__brand { font-weight: 700; letter-spacing: -0.02em; }
+  .spec__meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.8125rem; color: var(--ink-3); }
+  .spec__meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .spec__title { margin-top: 1rem; font-size: var(--t-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+  .spec__list { display: grid; margin-top: 0.5rem; }
+  .spec__list :global(div) { display: grid; grid-template-columns: 9rem 1fr auto; gap: 1rem; align-items: start; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+  .spec__list :global(dt) { color: var(--ink-3); font-size: var(--t-small); }
+  .spec__list :global(dd) { font-weight: 500; white-space: pre-line; overflow-wrap: anywhere; }
+  .spec__list :global(button) { color: var(--accent); font-size: var(--t-small); min-height: 28px; }
+  .spec__foot { margin-top: 1rem; font-size: 0.75rem; color: var(--ink-3); line-height: 1.5; }
+  .pk__print { justify-self: start; }
+
+  /* Nav */
+  .pk__nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+  .pk__back { min-height: 44px; color: var(--accent); }
+  .pk__navend { margin-left: auto; display: flex; gap: 0.5rem; }
+  :global(.js) .pk__send { display: none; }
+  :global(.js) .pk__nav[data-last] .pk__send { display: inline-flex; }
+  :global(.js) .pk__nav[data-last] .pk__next { display: none; }
+  :global(html:not(.js)) .pk__next { display: none; }
+  .pk__send[disabled] { opacity: 0.6; cursor: progress; }
+  .pk__status { margin-top: 0.75rem; font-size: var(--t-small); color: var(--danger); }
+  .pk__status:empty { display: none; }
+  .pk__status :global(a) { color: var(--accent); text-decoration: underline; }
+
+  .pk__done { display: grid; justify-items: center; gap: 0.6rem; padding: var(--s-4) 0; text-align: center; outline: none; }
+  .pk__done svg { width: 64px; height: 64px; }
+  .pk__done circle { fill: #30d158; animation: pop 600ms var(--spring-bounce) both; transform-origin: center; }
+  .pk__done path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw 500ms var(--ease-out) 250ms forwards; }
+  @keyframes pop { from { scale: 0.4; opacity: 0; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .pk__done h3 { font-size: var(--t-2); letter-spacing: -0.024em; }
+  .pk__done p { color: var(--ink-3); max-width: 40ch; }
+
+  @media (max-width: 799px) {
+    .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pk__dots span { display: none; }
+    .pk__dots li { height: 0; }
+  }
+  @media (max-width: 559px) {
+    .opts, .pk__grid { grid-template-columns: minmax(0, 1fr); }
+    .spec__list :global(div) { grid-template-columns: 1fr auto; }
+    .spec__list :global(dd) { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (max-width: 399px) {
+    .styles { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .pk__step.is-entering { animation: none; }
+    .pk__done circle, .pk__done path { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+
+<script>
+  type Copy = {
+    steps: string[]; stepOf: string;
+    spec: Record<string, string>;
+    errors: Record<string, string>;
+    send: string; sending: string; subject: string;
+  };
+  const root = document.querySelector<HTMLElement>('[data-picker]');
+  if (root) {
+    const C = JSON.parse(root.dataset.config!) as { copy: Copy; lang: string; locale: string; email: string; endpoint: string; accessKey: string };
+    const T = C.copy;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const dots = [...root.querySelectorAll<HTMLElement>('[data-dot]')];
+    const fill = root.querySelector<HTMLElement>('[data-fill]')!;
+    const nav = root.querySelector<HTMLElement>('.pk__nav')!;
+    const back = root.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const send = root.querySelector<HTMLButtonElement>('[data-send]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const announce = root.querySelector<HTMLElement>('[data-announce]')!;
+    const done = root.querySelector<HTMLElement>('[data-done]')!;
+    const budget = form.querySelector<HTMLInputElement>('[name="budget"]')!;
+    const unsure = form.querySelector<HTMLInputElement>('[name="budgetUnsure"]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const last = steps.length - 1;
+    const fmt = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+    const nf = new Intl.NumberFormat(C.locale);
+
+    /* ---------- Budget: digits only, grouped as you type ---------- */
+    const budgetValue = () => Number(budget.value.replace(/\D/g, '')) || 0;
+    budget.addEventListener('input', () => {
+      const n = budgetValue();
+      budget.value = n ? nf.format(n) : '';
+      clear('budget');
+    });
+    unsure.addEventListener('change', () => {
+      budget.disabled = unsure.checked;
+      clear('budget');
+      if (!unsure.checked) budget.focus();
+    });
+
+    /* ---------- Live bits ---------- */
+    const pageCount = root.querySelector<HTMLElement>('[data-page-count]')!;
+    const countPages = () => { pageCount.textContent = String(form.querySelectorAll('[name="pages"]:checked').length); };
+    form.querySelectorAll('[name="pages"]').forEach((el) => el.addEventListener('change', () => { countPages(); clear('pages'); }));
+    countPages();
+    const otherLang = form.querySelector<HTMLInputElement>('[name="langs"][data-other]');
+    const otherField = root.querySelector<HTMLElement>('[data-other-field]')!;
+    form.querySelectorAll('[name="langs"]').forEach((el) => el.addEventListener('change', () => { otherField.hidden = !otherLang?.checked; clear('langs'); }));
+    const styleUnsure = form.querySelector<HTMLInputElement>('[name="styleUnsure"]')!;
+    form.querySelectorAll('[name="style"], [name="styleUnsure"]').forEach((el) => el.addEventListener('change', () => clear('style')));
+    form.querySelectorAll('[name="care"]').forEach((el) => el.addEventListener('change', () => clear('care')));
+    form.querySelectorAll<HTMLInputElement>('[name="name"], [name="email"]').forEach((el) => el.addEventListener('input', () => clear(el.name)));
+
+    /* ---------- Validation ---------- */
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const all = (name: string) => new FormData(form).getAll(name).map(String).filter(Boolean);
+    const val = (name: string) => String(new FormData(form).get(name) ?? '').trim();
+    const rules: Record<string, () => boolean> = {
+      budget: () => unsure.checked || budgetValue() > 0,
+      style: () => all('style').length > 0 || styleUnsure.checked,
+      pages: () => all('pages').length > 0,
+      langs: () => all('langs').length > 0,
+      care: () => !!val('care'),
+      name: () => val('name').length >= 2,
+      email: () => EMAIL.test(val('email')),
+    };
+    const stepRules = [['budget'], ['style'], ['pages'], ['langs'], ['care'], ['name', 'email'], []];
+    const setError = (name: string, on: boolean) => {
+      const err = root.querySelector<HTMLElement>(`[data-error="${name}"]`);
+      if (err) err.textContent = on ? T.errors[name] : '';
+      const field = root.querySelector<HTMLElement>(`[data-field="${name}"]`);
+      if (!field) return;
+      if (field.tagName === 'LABEL') field.querySelector('input')?.setAttribute('aria-invalid', String(on));
+      else field.toggleAttribute('data-invalid', on);
+    };
+    function clear(name: string) { setError(name, false); }
+    const validate = (i: number) => stepRules[i].filter((n) => { const bad = !rules[n](); setError(n, bad); return bad; });
+
+    /* ---------- Specification ---------- */
+    const today = new Date();
+    const specNo = `EL-${String(today.getFullYear()).slice(2)}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    root.querySelector('[data-spec-no]')!.textContent = specNo;
+    root.querySelector('[data-spec-date]')!.textContent = today.toLocaleDateString(C.locale);
+
+    const rows = () => {
+      const S = T.spec;
+      const b = unsure.checked ? S.unsure : `${nf.format(budgetValue())} ${val('currency') === 'EUR' ? '€' : 'RSD'}`;
+      const styles = [...all('style'), ...(styleUnsure.checked ? [S.unsure] : [])].join(', ');
+      const langs = all('langs').map((l) => (otherLang?.checked && l === otherLang.value && val('langOther') ? val('langOther') : l)).join(', ');
+      const pages = [...all('pages'), ...(val('pagesMore') ? [val('pagesMore')] : [])];
+      const client = [val('name'), val('business'), val('email'), val('phone')].filter(Boolean).join('\n');
+      return [
+        [S.client, client, 5],
+        [S.budget, b, 0],
+        [S.style, styles, 1],
+        [S.ref, val('reference'), 1],
+        [S.pages, `${pages.join(', ')} (${all('pages').length})`, 2],
+        [S.langs, langs, 3],
+        [S.care, val('care'), 4],
+        [S.extras, all('extras').join(', '), 4],
+        [S.deadline, val('deadline'), 5],
+        [S.note, val('note'), 5],
+      ] as [string, string, number][];
+    };
+    const renderSpec = () => {
+      const list = root.querySelector<HTMLElement>('[data-spec-list]')!;
+      list.replaceChildren(...rows().filter(([, v]) => v).map(([k, v, step]) => {
+        const div = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        const edit = document.createElement('button');
+        dt.textContent = k;
+        dd.textContent = v;
+        edit.type = 'button';
+        edit.textContent = T.spec.edit;
+        edit.addEventListener('click', () => go(step));
+        div.append(dt, dd, edit);
+        return div;
+      }));
+    };
+    const specText = () => rows().filter(([, v]) => v).map(([k, v]) => `${k}: ${v.replace(/\n/g, ', ')}`).join('\n');
+
+    /* ---------- Navigation ---------- */
+    let current = 0;
+    let furthest = 0;
+    const render = () => {
+      dots.forEach((d, i) => { d.classList.toggle('is-current', i === current); d.classList.toggle('is-done', i < current); });
+      fill.style.setProperty('--p', String((current + 1) / steps.length));
+      back.hidden = current === 0;
+      nav.toggleAttribute('data-last', current === last);
+    };
+    function go(to: number) {
+      if (to === current || to < 0 || to > last) return;
+      root!.style.setProperty('--dir', to > current ? '1' : '-1');
+      status.textContent = '';
+      if (to === last) renderSpec();
+      steps[current].classList.remove('is-current');
+      const target = steps[to];
+      target.classList.add('is-current', 'is-entering');
+      target.addEventListener('animationend', () => target.classList.remove('is-entering'), { once: true });
+      current = to;
+      furthest = Math.max(furthest, to);
+      render();
+      announce.textContent = `${fmt(T.stepOf, { n: to + 1, total: steps.length })}: ${T.steps[to]}`;
+      target.querySelector<HTMLElement>('.pk__h')?.focus({ preventScroll: true });
+      const top = root!.getBoundingClientRect().top + window.scrollY - 90;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: reduced.matches ? 'auto' : 'smooth' });
+    }
+    const advance = () => {
+      const bad = validate(current);
+      if (bad.length) {
+        const first = root.querySelector<HTMLElement>(`[data-field="${bad[0]}"] input, [data-field="${bad[0]}"]`);
+        if (first && 'focus' in first) (first as HTMLElement).focus?.();
+        return;
+      }
+      go(current + 1);
+    };
+    next.addEventListener('click', advance);
+    back.addEventListener('click', () => go(current - 1));
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && current !== last) { e.preventDefault(); advance(); }
+    });
+
+    /* ---------- Print / save the specification ---------- */
+    root.querySelector('[data-print]')!.addEventListener('click', () => {
+      const spec = root.querySelector<HTMLElement>('[data-spec]')!;
+      const w = window.open('', '_blank', 'width=820,height=1000');
+      if (!w) return window.print();
+      const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+      const items = rows().filter(([, v]) => v).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('');
+      w.document.write(`<!doctype html><html lang="${C.lang}"><head><meta charset="utf-8"><title>${esc(T.spec.h)} ${specNo}</title>
+        <style>body{font:14px/1.5 -apple-system,system-ui,'Segoe UI',sans-serif;color:#1d1d1f;margin:48px}header{display:flex;justify-content:space-between;border-bottom:2px solid #1d1d1f;padding-bottom:10px}
+        h1{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6e6e73;margin:20px 0 8px}table{width:100%;border-collapse:collapse}th{width:160px;text-align:left;font-weight:400;color:#6e6e73;vertical-align:top}
+        th,td{padding:10px 0;border-bottom:1px solid #d2d2d7}p{color:#6e6e73;font-size:12px;margin-top:16px}</style></head><body>
+        <header><strong>EdoLite</strong><span>${esc(T.spec.no)} <b>${specNo}</b> · ${esc(T.spec.date)} <b>${today.toLocaleDateString(C.locale)}</b></span></header>
+        <h1>${esc(T.spec.h)}</h1><table>${items}</table><p>${esc(T.spec.footer)}</p></body></html>`);
+      w.document.close();
+      w.focus();
+      w.print();
+      void spec;
+    });
+
+    /* ---------- Send ---------- */
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (current !== last) return advance();
+      for (let i = 0; i < last; i++) if (validate(i).length) return go(i);
+      if (val('website')) return; // bot
+      const subject = `${T.subject} ${specNo} — ${val('business') || val('name')}`;
+      const body = specText();
+      if (!C.endpoint) {
+        location.href = `mailto:${C.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+      send.disabled = true;
+      send.textContent = T.sending;
+      try {
+        const res = await fetch(C.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: C.accessKey,
+            subject,
+            from_name: val('name'),
+            replyto: val('email'),
+            email: val('email'),
+            specification: specNo,
+            message: body,
+            botcheck: '',
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) throw new Error();
+        form.hidden = true;
+        root.querySelector<HTMLElement>('.pk__progress')!.hidden = true;
+        done.hidden = false;
+        done.focus();
+      } catch {
+        status.replaceChildren(`${T.errors.send} `, Object.assign(document.createElement('a'), { href: `mailto:${C.email}`, textContent: C.email }), '.');
+      } finally {
+        send.disabled = false;
+        send.textContent = T.send;
+      }
+    });
+
+    root.querySelector('[data-again]')!.addEventListener('click', () => {
+      form.reset();
+      budget.disabled = false;
+      otherField.hidden = true;
+      countPages();
+      done.hidden = true;
+      form.hidden = false;
+      root.querySelector<HTMLElement>('.pk__progress')!.hidden = false;
+      steps.forEach((s) => s.classList.remove('is-current'));
+      steps[0].classList.add('is-current');
+      current = 0;
+      render();
+      budget.focus();
+    });
+
+    render();
+  }
+</script>
