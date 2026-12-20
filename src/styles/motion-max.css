@@ -1,0 +1,158 @@
+/* ==========================================================================
+   EdoLite: motion, third layer (scripts/motion-max.ts sets the classes)
+   ========================================================================== */
+
+/* ---------- 1. Intro curtain ---------- */
+.edo-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #0b0b0d;
+  color: #f5f5f6;
+  border-radius: 0 0 0 0;
+  transition: clip-path 1000ms cubic-bezier(0.76, 0, 0.24, 1), border-radius 1000ms;
+  clip-path: inset(0 0 0 0 round 0 0 0 0);
+}
+.edo-intro.is-out { clip-path: inset(0 0 100% 0 round 0 0 48px 48px); pointer-events: none; }
+.edo-intro__word {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 11vw, 9rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  overflow: hidden;
+  padding: 0.1em 0.3em 0.12em;
+}
+.edo-intro__word span {
+  display: inline-block;
+  translate: 0 110%;
+  animation: intro-up 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(80ms + var(--c) * 55ms);
+}
+.edo-intro__word i {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.06em;
+  border-radius: 50%;
+  background: #3fa2ff;
+  scale: 0;
+  animation: intro-dot 700ms var(--spring-bounce) 650ms forwards;
+  box-shadow: 0 0 40px 6px rgba(63, 162, 255, 0.45);
+}
+.edo-intro__bar {
+  position: absolute;
+  left: 50%;
+  bottom: 12vh;
+  width: min(220px, 50vw);
+  height: 1px;
+  translate: -50% 0;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.edo-intro__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #3fa2ff;
+  transform-origin: left;
+  scale: 0 1;
+  animation: intro-bar 1300ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.edo-intro.is-out .edo-intro__word span { translate: 0 -110%; transition: translate 700ms cubic-bezier(0.7, 0, 0.84, 0); animation: none; }
+@keyframes intro-up { to { translate: 0 0; } }
+@keyframes intro-dot { to { scale: 1; } }
+@keyframes intro-bar { to { scale: 1 1; } }
+html.edo-intro-on { overflow: hidden; }
+html.edo-intro-on .hero__word, html.edo-intro-on .hero__copy > * { animation-play-state: paused; }
+
+/* ---------- 2. Smooth scroll (Lenis) ---------- */
+html.smooth-on { scroll-behavior: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ---------- 3. Lean with scroll speed ---------- */
+.mx-skew { transform: skewY(var(--skew, 0deg)); transform-origin: 50% 50%; will-change: transform; }
+
+/* ---------- 4. Sections sink back as they leave the top ---------- */
+.mx-exit {
+  transform-origin: 50% 100%;
+  scale: calc(1 - var(--exit, 0) * 0.06);
+  opacity: calc(1 - var(--exit, 0) * 0.55);
+}
+
+/* ---------- 5. Hero depth ---------- */
+.hero .scenes {
+  scale: calc(1.06 + var(--hz, 0) * 0.14);
+  translate: calc(var(--hx, 0) * -18px) calc(var(--hy, 0) * -12px + var(--hz, 0) * 60px);
+  transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero .hero__copy { translate: calc(var(--hx, 0) * 14px) calc(var(--hy, 0) * 10px); transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+.hero .stage { --hx: 0; --hy: 0; }
+
+/* ---------- 6. Follow-ups ---------- */
+.mx-after { opacity: 0; translate: 0 18px; filter: blur(6px); transition: opacity 800ms ease-out, translate 1000ms var(--spring), filter 800ms ease-out; }
+.mx-after.mx-after-in { opacity: 1; translate: 0 0; filter: none; transition-delay: var(--after, 300ms); }
+
+/* ---------- 7. Lists ---------- */
+.mx-list > * { opacity: 0; translate: 0 22px; transition: opacity 700ms ease-out, translate 1000ms var(--spring); transition-delay: calc(var(--li, 0) * 70ms); }
+.mx-list.mx-list-in > * { opacity: 1; translate: 0 0; }
+
+/* ---------- 8. Tilt ---------- */
+.mx-tilt { transform: perspective(1100px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)); transition: transform 700ms var(--spring), flex-grow 700ms var(--spring); }
+
+/* ---------- 9. Text roll ---------- */
+.mx-roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.2; }
+.mx-roll__a, .mx-roll__b { display: block; transition: translate 520ms cubic-bezier(0.76, 0, 0.24, 1); }
+.mx-roll__b { position: absolute; left: 0; top: 100%; }
+@media (hover: hover) {
+  :is(a, button):hover > .mx-roll > *,
+  :is(a, button):hover .btn__label .mx-roll > *,
+  .mx-roll:hover > * { translate: 0 -100%; }
+}
+
+/* ---------- 10. Cursor label ---------- */
+.mp-cursor::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 500 9px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.mp-cursor.has-label { scale: 2.6 !important; background: #3fa2ff !important; border-color: transparent !important; mix-blend-mode: normal; }
+.mp-cursor.has-label::after { opacity: 1; }
+
+/* ---------- Film grain over everything ---------- */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1s steps(5) infinite;
+}
+:root:not([data-theme='dark']) body::after { opacity: 0.03; }
+@keyframes grain {
+  0% { translate: 0 0; } 20% { translate: -4% 3%; } 40% { translate: 3% -5%; } 60% { translate: -2% 6%; } 80% { translate: 5% -2%; } 100% { translate: 0 0; }
+}
+
+/* ---------- Reduce motion: none of the above moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .edo-intro__word span, .edo-intro__word i, .edo-intro__bar::after { animation: none; translate: none; scale: 1; }
+  .mx-skew, .mx-tilt { transform: none; }
+  .mx-exit { scale: none; opacity: 1; }
+  .hero .scenes, .hero .hero__copy { translate: none; scale: none; }
+  .mx-after, .mx-list > * { opacity: 1; translate: none; filter: none; }
+  body::after { animation: none; }
+}

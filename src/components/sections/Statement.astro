@@ -2,18 +2,20 @@
 import { langFromUrl } from '../../i18n';
 
 /*
- * One sentence, read as you scroll: the band is taller than the screen and the
- * text stays pinned in the middle while each word fills in from grey to ink.
- * Scroll back up and it empties again. With reduced motion (or no JS) the
- * sentence simply shows in full.
+ * One sentence, read as you scroll. The band is taller than the screen; a dark
+ * stage stays pinned while each word fills in from faint to white and a warm
+ * glow rises underneath. Scroll back up and it empties again. With reduced
+ * motion (or no JS) the sentence simply shows in full.
  */
 const lang = langFromUrl(Astro.url);
 const copy = {
   sr: {
+    eyebrow: 'Zašto sajt',
     text: 'Dobar sajt nije trošak. To je vaš najbolji prodavac: radi dvadeset četiri sata dnevno, nikad ne kasni i svakom kupcu kaže tačno ono što treba da čuje.',
     key: ['najbolji', 'prodavac:'],
   },
   en: {
+    eyebrow: 'Why a website',
     text: 'A good website is not a cost. It is your best salesperson: working around the clock, never late, telling every customer exactly what they need to hear.',
     key: ['best', 'salesperson:'],
   },
@@ -21,49 +23,128 @@ const copy = {
 const words = copy.text.split(' ');
 ---
 
-<section class="statement-band" data-statement aria-label={copy.text}>
-  <div class="statement-band__pin">
-    <p class="statement-band__text container" aria-hidden="true">
-      {words.map((w, i) => (
-        <span class:list={['sw', { 'sw--key': copy.key.includes(w) }]} style={`--i:${i}`}>{w} </span>
-      ))}
-    </p>
+<section class="stmt" data-statement aria-label={copy.eyebrow}>
+  <div class="stmt__pin">
+    <div class="container container--wide stmt__frame">
+      <div class="stmt__stage">
+        <span class="stmt__glow" aria-hidden="true"></span>
+        <p class="sr-only">{copy.text}</p>
+        <p class="stmt__text" aria-hidden="true">
+          {words.map((w, i) => (
+            <span class:list={['sw', { 'sw--key': copy.key.includes(w) }]}>{w} </span>
+          ))}
+        </p>
+        <span class="stmt__bar" aria-hidden="true"><span></span></span>
+        <span class="stmt__sign" aria-hidden="true">EdoLite</span>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .statement-band { position: relative; height: 240vh; }
-  .statement-band__pin {
+  .stmt { --p: 0; position: relative; height: 240vh; }
+  .stmt__pin {
     position: sticky;
     top: 0;
     height: 100vh;
     height: 100svh;
     display: grid;
-    place-items: center;
+    align-items: center;
+    padding-top: var(--header-h);
+    padding-bottom: 1rem;
   }
-  .statement-band__text {
-    max-width: 62rem;
+  .stmt__frame { height: 100%; max-height: 820px; }
+  .stmt__stage {
+    position: relative;
+    height: 100%;
+    display: grid;
+    align-content: center;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    padding: clamp(1.75rem, 6vw, 6rem);
+    border-radius: var(--r-lg);
+    background: #0e0e11;
+    color: #ffffff;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  :root[data-theme='dark'] .stmt__stage { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+
+  /* The glow rises and brightens with the reading */
+  .stmt__glow {
+    position: absolute;
+    inset: -10%;
+    z-index: -1;
+    background:
+      radial-gradient(50% 45% at 18% 100%, rgba(63, 162, 255, 0.55) 0%, transparent 70%),
+      radial-gradient(42% 40% at 88% 100%, rgba(30, 110, 255, 0.4) 0%, transparent 72%);
+    opacity: calc(0.25 + var(--p) * 0.75);
+    translate: 0 calc((1 - var(--p)) * 18%);
+    will-change: opacity, translate;
+  }
+
+  .stmt__eyebrow {
+    justify-self: start;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .stmt__text {
+    max-width: 22ch;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 5.2vw, 4.25rem);
-    font-weight: 600;
-    line-height: 1.12;
-    letter-spacing: -0.035em;
-    text-align: center;
+    font-size: clamp(1.875rem, 4.6vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.045em;
     text-wrap: balance;
   }
-  .sw { color: var(--ink); opacity: var(--o, 1); transition: opacity 180ms linear; }
-  :global(.js) .sw { --o: 0.16; }
+  .sw { color: #ffffff; opacity: var(--o, 1); transition: opacity 220ms linear; }
+  :global(.js) .sw { --o: 0.18; }
   .sw.is-lit { --o: 1; }
   .sw--key {
-    background: linear-gradient(90deg, #0071e3, #5e5ce6 55%, #bf5af2);
+    background: linear-gradient(90deg, #3fa2ff, #7cc4ff);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
+  /* Reading progress: a hairline along the bottom */
+  .stmt__bar {
+    position: absolute;
+    left: clamp(1.75rem, 6vw, 6rem);
+    right: clamp(1.75rem, 6vw, 6rem);
+    bottom: clamp(1.5rem, 3vw, 2.25rem);
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .stmt__bar span {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.85);
+    transform-origin: left;
+    scale: var(--p) 1;
+  }
+  .stmt__sign {
+    position: absolute;
+    right: clamp(1.75rem, 6vw, 6rem);
+    bottom: calc(clamp(1.5rem, 3vw, 2.25rem) + 0.9rem);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  @media (max-width: 599px) {
+    .stmt { height: 200vh; }
+    .stmt__text { max-width: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .statement-band { height: auto; padding-block: var(--s-7); }
-    .statement-band__pin { position: static; height: auto; }
+    .stmt { --p: 1; height: auto; padding-block: var(--s-6); }
+    .stmt__pin { position: static; height: auto; padding: 0; }
+    .stmt__frame { height: auto; }
+    .stmt__stage { min-height: 70svh; }
+    .stmt__glow { translate: 0 0; }
     :global(.js) .sw { --o: 1; }
   }
 </style>
@@ -73,22 +154,29 @@ const words = copy.text.split(' ');
   if (band) {
     const words = [...band.querySelectorAll<HTMLElement>('.sw')];
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let lit = -1;
+    let lit = -2;
+    let lastP = -1;
     let ticking = false;
     const update = () => {
       ticking = false;
-      if (reduced.matches) { words.forEach((w) => w.classList.add('is-lit')); return; }
+      if (reduced.matches) { words.forEach((w) => w.classList.add('is-lit')); band.style.setProperty('--p', '1'); return; }
       const r = band.getBoundingClientRect();
       const travel = r.height - window.innerHeight;
-      // 0 when the band's top reaches the top of the screen, 1 just before it leaves; finish a little early
+      // 0 when the band's top reaches the top of the screen, 1 a little before it leaves
       const p = Math.min(1, Math.max(0, -r.top / (travel * 0.8)));
+      const q = Math.round(p * 500) / 500;
+      if (q !== lastP) { band.style.setProperty('--p', String(q)); lastP = q; }
       const n = Math.round(p * words.length) - 1;
       if (n === lit) return;
       words.forEach((w, i) => w.classList.toggle('is-lit', i <= n));
       lit = n;
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) window.addEventListener('scroll', onScroll, { passive: true });
+      else window.removeEventListener('scroll', onScroll);
+      onScroll();
+    }).observe(band);
     window.addEventListener('resize', onScroll);
     update();
   }

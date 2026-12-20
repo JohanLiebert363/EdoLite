@@ -48,7 +48,7 @@ const data: Record<Lang, PickerText> = {
       { id: 'none', name: 'Bez održavanja', eg: 'Sajt preuzimate i sami ga vodite.' },
       { id: 'adhoc', name: 'Po potrebi', eg: 'Javite se kad vam nešto zatreba, npr. nova slika ili tekst.' },
       { id: 'monthly', name: 'Mesečno održavanje', eg: 'Ažuriranja, rezervne kopije, nadzor i sitne izmene svakog meseca.' },
-      { id: 'unsure', name: 'Nisam siguran', eg: 'Preporučite mi šta ima smisla.' },
+      { id: 'unsure', name: 'Ne znam još', eg: 'Preporučite mi šta ima smisla.' },
     ],
     extras: [
       { id: 'logo', name: 'Logo' },

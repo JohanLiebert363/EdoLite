@@ -30,7 +30,7 @@ const data: Record<Lang, Qa[]> = {
       a: 'Dovoljno je da znate šta radite i kome se obraćate. Tekstove možemo da napišemo mi, a fotografije da izaberemo ili organizujemo snimanje. Sve ostalo dogovaramo u prvom razgovoru.',
     },
     {
-      q: 'Da li ću moći sam da menjam sadržaj?',
+      q: 'Da li mogu da menjam sadržaj bez vas?',
       a: 'Da, ako izaberete panel za uređivanje: tekstove, slike i vesti menjate sami, bez programiranja. Ako vam je jednostavnije, izmene radimo mi kroz održavanje.',
     },
     {

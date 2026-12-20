@@ -4,12 +4,10 @@ import Arrow from './Arrow.astro';
 /**
  * Pill button.
  *
- * primary   a lit blue pill: a soft vertical gradient, a hairline highlight on
- *           the top edge and a blue glow under it. On hover it lifts, glows
- *           brighter and a sheen sweeps across.
- * secondary frosted glass with a blue ring. On hover blue paint floods in from
+ * primary   a solid ink pill (white on the dark theme). On hover it lifts.
+ * secondary an outlined glass pill. On hover a soft fill floods in from
  *           wherever the pointer entered.
- * inverse   white, for dark sections.
+ * inverse   white, for dark sections and photos.
  *
  * With `arrow`, the label is followed by a round chip whose arrow slides out
  * and a fresh one slides in on hover. On a fine pointer every button leans a
@@ -58,14 +56,14 @@ const Tag = href ? 'a' : 'button';
 
 <style>
   .btn {
-    --btn-fg: #fff;
-    --btn-paint: linear-gradient(180deg, #2b8fff 0%, #0071e3 55%, #0062c9 100%);
+    --btn-fg: var(--on-accent);
+    --btn-paint: var(--accent-fill);
     --btn-bg: var(--btn-paint);
     --btn-ring: transparent;
-    --btn-glow: 0 1px 2px rgba(0, 48, 120, 0.25), 0 8px 22px -8px rgba(0, 113, 227, 0.6);
-    --btn-glow-hover: 0 2px 4px rgba(0, 48, 120, 0.25), 0 16px 32px -10px rgba(0, 113, 227, 0.75);
-    --btn-edge: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    --chip: rgba(255, 255, 255, 0.2);
+    --btn-glow: 0 0 0 0 transparent;
+    --btn-glow-hover: 0 14px 30px -14px rgba(0, 0, 0, 0.45);
+    --btn-edge: inset 0 0 0 0 transparent;
+    --chip: color-mix(in srgb, var(--on-accent) 12%, transparent);
 
     position: relative;
     isolation: isolate;
@@ -109,23 +107,22 @@ const Tag = href ? 'a' : 'button';
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.34) 50%, transparent 70%);
+    background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--btn-fg) 10%, transparent) 50%, transparent 70%);
     translate: -120% 0;
   }
 
   /* ---------- Secondary: frosted glass, then paint floods in from the pointer ---------- */
   .btn--secondary {
-    --btn-fg: var(--accent);
-    --btn-bg: color-mix(in srgb, var(--paper) 62%, transparent);
-    --btn-ring: color-mix(in srgb, var(--accent) 70%, transparent);
-    --btn-glow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px -10px rgba(0, 0, 0, 0.25);
-    --btn-glow-hover: 0 2px 4px rgba(0, 48, 120, 0.2), 0 16px 32px -10px rgba(0, 113, 227, 0.6);
-    --btn-edge: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    --chip: color-mix(in srgb, var(--accent) 12%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
-    backdrop-filter: saturate(180%) blur(16px);
+    --btn-fg: var(--ink);
+    --btn-paint: var(--fill);
+    --btn-bg: color-mix(in srgb, var(--paper) 40%, transparent);
+    --btn-ring: var(--line-strong);
+    --btn-glow: 0 0 0 0 transparent;
+    --btn-glow-hover: 0 0 0 0 transparent;
+    --chip: var(--fill);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
-  :global([data-theme='dark']) .btn--secondary { --btn-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
   .btn--secondary::before {
     content: '';
     position: absolute;
@@ -137,14 +134,12 @@ const Tag = href ? 'a' : 'button';
   }
 
   .btn--inverse {
-    --btn-fg: #1d1d1f;
-    --btn-bg: linear-gradient(180deg, #ffffff, #ececf0);
-    --btn-glow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 26px -10px rgba(0, 0, 0, 0.7);
-    --btn-glow-hover: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 36px -10px rgba(255, 255, 255, 0.25);
-    --btn-edge: inset 0 1px 0 #fff;
+    --btn-fg: #0b0b0c;
+    --btn-bg: #ffffff;
+    --btn-paint: #ffffff;
+    --btn-glow-hover: 0 18px 36px -14px rgba(0, 0, 0, 0.6);
     --chip: rgba(0, 0, 0, 0.07);
   }
-  .btn--inverse::after { background: linear-gradient(105deg, transparent 30%, rgba(0, 113, 227, 0.12) 50%, transparent 70%); }
 
   /* ---------- The arrow chip ---------- */
   .btn__chip {
@@ -172,14 +167,13 @@ const Tag = href ? 'a' : 'button';
   @media (hover: hover) {
     .btn:not([disabled], [aria-disabled='true']):hover {
       box-shadow: var(--btn-edge), inset 0 0 0 1px var(--btn-ring), var(--btn-glow-hover);
-      filter: brightness(1.05) saturate(1.05);
       transform: translateY(-2px);
     }
     .btn:not([disabled], [aria-disabled='true']):hover::after {
       translate: 120% 0;
       transition: translate 900ms var(--ease-out);
     }
-    .btn--secondary:not([disabled], [aria-disabled='true']):hover { color: #fff; --chip: rgba(255, 255, 255, 0.2); }
+    .btn--secondary:not([disabled], [aria-disabled='true']):hover { --chip: var(--surface-2); }
     .btn--secondary:not([disabled], [aria-disabled='true']):hover::before { clip-path: circle(150% at var(--fx, 50%) var(--fy, 50%)); }
     .btn:not([disabled], [aria-disabled='true']):hover .btn__chip { scale: 1.08; }
     .btn:not([disabled], [aria-disabled='true']):hover .btn__chip :global(.btn__arrow--out) { translate: 180% 0; }

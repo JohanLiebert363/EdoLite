@@ -2,9 +2,10 @@
 import { site } from '../data/site';
 import { langFromUrl } from '../i18n';
 
-/* Call, WhatsApp and Viber as a row of pills. Renders nothing without a phone number. */
-interface Props { class?: string; align?: 'center' | 'start'; style?: string }
-const { class: className, align = 'center', style } = Astro.props;
+/* Call, WhatsApp and Viber as a row of pills. Renders nothing without a phone number.
+   tone="glass" turns them into frosted chips for dark panels and photos. */
+interface Props { class?: string; align?: 'center' | 'start'; style?: string; tone?: 'default' | 'glass' }
+const { class: className, align = 'center', style, tone = 'default' } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const { phone, whatsapp, viber } = site.contact;
 const digits = phone?.replace(/[^\d]/g, '') ?? '';
@@ -14,7 +15,7 @@ const t = lang === 'sr'
 ---
 
 {phone && (
-  <ul class:list={['ch', `ch--${align}`, className]} style={style} role="list" aria-label={t.label}>
+  <ul class:list={['ch', `ch--${align}`, `ch--${tone}`, className]} style={style} role="list" aria-label={t.label}>
     <li>
       <a class="ch__a" href={`tel:+${digits}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" /></svg>
@@ -46,21 +47,45 @@ const t = lang === 'sr'
   .ch__a {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
     min-height: 44px;
-    padding: 0 1.1rem;
+    padding: 0 1.1rem 0 0.95rem;
     border-radius: var(--r-pill);
     background: var(--paper-raised);
     box-shadow: inset 0 0 0 1px var(--line);
     color: var(--ink);
     font-weight: 500;
-    transition: transform var(--dur-spring) var(--spring), box-shadow var(--dur-ui) var(--ease-out);
+    letter-spacing: -0.01em;
+    transition: transform var(--dur-spring) var(--spring), box-shadow var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
   }
-  .ch__a svg { width: 1.1rem; height: 1.1rem; fill: var(--accent); }
+  .ch__a svg { width: 1.1rem; height: 1.1rem; fill: var(--accent); transition: transform var(--dur-spring) var(--spring-bounce); }
   .ch__a--wa svg { fill: #25d366; }
   .ch__a--viber svg { fill: #7360f2; }
-  .ch__a:active { transform: scale(0.96); }
+  .ch__a:active { transform: scale(0.96); transition-duration: 100ms; }
   @media (hover: hover) {
     .ch__a:hover { box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-tile); transform: translateY(-1px); }
+    .ch__a:hover svg { transform: scale(1.12) rotate(-6deg); }
+  }
+
+  /* ---------- Glass: frosted chips over a dark panel or photo ---------- */
+  .ch--glass .ch__a {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    color: #fff;
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+  .ch--glass .ch__a svg { fill: #fff; }
+  .ch--glass .ch__a--wa svg { fill: #4ade80; }
+  .ch--glass .ch__a--viber svg { fill: #b4a8ff; }
+  .ch--glass .ch__a:focus-visible { outline-color: #fff; }
+  @media (hover: hover) {
+    .ch--glass .ch__a:hover { background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .ch--glass .ch__a { background: #26262b; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ch__a:hover, .ch__a:hover svg { transform: none; }
   }
 </style>

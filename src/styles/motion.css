@@ -89,39 +89,7 @@
   }
 }
 
-/* ---------- 4. Headlines: a brush stroke under the second tone ---------- */
-.h2 em,
-.contact__title em,
-.about__title em,
-.cs__cta-title em {
-  background-image: linear-gradient(
-    color-mix(in srgb, var(--accent) 20%, transparent),
-    color-mix(in srgb, var(--accent) 20%, transparent)
-  );
-  background-repeat: no-repeat;
-  background-position: 0 90%;
-  background-size: 100% 0.28em;
-  padding-inline: 0.04em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-.on-ink .h2 em { background-image: linear-gradient(rgba(41, 151, 255, 0.35), rgba(41, 151, 255, 0.35)); }
-.js .h2 em,
-.js .contact__title em,
-.js .about__title em,
-.js .cs__cta-title em {
-  background-size: 0% 0.28em;
-  transition: background-size 1100ms 450ms var(--ease-out);
-}
-.js .is-in .h2 em,
-.js .is-in.h2 em,
-.js .h2.is-in em,
-.js .is-in.contact__title em,
-.js .is-in.about__title em,
-.js .is-in .cs__cta-title em,
-.js .is-in.cs__cta-title em {
-  background-size: 100% 0.28em;
-}
+/* ---------- 4. Headlines: the second tone is plain grey (no brush stroke) ---------- */
 
 /* ---------- 5. Tiles ---------- */
 /* Services: lift on hover, the number grows, the chips pop in one by one */

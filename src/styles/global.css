@@ -1,7 +1,7 @@
 /* ==========================================================================
    EdoLite — global design system
-   Apple-style: the system typeface, pure white and #f5f5f7 bands, rounded
-   surfaces, translucent chrome, one blue for everything you can act on,
+   Lo-rain inspired: Instrument Sans, near-black and white, big rounded
+   surfaces, glass and ink pills, no blue, one warm tone used sparingly,
    and spring motion that starts from wherever the element is now.
    Tokens · reset · type · layout primitives · motion · view transitions
    ========================================================================== */
@@ -12,28 +12,34 @@
      for things you can act on: links, buttons, focus. */
   --paper: #ffffff;
   --paper-raised: #ffffff;
-  --paper-sunk: #f5f5f7; /* tiles and alternating bands */
-  --surface: #f5f5f7;
-  --surface-2: #e8e8ed;
-  --fill: #f5f5f7; /* chips and wells inside a card */
-  --ink: #1d1d1f;
-  --ink-2: #424245; /* 10:1 on white */
-  --ink-3: #6e6e73; /* 5.1:1 on white, 4.6:1 on #f5f5f7 */
-  --line: #d2d2d7;
-  --line-strong: #b0b0b6;
-  --accent: #0066cc; /* link blue, 5.6:1 on white */
-  --accent-fill: #0071e3; /* button blue, white text 4.6:1 */
-  --accent-fill-hover: #0077ed;
-  --accent-bright: #2997ff; /* on black, 6.4:1 */
+  --paper-sunk: #f5f5f6; /* tiles and alternating bands */
+  --surface: #f5f5f6;
+  --surface-2: #ececee;
+  --fill: #f2f2f3; /* chips and wells inside a card */
+  --ink: #0b0b0c;
+  --ink-2: #3a3a3e;
+  --ink-3: #6e6e73; /* 5.1:1 on white */
+  --line: #e4e4e7;
+  --line-strong: #c7c7cc;
+  /* No blue: everything you can act on is ink (black here, white on dark) */
+  --accent: #0b0b0c;
+  --accent-fill: #0b0b0c;
+  --accent-fill-hover: #2a2a2e;
+  --accent-bright: #f5f5f6;
+  /* One warm tone, used sparingly: the logo dot and a highlighted phrase */
+  --warm: #0066ff;
+  --warm-2: #3d8bff;
+  --glass: rgba(14, 14, 18, 0.42);
+  --glass-edge: rgba(255, 255, 255, 0.2);
   --danger: #d70015;
   --live: #1f8a3b;
 
-  --on-ink: #f5f5f7;
-  --on-ink-2: #a1a1a6; /* 7.9:1 on black */
+  --on-ink: #f5f5f6;
+  --on-ink-2: #8e8e96;
   --line-on-ink: #333336;
 
-  --inverse: #000000;
-  --inverse-tile: #1d1d1f;
+  --inverse: #0b0b0d;
+  --inverse-tile: #141417;
   --on-accent: #ffffff;
 
   /* Materials: translucent chrome over scrolling content */
@@ -49,8 +55,8 @@
      The platform's own face: SF Pro on Apple devices (with optical sizes),
      Segoe UI Variable on Windows, Roboto on Android. Tracking tightens as
      size grows; leading loosens as size shrinks. */
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Instrument Sans Variable', 'Instrument Sans', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', 'Helvetica Neue', Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   /* Only used inside project mockups that recreate a serif-led site. */
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -84,7 +90,7 @@
   --gutter: clamp(1.25rem, 4vw, 2.75rem);
   --col-gap: clamp(0.75rem, 1.6vw, 1.25rem);
   --section-space: var(--s-7);
-  --header-h: 3rem;
+  --header-h: 3.75rem;
 
   /* ---------- Motion ----------
      Springs, sampled from Apple's damping/response parameters:
@@ -112,21 +118,23 @@
 :root[data-theme='dark'] {
   /* Elevation, darkest to lightest, so nothing sits on its own colour:
      page #000 → band #161617 → card on a band #232325 → chip in a card #3a3a3c */
-  --paper: #000000;
-  --paper-raised: #232325;
-  --paper-sunk: #161617;
-  --surface: #161617;
-  --surface-2: #2c2c2e;
-  --fill: #3a3a3c;
-  --ink: #f5f5f7;
-  --ink-2: #d2d2d7;
-  --ink-3: #a1a1a6; /* 7.9:1 on black, 6.6:1 on #232325 */
-  --line: #3a3a3c;
-  --line-strong: #48484a;
-  --accent: #2997ff;
-  --accent-fill: #0071e3;
-  --accent-fill-hover: #0077ed;
-  --accent-bright: #2997ff;
+  --paper: #0b0b0d;
+  --paper-raised: #1c1c20;
+  --paper-sunk: #131316;
+  --surface: #131316;
+  --surface-2: #232328;
+  --fill: #2a2a30;
+  --ink: #f5f5f6;
+  --ink-2: #c9c9ce;
+  --ink-3: #8e8e96; /* 6.2:1 on #0b0b0d */
+  --line: #232328;
+  --line-strong: #34343a;
+  --accent: #f5f5f6;
+  --accent-fill: #f5f5f6;
+  --accent-fill-hover: #ffffff;
+  --accent-bright: #f5f5f6;
+  --warm: #3fa2ff;
+  --warm-2: #7cc4ff;
   --danger: #ff6961;
   --live: #30d158;
 
@@ -134,12 +142,12 @@
   --on-ink-2: #a1a1a6;
   --line-on-ink: #333336;
 
-  --inverse: #000000;
-  --inverse-tile: #1d1d1f;
-  --on-accent: #ffffff;
+  --inverse: #0b0b0d;
+  --inverse-tile: #141417;
+  --on-accent: #0b0b0c;
 
-  --material: rgba(22, 22, 23, 0.72);
-  --material-thick: rgba(22, 22, 23, 0.88);
+  --material: rgba(11, 11, 13, 0.72);
+  --material-thick: rgba(11, 11, 13, 0.9);
   --material-edge: rgba(255, 255, 255, 0.08);
 
   /* Shadows don't show on black: dark tiles get a hairline edge instead */
@@ -171,7 +179,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--t-body);
   line-height: 1.47;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.005em;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -186,9 +194,9 @@ a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transpar
 ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 /* Emphasis is the second tone of a two-tone headline, not italic */
@@ -198,8 +206,8 @@ h1 em, h2 em, h3 em, .display em, .statement em {
 }
 .on-ink h1 em, .on-ink h2 em, .on-ink h3 em, .on-ink .display em { color: var(--on-ink-2); }
 p { text-wrap: pretty; }
-strong { font-weight: 600; }
-::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+strong { font-weight: 500; }
+::selection { background: color-mix(in srgb, var(--warm) 35%, transparent); }
 
 /* No border-radius here: the outline follows each element's own corners,
    and forcing 4px squared off every pill, chip and field on keyboard focus */
@@ -279,9 +287,9 @@ strong { font-weight: 600; }
 .accent-word { color: var(--ink-3); }
 .display {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.028em;
-  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
 }
 .h2 { font-size: var(--t-1); }
 .lede {
@@ -294,8 +302,8 @@ strong { font-weight: 600; }
   font-family: var(--font-display);
   font-size: var(--t-2);
   line-height: 1.16;
-  letter-spacing: -0.022em;
-  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-weight: 500;
 }
 
 .sr-only {
@@ -306,6 +314,19 @@ strong { font-weight: 600; }
   white-space: nowrap; border: 0;
 }
 
+/* Small rounded label above a headline (lo-rain's eyebrow) */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem; left: 0.75rem;
@@ -313,7 +334,7 @@ strong { font-weight: 600; }
   padding: 0.75rem 1.25rem;
   border-radius: var(--r-pill);
   background: var(--accent-fill);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 500;
   transform: translateY(-200%);
 }
@@ -323,7 +344,7 @@ strong { font-weight: 600; }
 .link {
   color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 0.18em;
   transition: text-decoration-color var(--dur-fast) linear;
 }
@@ -353,75 +374,52 @@ strong { font-weight: 600; }
 }
 .on-ink .go { color: var(--accent-bright); }
 
-/* Pill buttons usable without the component (e.g. inside plain markup).
-   They match <Button>'s primary look: a lit gradient, a top highlight, a
-   blue glow, a lift and a sheen on hover, a press, and a spinner while busy
-   (a disabled pill here only ever means "sending"). */
+/* Pill buttons usable without the component (e.g. inside plain markup):
+   a solid ink pill (white on the dark theme), like <Button>'s primary. */
 .pill {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 1.375rem;
+  min-height: 46px;
+  padding: 0 1.4rem;
   border: 0;
   border-radius: var(--r-pill);
-  background: linear-gradient(180deg, #2b8fff 0%, #0071e3 55%, #0062c9 100%);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(0, 48, 120, 0.25), 0 8px 22px -8px rgba(0, 113, 227, 0.6);
-  font-size: var(--t-body);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    box-shadow 360ms var(--ease-out),
-    filter 260ms var(--ease-out),
-    opacity 260ms var(--ease-out),
-    transform var(--dur-spring) var(--spring);
-}
-.pill::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.34) 50%, transparent 70%);
-  translate: -120% 0;
+  transition: background-color 240ms var(--ease-out), opacity 240ms var(--ease-out), transform var(--dur-spring) var(--spring);
 }
 @media (hover: hover) {
-  .pill:not(:disabled):hover {
-    filter: brightness(1.05) saturate(1.05);
-    transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 4px rgba(0, 48, 120, 0.25), 0 16px 32px -10px rgba(0, 113, 227, 0.75);
-  }
-  .pill:not(:disabled):hover::after { translate: 120% 0; transition: translate 900ms var(--ease-out); }
+  .pill:not(:disabled):hover { background: var(--accent-fill-hover); transform: translateY(-2px); }
 }
 .pill:not(:disabled):active { transform: scale(0.96); transition-duration: 100ms; }
-.pill:disabled { cursor: progress; opacity: 0.75; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.pill:disabled { cursor: progress; opacity: 0.75; }
 .pill:disabled::before {
   content: '';
   flex: none;
   width: 1em;
   height: 1em;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
   animation: spin 700ms linear infinite;
 }
 .pill--ghost {
   background: transparent;
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px currentColor;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 @media (hover: hover) {
-  .pill--ghost:not(:disabled):hover { background: var(--accent-fill); color: #fff; box-shadow: inset 0 0 0 1px var(--accent-fill), 0 12px 28px -12px rgba(0, 113, 227, 0.6); }
+  .pill--ghost:not(:disabled):hover { background: var(--fill); }
 }
 @keyframes spin { to { rotate: 360deg; } }
 
@@ -467,7 +465,7 @@ textarea.input { resize: vertical; min-height: 6.5rem; }
 }
 .input:focus {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--accent-fill), 0 0 0 4px color-mix(in srgb, var(--accent-fill) 20%, transparent);
+  box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .input[aria-invalid='true'] {
   box-shadow: inset 0 0 0 2px var(--danger), 0 0 0 4px color-mix(in srgb, var(--danger) 14%, transparent);
@@ -531,8 +529,8 @@ textarea.input { resize: vertical; min-height: 6.5rem; }
   :root { --material: var(--paper); --material-thick: var(--paper); --blur: none; }
 }
 @media (prefers-contrast: more) {
-  :root { --ink-3: #424245; --line: #86868b; }
-  :root[data-theme='dark'] { --ink-3: #d2d2d7; --line: #86868b; }
+  :root { --ink-3: #3a3a3e; --line: #86868b; }
+  :root[data-theme='dark'] { --ink-3: #c9c9ce; --line: #6e6e73; }
 }
 
 /* Reduced motion: nothing travels, but things still fade. Each component

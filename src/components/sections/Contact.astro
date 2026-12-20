@@ -5,11 +5,19 @@ import Channels from '../Channels.astro';
 import { site, siteText } from '../../data/site';
 import { href, langFromUrl } from '../../i18n';
 
+/*
+ * The last word on the page, built like lo-rain's closing call to action:
+ * one big rounded night "stage" (the hero's warm street, heavily shaded),
+ * white type on top, a white pill and a glass pill, the channels as glass
+ * chips, and the small facts on a hairline at the bottom.
+ * Photo: the lantern alley from the hero scenes (public/hero/), see Hero.astro for the credit.
+ */
 const lang = langFromUrl(Astro.url);
 const { email, phone, location } = site.contact;
 const { responseTime } = siteText[lang];
 const copy = {
   sr: {
+    eyebrow: 'Kontakt',
     t1: 'Imate projekat?',
     t2: 'Pišite.',
     emailLabel: 'Email',
@@ -17,9 +25,11 @@ const copy = {
     cta: 'Popunite upit',
     write: 'Pošaljite email',
     reply: `Lični odgovor u roku od ${responseTime}. Bez prodajnih trikova i bez obaveze.`,
-    phone: 'Telefon', studio: 'Studio',
+    phone: 'Telefon', studio: 'Studio', reach: 'Odgovor',
+    alt: 'Mokra ulica noću, osvetljena toplim svetlom izloga',
   },
   en: {
+    eyebrow: 'Contact',
     t1: 'Have a project?',
     t2: 'Write.',
     emailLabel: 'Email',
@@ -27,92 +37,207 @@ const copy = {
     cta: 'Fill in the inquiry',
     write: 'Send an email',
     reply: `A personal reply within ${responseTime}. No sales scripts, no obligation.`,
-    phone: 'Phone', studio: 'Studio',
+    phone: 'Phone', studio: 'Studio', reach: 'Reply',
+    alt: 'A wet street at night, lit by the warm lights of shop windows',
   },
 }[lang];
 ---
 
-<section class="section section--alt contact" id="contact" aria-labelledby="contact-title">
-  <div class="container contact__inner">
-    <h2 id="contact-title" class="display contact__title">{copy.t1} <em>{copy.t2}</em></h2>
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="container container--wide">
+    <div class="cta" data-reveal="tile">
+      <picture class="cta__photo" aria-hidden="true">
+        <source media="(max-width: 599px)" srcset="/hero/lantern-alley-portrait.webp" />
+        <img src="/hero/lantern-alley-1200.webp" alt="" loading="lazy" decoding="async" />
+      </picture>
+      <span class="cta__shade" aria-hidden="true"></span>
 
-    <p class="contact__email">
-      <span class="sr-only">{copy.emailLabel}: </span>
-      <a href={`mailto:${email}`}>{email}</a>
-    </p>
+      <div class="cta__body">
+        <h2 id="contact-title" class="cta__title">{copy.t1} <em>{copy.t2}</em></h2>
 
-    <div class="contact__actions">
-      <Button href={href(lang, 'contact')} size="lg" arrow class="contact__cta">{copy.cta}</Button>
-      <a class="go" href={`mailto:${email}`}>{copy.write} <Arrow /></a>
+        <p class="cta__email">
+          <span class="sr-only">{copy.emailLabel}: </span>
+          <a href={`mailto:${email}`}><span>{email}</span></a>
+        </p>
+
+        <div class="cta__actions">
+          <Button href={href(lang, 'contact')} variant="inverse" size="lg" arrow>{copy.cta}</Button>
+          <a class="cta__glass" href={`mailto:${email}`}>{copy.write} <Arrow /></a>
+        </div>
+        <p class="cta__hint">{copy.form}</p>
+
+        <Channels tone="glass" align="start" class="cta__channels" />
+      </div>
+
+      <dl class="cta__meta">
+        <div class="cta__reply"><dt>{copy.reach}</dt><dd>{copy.reply}</dd></div>
+        {phone && (<div><dt>{copy.phone}</dt><dd><a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></dd></div>)}
+        {location && (<div><dt>{copy.studio}</dt><dd>{location}</dd></div>)}
+      </dl>
     </div>
-    <p class="contact__form">{copy.form}</p>
-    <Channels class="contact__channels" />
-
-    <p class="contact__reply">{copy.reply}</p>
-
-    {
-      (phone || location) && (
-        <dl class="contact__more">
-          {phone && (<div><dt class="label">{copy.phone}</dt><dd><a class="link" href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></dd></div>)}
-          {location && (<div><dt class="label">{copy.studio}</dt><dd>{location}</dd></div>)}
-        </dl>
-      )
-    }
   </div>
 </section>
 
 <style>
-  .contact__inner {
-    display: grid;
-    justify-items: center;
-    text-align: center;
-  }
-  .contact__title { font-size: clamp(2.75rem, 7vw, 5.5rem); letter-spacing: -0.035em; }
+  .contact { scroll-margin-top: var(--header-h); }
 
-  .contact__email {
-    margin-top: var(--s-3);
+  /* ---------- The stage ---------- */
+  .cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: var(--s-5);
+    min-height: clamp(620px, 52vw, 760px);
+    padding: clamp(1.75rem, 5vw, 4.5rem) clamp(1.5rem, 5vw, 4.5rem) clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--r-lg);
+    background: #0e0e11;
+    color: #fff;
+  }
+  :root[data-theme='dark'] .cta { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+
+  .cta__photo,
+  .cta__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .cta__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 70%;
+    scale: 1.08;
+    transition: scale 2400ms var(--ease-out);
+  }
+  .cta.is-in .cta__photo img { scale: 1.0; }
+  .cta__shade {
+    background:
+      linear-gradient(90deg, rgba(10, 8, 6, 0.86) 0%, rgba(10, 8, 6, 0.62) 45%, rgba(10, 8, 6, 0.28) 100%),
+      linear-gradient(180deg, rgba(10, 8, 6, 0.1) 40%, rgba(10, 8, 6, 0.75) 100%);
+  }
+
+  /* Opens out of a rounded inset as it arrives */
+  :global(.js) .cta[data-reveal='tile'] {
+    clip-path: inset(4% 3% round var(--r-lg));
+    opacity: 0.4;
+    transition: clip-path 1200ms var(--spring), opacity 800ms var(--ease-out);
+  }
+  :global(.js) .cta[data-reveal='tile'].is-in { clip-path: inset(0 round var(--r-lg)); opacity: 1; }
+
+  .cta__body { display: grid; justify-items: start; align-content: start; gap: 0; }
+
+  .cta__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--r-pill);
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .cta__title {
+    margin-top: 1.25rem;
+    max-width: 14ch;
+    font-size: clamp(2.75rem, 7.4vw, 6.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    color: #fff;
+  }
+  .cta__title em { color: rgba(255, 255, 255, 0.56); }
+
+  .cta__email {
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
     font-family: var(--font-display);
-    font-size: clamp(1.375rem, 3.6vw, 2.75rem);
-    font-weight: 600;
-    letter-spacing: -0.024em;
+    font-size: clamp(1.25rem, 3.2vw, 2.625rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  .contact__email a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.16em;
-    transition: text-decoration-color var(--dur-fast) linear;
+  .cta__email a { color: #fff; }
+  /* An underline that draws itself in on hover */
+  .cta__email a span {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0% 2px no-repeat;
+    padding-bottom: 0.08em;
+    transition: background-size 700ms var(--spring);
   }
+  .cta__email a:focus-visible { outline-color: #fff; border-radius: 6px; }
   @media (hover: hover) {
-    .contact__email a:hover { text-decoration-color: currentColor; }
+    .cta__email a:hover span { background-size: 100% 2px; }
   }
 
-  .contact__actions {
+  .cta__actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     align-items: center;
-    gap: 0.75rem 1.75rem;
-    margin-top: var(--s-4);
+    gap: 0.75rem;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
   }
-  .contact__inner :global(.contact__channels) { margin-top: var(--s-3); }
-  .contact__form { margin-top: 0.75rem; font-size: var(--t-small); color: var(--ink-3); }
+  .cta__actions :global(.btn:focus-visible) { outline-color: #fff; }
+  .cta__glass {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 54px;
+    padding: 0 1.6rem;
+    border-radius: var(--r-pill);
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    color: #fff;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    transition: background-color var(--dur-ui) var(--ease-out), transform var(--dur-spring) var(--spring);
+  }
+  .cta__glass :global(svg) { width: 0.8em; height: 0.8em; transition: transform var(--dur-spring) var(--spring); }
+  .cta__glass:focus-visible { outline-color: #fff; }
+  .cta__glass:active { transform: scale(0.96); transition-duration: 100ms; }
+  @media (hover: hover) {
+    .cta__glass:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
+    .cta__glass:hover :global(svg) { transform: translateX(3px); }
+  }
+  .cta__hint { margin-top: 0.9rem; font-size: var(--t-small); color: rgba(255, 255, 255, 0.66); }
+  .cta__body :global(.cta__channels) { margin-top: clamp(1.5rem, 3vw, 2.25rem); }
 
-  .contact__reply {
-    margin-top: var(--s-4);
-    max-width: 40ch;
+  /* ---------- Facts on a hairline ---------- */
+  .cta__meta {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem var(--s-4);
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
     font-size: var(--t-small);
-    color: var(--ink-3);
   }
-  .contact__more {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1rem 3rem;
-    margin-top: var(--s-3);
+  .cta__meta div { display: grid; align-content: start; gap: 0.25rem; }
+  .cta__meta dt { color: rgba(255, 255, 255, 0.6); font-size: var(--t-label); font-weight: 500; }
+  .cta__meta dd { color: #fff; max-width: 44ch; font-variant-numeric: tabular-nums; }
+  .cta__meta a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 0.18em; }
+  .cta__meta a:hover { text-decoration-color: #fff; }
+  .cta__meta a:focus-visible { outline-color: #fff; }
+
+  @media (max-width: 899px) {
+    .cta__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cta__reply { grid-column: 1 / -1; }
   }
-  .contact__more dt { color: var(--ink-3); }
+  @media (max-width: 599px) {
+    .cta { min-height: 0; gap: var(--s-4); border-radius: 22px; }
+    .cta__shade {
+      background: linear-gradient(180deg, rgba(10, 8, 6, 0.78) 0%, rgba(10, 8, 6, 0.6) 50%, rgba(10, 8, 6, 0.85) 100%);
+    }
+    .cta__actions { display: grid; width: 100%; }
+    .cta__actions > :global(*) { width: 100%; justify-content: center; }
+    .cta__actions :global(.btn--arrow) { justify-content: space-between; padding-left: 1.5rem; }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .cta__eyebrow, .cta__glass { background: #26262b; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta__photo img { scale: 1; transition: none; }
+    :global(.js) .cta[data-reveal='tile'] { clip-path: none; transition: opacity 600ms var(--ease-out); }
+    .cta__glass:hover, .cta__glass:hover :global(svg) { transform: none; }
+  }
 </style>

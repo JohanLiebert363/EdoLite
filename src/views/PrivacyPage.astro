@@ -248,164 +248,214 @@ const t = sr
 ---
 
 <BaseLayout title={t.title} description={t.description}>
-  <article class="container pp">
-    <header class="pp__head">
-      <p class="label pp__rail load-in" style="--i:0">{t.rail}</p>
-      <h1 class="display pp__title load-in" style="--i:1">{t.title}</h1>
-      <p class="pp__updated label load-in" style="--i:2">
-        <time datetime={privacyUpdated}>{t.updated}</time>
-      </p>
-    </header>
+  <article class="pp">
+    <div class="container container--wide">
+      <header class="pp__head">
+        <h1 class="pp__title load-in" style="--i:1">{t.title}</h1>
+        <p class="pp__updated load-in" style="--i:2">
+          <time datetime={privacyUpdated}>{t.updated}</time>
+        </p>
+      </header>
 
-    <div class="grid pp__grid">
-      <aside class="pp__side">
-        <section class="pp__summary load-in" style="--i:3" aria-labelledby="pp-summary">
-          <h2 id="pp-summary" class="pp__summary-title">{t.summaryTitle}</h2>
-          <ul role="list">
-            {t.summary.map((s) => <li>{s}</li>)}
-          </ul>
-        </section>
-
+      <div class="pp__grid">
         <nav class="pp__toc load-in" style="--i:4" aria-labelledby="pp-toc">
-          <h2 id="pp-toc" class="label pp__toc-title">{t.toc}</h2>
+          <h2 id="pp-toc" class="pp__toc-title">{t.toc}</h2>
           <ol role="list">
             {t.sections.map((s, i) => (
               <li>
                 <a href={`#${s.id}`} data-toc={s.id}>
-                  <span class="pp__toc-n label">{String(i + 1).padStart(2, '0')}</span>
-                  {s.title}
+                  <span class="pp__toc-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{s.title}</span>
                 </a>
               </li>
             ))}
           </ol>
         </nav>
-      </aside>
 
-      <div class="pp__body">
-        {
-          t.sections.map((s, i) => (
-            <section class="pp__section" id={s.id} aria-labelledby={`${s.id}-h`}>
-              <h2 id={`${s.id}-h`} class="pp__h2" data-reveal>
-                <span class="pp__n label">{String(i + 1).padStart(2, '0')}</span>
-                {s.title}
-              </h2>
-              {s.body.map((b, j) =>
-                typeof b === 'string' ? (
-                  <p data-reveal style={`--reveal-delay:${60 + j * 60}`} set:html={b} />
-                ) : (
-                  <ul class="pp__list" data-reveal-group="60">
-                    {b.list.map((item) => (
-                      <li data-reveal="left" set:html={item} />
-                    ))}
-                  </ul>
-                ),
-              )}
-            </section>
-          ))
-        }
+        <div class="pp__body">
+          <section class="pp__summary load-in" style="--i:3" aria-labelledby="pp-summary">
+            <h2 id="pp-summary" class="pp__summary-title">{t.summaryTitle}</h2>
+            <ul role="list">
+              {t.summary.map((s) => <li>{s}</li>)}
+            </ul>
+          </section>
 
-        <section class="pp__contact" data-reveal aria-labelledby="pp-q">
-          <h2 id="pp-q" class="pp__contact-title">{t.contactTitle}</h2>
-          <p set:html={t.contactText} />
-        </section>
+          {
+            t.sections.map((s, i) => (
+              <section class="pp__section" id={s.id} aria-labelledby={`${s.id}-h`}>
+                <h2 id={`${s.id}-h`} class="pp__h2" data-reveal>
+                  <span class="pp__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{s.title}</span>
+                </h2>
+                {s.body.map((b, j) =>
+                  typeof b === 'string' ? (
+                    <p data-reveal style={`--reveal-delay:${60 + j * 60}`} set:html={b} />
+                  ) : (
+                    <ul class="pp__list" role="list" data-reveal-group="60">
+                      {b.list.map((item) => (
+                        <li data-reveal="left" set:html={item} />
+                      ))}
+                    </ul>
+                  ),
+                )}
+              </section>
+            ))
+          }
+
+          <section class="pp__contact" data-reveal aria-labelledby="pp-q">
+            <h2 id="pp-q" class="pp__contact-title">{t.contactTitle}</h2>
+            <p set:html={t.contactText} />
+          </section>
+        </div>
       </div>
     </div>
   </article>
 </BaseLayout>
 
 <style>
+  /* A calm document: one ~68ch column with a sticky contents list beside it
+     on wide screens, quiet grey numbers and hairlines, nothing else. */
   .pp {
-    padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem));
+    padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 6rem));
     padding-bottom: var(--section-space);
   }
-  .pp__head { display: grid; gap: 1.5rem; }
-  .pp__rail { color: var(--ink-2); padding-top: 1.25rem; border-top: 1px solid var(--line); }
-  .pp__title { font-size: clamp(2.75rem, 8vw, 7.5rem); max-width: 10em; }
-  .pp__updated { color: var(--ink-3); }
+  .pp__head { display: grid; justify-items: start; gap: 1.1rem; }
+  .pp__title { font-size: clamp(2.75rem, 7vw, 6rem); letter-spacing: -0.045em; line-height: 1; max-width: 12ch; }
+  .pp__updated { color: var(--ink-3); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 
   .pp__grid {
-    margin-top: clamp(3rem, 6vw, 5rem);
-    row-gap: 3rem;
-    align-items: start;
-  }
-  .pp__side {
-    grid-column: 1 / span 4;
-    position: sticky;
-    top: calc(var(--header-h) + 2rem);
     display: grid;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 68ch);
+    justify-content: space-between;
+    gap: 3rem clamp(3rem, 7vw, 7rem);
+    align-items: start;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(1.5rem, 3vw, 2rem);
+    border-top: 1px solid var(--line);
   }
-  .pp__body { grid-column: 6 / -1; display: grid; gap: clamp(3rem, 5vw, 4rem); max-width: 68ch; }
-
-  .pp__summary {
-    padding: 1.5rem;
-    background: var(--paper-sunk);
-    border-left: 2px solid var(--accent);
+  /* Body text sits a little left of centre on very wide screens */
+  @media (min-width: 1280px) {
+    .pp__grid { justify-content: start; }
   }
-  .pp__summary-title { font-size: 1.125rem; margin-bottom: 0.875rem; }
-  .pp__summary ul { display: grid; gap: 0.625rem; }
-  .pp__summary li { display: grid; grid-template-columns: 1.25rem 1fr; font-weight: 500; line-height: 1.45; }
-  .pp__summary li::before { content: ''; width: 0.4rem; height: 0.4rem; margin-top: 0.5em; border-radius: 50%; background: var(--accent); }
 
-  .pp__toc-title { color: var(--ink-3); margin-bottom: 0.75rem; }
-  .pp__toc ol { border-top: 1px solid var(--line); }
+  /* ---------- Contents ---------- */
+  .pp__toc { position: sticky; top: calc(var(--header-h) + 1.5rem); display: grid; gap: 0.75rem; }
+  .pp__toc-title { font-size: 0.8125rem; font-weight: 500; letter-spacing: -0.005em; color: var(--ink-3); }
+  .pp__toc ol { display: grid; gap: 0.1rem; }
   .pp__toc a {
     position: relative;
     display: grid;
-    grid-template-columns: 2.25rem 1fr;
-    padding: 0.55rem 0;
-    border-bottom: 1px solid var(--line);
-    color: var(--ink-2);
+    grid-template-columns: 1.9rem 1fr;
+    align-items: baseline;
+    min-height: 36px;
+    padding: 0.45rem 0.75rem 0.45rem 0.7rem;
+    border-radius: 12px;
+    color: var(--ink-3);
     font-size: 0.9375rem;
     line-height: 1.35;
-    transition: color 250ms var(--ease-out), padding 500ms var(--spring);
+    letter-spacing: -0.01em;
+    transition: color 250ms var(--ease-out), background-color 250ms var(--ease-out);
   }
-  .pp__toc a:hover { color: var(--ink); }
-  .pp__toc a.is-current { color: var(--ink); padding-left: 0.5rem; }
+  @media (hover: hover) {
+    .pp__toc a:hover { color: var(--ink); background: var(--surface); }
+  }
+  .pp__toc a.is-current { color: var(--ink); background: var(--surface); }
   .pp__toc a::before {
     content: '';
     position: absolute;
     left: 0;
-    top: 0.55rem;
-    bottom: 0.55rem;
-    width: 2px;
-    background: var(--accent);
-    transform: scaleY(0);
-    transition: transform 500ms var(--spring);
+    top: 50%;
+    width: 3px;
+    height: 1rem;
+    border-radius: 3px;
+    background: var(--warm);
+    translate: 0 -50%;
+    scale: 1 0;
+    transition: scale 500ms var(--spring);
   }
-  .pp__toc a.is-current::before { transform: none; }
-  .pp__toc-n { color: var(--accent); padding-top: 0.15em; }
+  .pp__toc a.is-current::before { scale: 1 1; }
+  .pp__toc-n { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ink-3); }
 
-  .pp__section { display: grid; gap: 1.1rem; scroll-margin-top: calc(var(--header-h) + 2rem); }
+  /* ---------- Body ---------- */
+  .pp__body { display: grid; gap: clamp(2.75rem, 5vw, 3.75rem); min-width: 0; }
+
+  /* "In short": a small dark stage card, the same in both themes */
+  .pp__summary {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--r-lg);
+    background: #0e0e11;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .pp__summary-title { font-size: 1.375rem; letter-spacing: -0.03em; }
+  .pp__summary ul { display: grid; gap: 0.75rem; }
+  .pp__summary li {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    align-items: baseline;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+  .pp__summary li::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.38rem;
+    translate: 0 -0.2em;
+    border-left: 1.5px solid #3fa2ff;
+    border-bottom: 1.5px solid #3fa2ff;
+    rotate: -45deg;
+  }
+
+  .pp__section { display: grid; gap: 1rem; scroll-margin-top: calc(var(--header-h) + 1.5rem); }
   .pp__h2 {
     display: grid;
-    grid-template-columns: 3rem 1fr;
-    align-items: baseline;
+    gap: 0.6rem;
     font-size: clamp(1.5rem, 2.4vw, 2rem);
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line-strong);
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+    margin-bottom: 0.25rem;
   }
-  .pp__n { color: var(--accent); font-size: 0.8125rem; font-weight: 500; }
+  .pp__n { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .pp__section > p,
-  .pp__list { padding-left: 3rem; color: var(--ink-2); }
+  .pp__list { color: var(--ink-2); font-size: 1.0625rem; line-height: 1.68; }
   .pp__section :global(.link) { color: var(--ink); }
-  .pp__list { display: grid; gap: 0.5rem; }
-  .pp__list li { display: grid; grid-template-columns: 1.25rem 1fr; }
-  .pp__list li::before { content: ''; width: 0.5rem; height: 1px; margin-top: 0.8em; background: var(--ink-3); }
+  .pp__list { display: grid; gap: 0.55rem; }
+  .pp__list li { display: grid; grid-template-columns: 1.5rem 1fr; }
+  .pp__list li::before { content: ''; width: 0.6rem; height: 1px; margin-top: 0.84em; background: var(--ink-3); }
 
-  .pp__contact { padding: 2rem; border: 1px solid var(--line-strong); display: grid; gap: 0.5rem; }
-  .pp__contact-title { font-size: 1.5rem; letter-spacing: -0.02em; }
-  .pp__contact :global(.link) { color: var(--accent); }
-
-  @media (max-width: 899px) {
-    .pp__side, .pp__body { grid-column: 1 / -1; }
-    .pp__side { position: static; }
+  .pp__contact {
+    display: grid;
+    gap: 0.4rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--r-lg);
+    background: var(--surface);
   }
-  @media (max-width: 599px) {
-    .pp__h2 { grid-template-columns: 2.25rem 1fr; }
-    .pp__section > p, .pp__list { padding-left: 0; }
+  :global([data-theme='dark']) .pp__contact { box-shadow: var(--shadow-tile); }
+  .pp__contact-title { font-size: 1.5rem; letter-spacing: -0.03em; }
+  .pp__contact p { color: var(--ink-3); font-size: 1.0625rem; }
+  .pp__contact :global(.link) { color: var(--ink); }
+
+  /* ---------- Narrow: contents become a card above the text ---------- */
+  @media (max-width: 999px) {
+    .pp__grid { grid-template-columns: minmax(0, 1fr); border-top: 0; padding-top: 0; }
+    .pp__body { max-width: 68ch; }
+    .pp__toc {
+      position: static;
+      padding: 1.25rem 0.75rem 0.75rem;
+      border-radius: var(--r-lg);
+      background: var(--surface);
+    }
+    .pp__toc-title { padding-inline: 0.7rem; }
+    .pp__toc a.is-current { background: none; }
+    .pp__toc a.is-current::before { scale: 1 0; }
+    .pp__toc a { min-height: 44px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp__toc a::before { transition: none; }
   }
 </style>
 
@@ -418,8 +468,13 @@ const t = sr
       (entries) => {
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
-          links.forEach((l) => l.classList.remove('is-current'));
-          links.get(e.target.id)?.classList.add('is-current');
+          links.forEach((l) => {
+            l.classList.remove('is-current');
+            l.removeAttribute('aria-current');
+          });
+          const a = links.get(e.target.id);
+          a?.classList.add('is-current');
+          a?.setAttribute('aria-current', 'location');
         });
       },
       { rootMargin: '-30% 0px -60% 0px' },

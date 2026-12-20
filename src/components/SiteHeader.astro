@@ -1,6 +1,5 @@
 ---
 import Logo from './Logo.astro';
-import Button from './Button.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { site, siteText } from '../data/site';
 import { href, langFromUrl, langMeta, langs, routes, sectionHref, switchPath } from '../i18n';
@@ -59,7 +58,7 @@ const contactHref = href(lang, 'contact');
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.75" cy="8.75" r="5.75" /><path d="m13 13 4 4" /></svg>
       </button>
       <ThemeToggle />
-      <Button href={contactHref} size="sm" class="actions__cta">{t.cta}</Button>
+      <a href={contactHref} class="get actions__cta">{t.cta}</a>
       <button
         class="menu-toggle"
         type="button"
@@ -90,7 +89,7 @@ const contactHref = href(lang, 'contact');
         }
       </ul>
       <div class="menu__foot" style="--i:5">
-        <Button href={contactHref} size="lg" data-menu-link>{t.cta}</Button>
+        <a href={contactHref} class="get get--lg" data-menu-link>{t.cta}</a>
         <a class="label link menu__email" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
       </div>
     </nav>
@@ -121,14 +120,17 @@ const contactHref = href(lang, 'contact');
   }
   .site-header.is-hidden { transform: translateY(-100%); }
 
+  /* Lo-rain style: full width, logo + divider, links aligned left in grey,
+     outlined pills on the right. Instrument Sans like the hero. */
+  .site-header { font-family: 'Instrument Sans Variable', 'Instrument Sans', 'Helvetica Neue', Arial, system-ui, sans-serif; }
   .bar {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: clamp(1rem, 2.5vw, 2.5rem);
-    max-width: calc(1024px + var(--gutter) * 2);
+    gap: clamp(1rem, 2vw, 1.75rem);
+    max-width: none;
     height: var(--header-h);
+    padding-inline: clamp(1rem, 2vw, 1.75rem);
   }
 
   /* Translucent material: content scrolls beneath it, blurred. A hairline
@@ -151,49 +153,78 @@ const contactHref = href(lang, 'contact');
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    padding-right: clamp(1rem, 2vw, 1.75rem);
     transition: opacity var(--dur-fast) linear;
+  }
+  /* Thin divider between the logo and the links */
+  .brand::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    height: 18px;
+    margin-top: -9px;
+    width: 1px;
+    background: var(--line);
   }
   .brand:hover { opacity: 0.72; }
 
-  /* Links spread evenly between the logo and the actions, one centered row */
+  /* Links in one row, starting right after the logo */
   .nav { position: relative; flex: 1; }
-  .nav ul { display: flex; justify-content: space-evenly; gap: 1rem; }
+  .nav ul { display: flex; justify-content: flex-start; gap: clamp(1rem, 2vw, 1.875rem); }
   .nav__link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
     font-weight: 400;
     letter-spacing: -0.01em;
-    color: var(--ink);
-    opacity: 0.8;
-    transition: opacity var(--dur-fast) linear;
+    color: var(--ink-3);
+    transition: color var(--dur-fast) linear;
   }
   .nav__link:hover,
-  .nav__link.is-current { opacity: 1; }
-  .nav__link.is-current { font-weight: 600; }
+  .nav__link.is-current { color: var(--ink); }
 
-  .actions { position: relative; display: flex; align-items: center; gap: 0.25rem; }
+  .actions { position: relative; display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
 
-  /* Language switch: a two-segment control */
+  /* Outlined pill, like lo-rain's "Download" */
+  .get {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 1.05rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 0.90625rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) linear, border-color var(--dur-fast) linear, transform var(--dur-spring) var(--spring);
+  }
+  @media (hover: hover) { .get:hover { background: var(--fill); border-color: var(--line-strong); } }
+  .get:active { transform: scale(0.96); transition-duration: 100ms; }
+  .get--lg { min-height: 52px; padding: 0 1.6rem; font-size: 1rem; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  @media (hover: hover) { .get--lg:hover { background: var(--ink-2); border-color: var(--ink-2); } }
+
+  /* Language switch: a two-segment outlined pill */
   .lang {
     display: flex;
     align-items: center;
-    padding: 2px;
+    padding: 3px;
     border-radius: var(--r-pill);
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
-    margin-right: 0.25rem;
+    border: 1px solid var(--line);
   }
   .lang__link {
     position: relative;
     display: inline-grid;
     place-items: center;
     min-width: 2rem;
-    height: 24px;
+    height: 28px;
     border-radius: var(--r-pill);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
     color: var(--ink-3);
     transition: color var(--dur-fast) linear, background-color var(--dur-ui) var(--spring);
   }
@@ -202,12 +233,10 @@ const contactHref = href(lang, 'contact');
   .lang__link:hover { color: var(--ink); }
   .lang__link.is-active {
     color: var(--ink);
-    background: var(--paper);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    background: var(--fill);
   }
   :global([data-theme='dark']) .lang__link.is-active { background: var(--surface-2); }
 
-  .actions :global(.actions__cta) { margin-left: 0.5rem; }
 
   .menu-toggle {
     display: none;
@@ -282,22 +311,22 @@ const contactHref = href(lang, 'contact');
     min-height: 52px;
     font-family: var(--font-display);
     font-size: 1.75rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    letter-spacing: -0.035em;
     line-height: 1.15;
     transition: opacity var(--dur-fast) linear;
   }
   .menu__link:active { opacity: 0.6; }
   .menu__index { display: none; }
   .menu__foot { display: grid; gap: 1.25rem; justify-items: start; }
-  .menu__email { color: var(--accent); }
+  .menu__email { color: var(--ink-3); }
 
   @media (max-width: 899px) {
     .nav { display: none; }
     .menu-toggle { display: inline-grid; }
   }
   @media (max-width: 479px) {
-    .actions :global(.actions__cta) { display: none; }
+    .actions .actions__cta { display: none; }
   }
   @media (min-width: 900px) {
     .menu { display: none; }

@@ -1,12 +1,11 @@
 ---
 /**
- * A project tile, Apple style: a rounded grey surface, centered name and one-line
- * summary, a blue "Case study ›" link, and the artwork set inside the tile.
- * The title link covers the whole tile (one tab stop, one name).
- * layout="split" puts the text beside the artwork on wide screens.
+ * A project card, lo-rain style: a dark rounded stage with the project's real
+ * photo (Profarb) or its warm glow, the status in a glass pill and the name in
+ * white. No mockups, no screenshots. The whole card is one link.
+ * Shares `view-transition-name: project-<slug>` with the case-study cover.
  */
 import type { Project } from '../data/projects';
-import ProjectArt from './art/ProjectArt.astro';
 import Arrow from './Arrow.astro';
 import { langFromUrl, workHref } from '../i18n';
 
@@ -14,151 +13,111 @@ interface Props {
   project: Project;
   class?: string;
   headingLevel?: 'h3' | 'h2';
-  layout?: 'stack' | 'split';
-  /** Media aspect ratio inside the tile; defaults to the artwork's own. */
-  ratio?: [number, number];
 }
-const { project, class: className, headingLevel: H = 'h3', layout = 'stack', ratio } = Astro.props;
-const [w, h] = ratio ?? project.ratio;
+const { project, class: className, headingLevel: H = 'h3' } = Astro.props;
 const lang = langFromUrl(Astro.url);
-const sr = lang === 'sr';
 const href = workHref(lang, project.slug);
-const t = sr
-  ? { cs: 'studija slučaja', view: 'Studija slučaja', year: 'Godina', kind: 'Projekat', status: 'Status' }
-  : { cs: 'case study', view: 'Case study', year: 'Year', kind: 'Project', status: 'Status' };
+const cs = lang === 'sr' ? 'studija slučaja' : 'case study';
+const photo: Partial<Record<Project['slug'], string>> = { profarb: '/work/profarb/kitchen-1600.webp' };
 ---
 
-<article class:list={['card', `card--${layout}`, `card--${project.status}`, className]}>
-  <div class="card__caption">
-    <p class="card__status label">{project.statusLabel}</p>
-    <H class="card__title">
-      <a href={href} class="card__link" data-astro-prefetch>
+<article
+  class:list={['pcard', `pcard--${project.slug}`, `is-${project.status}`, className]}
+  style={`view-transition-name: project-${project.slug}`}
+>
+  <span class="pcard__bg" aria-hidden="true">
+    {photo[project.slug] ? <img src={photo[project.slug]} alt="" loading="lazy" decoding="async" /> : <span class="pcard__glow" />}
+  </span>
+  <div class="pcard__body">
+    <p class="pcard__status">{project.statusLabel}</p>
+    <H class="pcard__title">
+      <a href={href} class="pcard__link" data-astro-prefetch>
         {project.name}
-        <span class="sr-only">— {t.cs} ({project.statusLabel.toLowerCase()})</span>
+        <span class="sr-only">— {cs}</span>
       </a>
     </H>
-    <p class="card__summary">{project.summary}</p>
-    <dl class="card__meta label">
-      <div><dt class="sr-only">{t.kind}</dt><dd>{project.type}</dd></div>
-      <div><dt class="sr-only">{t.year}</dt><dd>{project.year}</dd></div>
-    </dl>
-    <span class="card__cta" aria-hidden="true">{t.view} <Arrow /></span>
+    <p class="pcard__meta">{project.type} · {project.year}</p>
   </div>
-
-  <figure class="card__media" style={`aspect-ratio:${w}/${h}; view-transition-name: project-${project.slug}`} data-reveal="image">
-    <div class="card__art">
-      <ProjectArt project={project} />
-    </div>
-  </figure>
+  <span class="pcard__go" aria-hidden="true"><Arrow /></span>
 </article>
 
 <style>
-  .card {
-    --pad: clamp(1.25rem, 3vw, 2.5rem);
+  .pcard {
     position: relative;
-    display: grid;
-    align-content: start;
-    gap: var(--s-4);
-    padding: calc(var(--pad) * 1.4) var(--pad) var(--pad);
+    min-height: 380px;
     border-radius: var(--r-lg);
-    background: var(--surface);
     overflow: hidden;
     isolation: isolate;
-    transition: transform var(--dur-spring) var(--spring), box-shadow var(--dur-ui) var(--ease-out);
+    background: #0e0e11;
+    color: #ffffff;
   }
-
-  .card__caption {
+  .pcard__bg { position: absolute; inset: 0; z-index: -1; }
+  .pcard__bg img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.62); transition: transform 1200ms var(--spring); }
+  .pcard__glow {
+    position: absolute;
+    inset: -10%;
+    background:
+      radial-gradient(110% 70% at 20% 110%, var(--g1) 0%, transparent 70%),
+      radial-gradient(80% 55% at 95% 100%, var(--g2) 0%, transparent 72%),
+      linear-gradient(180deg, #0d0d10 0%, #16161a 100%);
+    transition: transform 1200ms var(--spring);
+  }
+  .pcard--shar-works { --g1: rgba(46, 170, 120, 0.85); --g2: rgba(160, 205, 255, 0.35); }
+  .pcard--stonewell { --g1: rgba(160, 205, 255, 0.7); --g2: rgba(63, 162, 255, 0.45); }
+  .pcard--ecorp { --g1: rgba(40, 130, 255, 0.75); --g2: rgba(140, 200, 255, 0.3); }
+  .pcard__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+  }
+  .pcard__body {
+    position: absolute;
+    left: 1.4rem;
+    right: 5rem;
+    bottom: 1.4rem;
     display: grid;
-    justify-items: center;
+    justify-items: start;
     gap: 0.5rem;
-    text-align: center;
   }
-  .card__status { color: var(--ink-3); }
-  .card--live .card__status { color: var(--live); }
-  .card--live .card__status::before {
-    content: '';
-    display: inline-block;
-    width: 0.45rem;
-    height: 0.45rem;
-    margin-right: 0.4rem;
+  .pcard__status {
+    padding: 0.22rem 0.7rem;
+    border-radius: var(--r-pill);
+    background: var(--glass);
+    border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .pcard__title { font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.045em; line-height: 1; }
+  .pcard__link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .pcard__link:focus-visible { outline: none; }
+  .pcard:has(.pcard__link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .pcard__meta { font-size: 0.875rem; color: rgba(255, 255, 255, 0.7); }
+  .pcard__go {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 50%;
-    background: currentColor;
-    vertical-align: 0.08em;
+    background: #ffffff;
+    color: #0b0b0c;
+    transition: rotate 500ms var(--spring);
   }
-  .card__title {
-    font-size: var(--t-2);
-    line-height: 1.1;
-    letter-spacing: -0.024em;
-  }
-  /* The title link covers the whole tile */
-  .card__link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-  }
-  .card__link:focus-visible { outline: none; }
-  .card:has(.card__link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
-
-  .card__summary {
-    max-width: 40ch;
-    color: var(--ink-2);
-    font-size: var(--t-body);
-  }
-  .card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    color: var(--ink-3);
-  }
-  .card__meta div { display: flex; }
-  .card__meta div + div::before { content: '·'; margin-inline: 0.5em; }
-
-  .card__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    margin-top: 0.25rem;
-    color: var(--accent);
-  }
-  .card__cta :global(svg) { width: 0.8em; height: 0.8em; transition: transform var(--dur-spring) var(--spring); }
-
-  .card__media {
-    position: relative;
-    overflow: hidden;
-    border-radius: calc(var(--r-lg) - 10px);
-    background: var(--surface-2);
-    box-shadow: var(--shadow-tile);
-  }
-  .card__art {
-    position: absolute;
-    inset: 0;
-    transition: transform 1100ms var(--spring);
-  }
-  .card__art :global(svg) { width: 100%; height: 100%; }
-
+  .pcard__go :global(svg) { width: 0.85rem; height: 0.85rem; }
   @media (hover: hover) {
-    .card:hover .card__art { transform: scale(1.025); }
-    .card:hover .card__cta { text-decoration: underline; text-underline-offset: 0.18em; }
-    .card:hover .card__cta :global(svg) { transform: translateX(3px); }
+    .pcard:hover .pcard__go { rotate: -45deg; }
+    .pcard:hover .pcard__bg img,
+    .pcard:hover .pcard__glow { transform: scale(1.04); }
   }
-  /* Press feedback on pointer-down */
-  .card:active { transform: scale(0.985); transition-duration: 120ms; }
-
-  /* ---------- Split: text on the left, artwork on the right ---------- */
-  @media (min-width: 900px) {
-    .card--split {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      align-items: center;
-      gap: var(--s-5);
-      padding: var(--pad);
-    }
-    .card--split .card__caption {
-      justify-items: start;
-      text-align: left;
-      padding-left: calc(var(--pad) * 0.5);
-    }
-    .card--split .card__meta { justify-content: start; }
+  @media (prefers-reduced-motion: reduce) {
+    .pcard__bg img, .pcard__glow, .pcard__go { transition: none; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .pcard__status { background: #1d1d21; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
 </style>

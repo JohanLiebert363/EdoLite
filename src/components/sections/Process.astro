@@ -6,12 +6,14 @@ const lang = langFromUrl(Astro.url);
 const process = getProcess(lang);
 const copy = {
   sr: {
+    eyebrow: 'Proces',
     title: 'Kako radimo.',
     titleEm: 'Četiri koraka.',
     aside: 'Svaki se završava nečim što možete da otvorite i proverite. Uvek znate gde je projekat i šta sledi.',
     outcome: 'Šta dobijate',
   },
   en: {
+    eyebrow: 'Process',
     title: 'How it works.',
     titleEm: 'Four steps.',
     aside: 'Each ends in something you can open and check. You always know where the project stands and what comes next.',
@@ -20,81 +22,232 @@ const copy = {
 }[lang];
 ---
 
-<section class="section process on-ink" id="process" aria-labelledby="process-title">
-  <div class="container">
-    <header class="intro process__head">
-      <h2 id="process-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
-      <p>{copy.aside}</p>
-    </header>
+<!--
+  A dark stage holding a timeline. A warm line runs along it and fills as you
+  scroll through the section; each step lights up as the line reaches it.
+  Across on wide screens, down the left edge on phones. With reduced motion
+  (or no JS) every step is lit and the line is full.
+-->
+<section class="section prc" id="process" aria-labelledby="process-title">
+  <div class="container container--wide">
+    <div class="prc__stage" data-prc>
+      <span class="prc__glow" aria-hidden="true"></span>
 
-    <ol class="steps" role="list">
-      {
-        process.map((p, i) => (
-          <li class="step" data-rise style={`--rise-delay:${i * 70}`}>
-            <span class="step__num" aria-hidden="true">{i + 1}</span>
-            <h3 class="step__title">{p.title}</h3>
-            <p class="step__text">{p.text}</p>
-            <p class="step__detail">{p.detail}</p>
-            <p class="step__outcome">
-              <span class="label step__outcome-label">{copy.outcome}</span>
-              {p.outcome}
+      <header class="prc__head" data-reveal>
+        <h2 id="process-title" class="prc__title">{copy.title} <em>{copy.titleEm}</em></h2>
+        <p class="prc__note">{copy.aside}</p>
+      </header>
+
+      <div class="tl">
+        <span class="tl__track" aria-hidden="true"><span class="tl__fill"></span></span>
+        <ol class="tl__list" role="list">
+        {process.map((p, i) => (
+          <li class="tl__step" style={`--i:${i}`} data-prc-step>
+            <span class="tl__dot" aria-hidden="true"></span>
+            <span class="tl__num" aria-hidden="true">{p.step}</span>
+            <h3 class="tl__title">{p.title}</h3>
+            <p class="tl__text">{p.text}</p>
+            <p class="tl__detail">{p.detail}</p>
+            <p class="tl__out">
+              <span class="tl__out-label">{copy.outcome}</span>
+              <span>{p.outcome}</span>
             </p>
           </li>
-        ))
-      }
-    </ol>
+        ))}
+        </ol>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .process__head { margin-bottom: var(--s-5); }
+  .prc { scroll-margin-top: var(--header-h); }
 
-  .steps {
+  .prc__stage {
+    --p: 0;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(1.4rem, 4.5vw, 4rem);
+    border-radius: var(--r-lg);
+    background: #0e0e11;
+    color: #ffffff;
+  }
+  :root[data-theme='dark'] .prc__stage { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+  :global(html:not(.js)) .prc__stage { --p: 1; }
+
+  /* A warm glow that rises with the progress */
+  .prc__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(55% 60% at 12% 115%, rgba(63, 162, 255, 0.42) 0%, transparent 70%),
+      radial-gradient(40% 50% at 92% 110%, rgba(30, 110, 255, 0.28) 0%, transparent 72%);
+    opacity: calc(0.35 + var(--p) * 0.65);
+  }
+
+  /* ---------- Opener ---------- */
+  .prc__head {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    margin-bottom: clamp(3rem, 7vw, 6rem);
+  }
+  .prc__eyebrow {
+    display: inline-flex;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .prc__title { font-size: var(--t-1); max-width: 16ch; }
+  .prc__title em { color: rgba(255, 255, 255, 0.5); }
+  .prc__note { max-width: 46ch; color: rgba(255, 255, 255, 0.62); font-size: var(--t-3); line-height: 1.4; }
+
+  /* ---------- Timeline, across ---------- */
+  .tl { position: relative; padding-top: 2.25rem; }
+  .tl__list {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--col-gap);
+    gap: clamp(1.25rem, 3vw, 2.75rem);
   }
-  .step {
+  .tl__track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .tl__fill {
+    position: absolute;
+    inset: -0.5px 0;
+    background: linear-gradient(90deg, var(--warm), var(--warm-2));
+    box-shadow: 0 0 12px rgba(63, 162, 255, 0.6);
+    transform-origin: left;
+    scale: var(--p) 1;
+  }
+
+  .tl__step {
+    --lit: 0;
+    position: relative;
     display: grid;
-    grid-template-rows: auto auto auto 1fr auto;
-    gap: 0.6rem;
-    padding: clamp(1.5rem, 2.5vw, 2rem);
-    border-radius: var(--r-lg);
-    background: var(--inverse-tile);
+    align-content: start;
+    gap: 0.55rem;
   }
-  .step__num {
-    font-family: var(--font-display);
-    font-size: clamp(3rem, 5vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    margin-bottom: 0.75rem;
-    background: linear-gradient(180deg, #f5f5f7 0%, #6e6e73 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .tl__dot {
+    position: absolute;
+    top: calc(-2.25rem - 5px);
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #0e0e11;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    transition: background-color 400ms var(--ease-out), border-color 400ms var(--ease-out), box-shadow 600ms var(--ease-out), scale 600ms var(--spring-bounce);
   }
-  .step__title { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.022em; }
-  .step__text { color: var(--on-ink); font-weight: 500; }
-  .step__detail { color: var(--on-ink-2); font-size: var(--t-small); }
-  .step__outcome {
+  .tl__step.is-lit .tl__dot {
+    background: var(--warm);
+    border-color: var(--warm);
+    box-shadow: 0 0 0 5px rgba(63, 162, 255, 0.18), 0 0 18px rgba(63, 162, 255, 0.7);
+    scale: 1.15;
+  }
+
+  .tl__num {
+    font-size: clamp(3.5rem, 6vw, 5.75rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.9rem;
+    color: rgba(255, 255, 255, 0.18);
+    transition: color 600ms var(--ease-out), translate 800ms var(--spring);
+    translate: 0 6px;
+  }
+  .tl__step.is-lit .tl__num { color: #ffffff; translate: 0 0; }
+  .tl__title {
+    font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .tl__text { color: #ffffff; font-weight: 500; line-height: 1.4; }
+  .tl__detail { color: rgba(255, 255, 255, 0.62); font-size: var(--t-small); line-height: 1.5; }
+  .tl__out {
     display: grid;
     gap: 0.2rem;
     margin-top: 0.75rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line-on-ink);
+    padding: 0.9rem 1rem;
+    border-radius: var(--r-md);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     font-size: var(--t-small);
     font-weight: 500;
+    line-height: 1.4;
   }
-  .step__outcome-label { color: var(--accent-bright); }
+  .tl__out-label { font-size: 0.75rem; font-weight: 500; color: #3fa2ff; }
 
-  @media (max-width: 1099px) {
-    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Text dims until the line reaches it (only with JS) */
+  :global(.js) .tl__step > :not(.tl__dot):not(.tl__num) { opacity: 0.7; transition: opacity 600ms var(--ease-out); }
+  :global(.js) .tl__step.is-lit > * { opacity: 1; }
+
+  /* ---------- Timeline, down (phones and small tablets) ---------- */
+  @media (max-width: 899px) {
+    .tl { padding-top: 0; padding-left: 2.25rem; }
+    .tl__list { grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
+    .tl__track { top: 0.4rem; bottom: 0; left: 5px; right: auto; width: 1px; height: auto; }
+    .tl__fill { inset: 0 -0.5px; background: linear-gradient(180deg, var(--warm), var(--warm-2)); transform-origin: top; scale: 1 var(--p); }
+    .tl__dot { top: 0.4rem; left: -2.25rem; }
+    .tl__num { font-size: 3.5rem; margin-bottom: 0.5rem; }
   }
-  @media (max-width: 599px) {
-    .steps { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (prefers-contrast: more) {
-    .step__num { background: none; color: var(--on-ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prc__stage { --p: 1 !important; }
+    .tl__dot, .tl__num { transition: none; translate: 0 0; }
+    .tl__step .tl__num { color: #ffffff; }
+    :global(.js) .tl__step > * { opacity: 1 !important; }
+    .tl__step .tl__dot { background: var(--warm); border-color: var(--warm); }
   }
 </style>
+
+<script>
+  /* Progress = how far the timeline has travelled up the screen: 0 when its
+     top reaches 80% of the viewport, 1 when its bottom reaches 60%. */
+  const stage = document.querySelector<HTMLElement>('[data-prc]');
+  if (stage) {
+    const tl = stage.querySelector<HTMLElement>('.tl')!;
+    const steps = [...stage.querySelectorAll<HTMLElement>('[data-prc-step]')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let ticking = false;
+    let last = -1;
+    const update = () => {
+      ticking = false;
+      if (reduced.matches) { stage.style.setProperty('--p', '1'); steps.forEach((s) => s.classList.add('is-lit')); return; }
+      const r = tl.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const start = vh * 0.8;
+      const end = vh * 0.6;
+      const p = Math.min(1, Math.max(0, (start - r.top) / (r.height + start - end)));
+      const q = Math.round(p * 1000) / 1000;
+      if (q === last) return;
+      last = q;
+      stage.style.setProperty('--p', String(q));
+      // Across: a step is lit when the line reaches its left edge; down: its top
+      const across = window.matchMedia('(min-width: 900px)').matches;
+      steps.forEach((s, i) => {
+        const at = across ? i / steps.length : (s.offsetTop) / tl.offsetHeight;
+        s.classList.toggle('is-lit', p > at + 0.01 || p >= 1);
+      });
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) window.addEventListener('scroll', onScroll, { passive: true });
+      else window.removeEventListener('scroll', onScroll);
+      onScroll();
+    }).observe(stage);
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+</script>

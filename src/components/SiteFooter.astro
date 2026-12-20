@@ -3,6 +3,11 @@ import Arrow from './Arrow.astro';
 import { site, siteText } from '../data/site';
 import { href, langFromUrl, sectionHref } from '../i18n';
 
+/*
+ * Lo-rain style footer: a short line and tidy columns on hairlines, small
+ * grey type, then the wordmark set as large as the page allows, and the
+ * legal line with a round back-to-top button.
+ */
 const lang = langFromUrl(Astro.url);
 const sr = lang === 'sr';
 const text = siteText[lang];
@@ -10,41 +15,43 @@ const nav = text.nav.map((n) => ({ label: n.label, href: sectionHref(lang, n.id)
 const t = sr
   ? {
       line: 'Nezavisni studio za strategiju, dizajn i izradu — radimo direktno sa ljudima koji stoje iza posla.',
-      navigate: 'Navigacija', contact: 'Kontakt', city: 'Izrada sajtova Beograd', footer: 'Podnožje', top: 'Nazad na vrh', newTab: ' (otvara se u novoj kartici)',
-      privacy: 'Politika privatnosti',
+      start: 'Započnite projekat',
+      navigate: 'Navigacija', contact: 'Kontakt', studio: 'Studio', city: 'Izrada sajtova Beograd', footer: 'Podnožje', top: 'Nazad na vrh', newTab: ' (otvara se u novoj kartici)',
+      privacy: 'Politika privatnosti', inquiry: 'Upit za projekat',
     }
   : {
       line: 'An independent studio for strategy, design and development — working directly with the people behind the business.',
-      navigate: 'Navigate', contact: 'Contact', city: 'Web design Belgrade', footer: 'Footer', top: 'Back to top', newTab: ' (opens in a new tab)',
-      privacy: 'Privacy policy',
+      start: 'Start a project',
+      navigate: 'Navigate', contact: 'Contact', studio: 'Studio', city: 'Web design Belgrade', footer: 'Footer', top: 'Back to top', newTab: ' (opens in a new tab)',
+      privacy: 'Privacy policy', inquiry: 'Project inquiry',
     };
 
 const year = new Date().getFullYear();
 const { email, phone, location } = site.contact;
+const word = 'EdoLite';
 ---
 
 <footer class="footer defer-render">
-  <div class="container">
-    <div class="grid footer__top">
-      <div class="footer__col footer__intro">
-        <p class="footer__line" data-reveal>{t.line}</p>
+  <div class="container container--wide">
+    <div class="footer__top">
+      <div class="footer__intro" data-reveal>
+        <p class="footer__line">{t.line}</p>
+        <a class="footer__start" href={href(lang, 'contact')}>{t.start} <Arrow /></a>
       </div>
 
-      <nav class="footer__col footer__nav" aria-label={t.footer} data-reveal style="--reveal-delay:80">
-        <p class="label footer__label">{t.navigate}</p>
+      <nav class="footer__col" aria-label={t.footer} data-reveal style="--reveal-delay:80">
+        <p class="footer__label">{t.navigate}</p>
         <ul role="list">
           {nav.map((item) => <li><a class="link-quiet" href={item.href}>{item.label}</a></li>)}
-          <li><a class="link-quiet" href={href(lang, 'contact')}>{t.contact}</a></li>
-          <li><a class="link-quiet" href={href(lang, 'belgrade')}>{t.city}</a></li>
         </ul>
       </nav>
 
-      <div class="footer__col footer__contact" data-reveal style="--reveal-delay:160">
-        <p class="label footer__label">{t.contact}</p>
+      <div class="footer__col" data-reveal style="--reveal-delay:160">
+        <p class="footer__label">{t.contact}</p>
         <ul role="list">
           <li><a class="link-quiet" href={`mailto:${email}`}>{email}</a></li>
           {phone && <li><a class="link-quiet" href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></li>}
-          {location && <li class="footer__muted">{location}</li>}
+          <li><a class="link-quiet" href={href(lang, 'contact')}>{t.inquiry}</a></li>
           {
             site.social.map((s) => (
               <li>
@@ -58,84 +65,183 @@ const { email, phone, location } = site.contact;
         </ul>
       </div>
 
-      <div class="footer__col footer__top-link" data-reveal style="--reveal-delay:240">
-        <a href="#main" class="to-top" data-to-top>
-          {t.top} <Arrow class="to-top__arrow" />
-        </a>
+      <div class="footer__col" data-reveal style="--reveal-delay:240">
+        <p class="footer__label">{t.studio}</p>
+        <ul role="list">
+          {location && <li class="footer__muted">{location}</li>}
+          <li><a class="link-quiet" href={href(lang, 'belgrade')}>{t.city}</a></li>
+          <li><a class="link-quiet" href={href(lang, 'privacy')}>{t.privacy}</a></li>
+        </ul>
       </div>
     </div>
 
+    <p class="footer__mark" data-reveal="tile" aria-hidden="true">
+      {word.split('').map((ch, i) => <span style={`--l:${i}`}>{ch}</span>)}<i style={`--l:${word.length}`}></i>
+    </p>
 
     <div class="footer__legal">
       <p>© {year} {site.name}. {text.descriptor}.</p>
-      <a class="link-quiet footer__privacy" href={href(lang, 'privacy')}>{t.privacy}</a>
+      <a href="#main" class="to-top" data-to-top>
+        <span>{t.top}</span>
+        <span class="to-top__ring" aria-hidden="true"><Arrow class="to-top__arrow" /></span>
+      </a>
     </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    padding-top: var(--s-4);
-    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
-    background: var(--surface);
+    padding-top: clamp(4rem, 8vw, 6rem);
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    background: var(--paper);
     color: var(--ink-3);
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     line-height: 1.5;
     letter-spacing: -0.006em;
   }
-  .footer > .container { border-top: 1px solid var(--line); padding-top: var(--s-4); }
-  .footer__top { row-gap: 2rem; padding-bottom: var(--s-4); }
-  .footer__intro { grid-column: 1 / span 5; }
-  .footer__nav { grid-column: 7 / span 2; }
-  .footer__contact { grid-column: 9 / span 3; }
-  .footer__top-link { grid-column: 12 / span 1; justify-self: end; }
 
-  .footer__line { max-width: 40ch; font-size: 0.8125rem; color: var(--ink-2); }
-  .footer__label { color: var(--ink); font-size: 0.75rem; font-weight: 600; margin-bottom: 0.5rem; }
-  .footer ul { display: grid; gap: 0.1rem; }
-  .footer__muted { color: var(--ink-3); }
+  .footer > .container { container-type: inline-size; }
+
+  /* ---------- Columns ---------- */
+  .footer__top {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr));
+    gap: 2.5rem clamp(1.5rem, 3vw, 3rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .footer__intro { display: grid; justify-items: start; align-content: start; gap: 1.25rem; }
+  .footer__line {
+    max-width: 30ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.024em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .footer__start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 1.2rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    font-size: var(--t-body);
+    font-weight: 500;
+    transition: background-color var(--dur-fast) linear, transform var(--dur-spring) var(--spring);
+  }
+  .footer__start :global(svg) { width: 0.8em; height: 0.8em; transition: transform var(--dur-spring) var(--spring); }
+  .footer__start:active { transform: scale(0.96); transition-duration: 100ms; }
+  @media (hover: hover) {
+    .footer__start:hover { background: var(--accent-fill-hover); transform: translateY(-2px); }
+    .footer__start:hover :global(svg) { transform: translateX(3px); }
+  }
+
+  .footer__label { margin-bottom: 0.75rem; color: var(--ink); font-size: var(--t-label); font-weight: 500; }
+  .footer ul { display: grid; gap: 0.15rem; }
+  .footer__muted { display: flex; align-items: center; min-height: 32px; color: var(--ink-3); }
 
   .link-quiet {
     display: inline-flex;
     align-items: center;
-    min-height: 28px;
+    min-height: 32px;
     color: var(--ink-3);
     transition: color var(--dur-fast) linear;
     overflow-wrap: anywhere;
   }
-  .link-quiet:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.18em; }
-
-  .to-top {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    min-height: 44px;
-    white-space: nowrap;
-    color: var(--accent);
+  @media (hover: hover) {
+    .link-quiet:hover { color: var(--ink); }
   }
-  .to-top :global(.to-top__arrow) { width: 0.9em; height: 0.9em; rotate: -90deg; transition: translate var(--dur-spring) var(--spring); }
-  .to-top:hover :global(.to-top__arrow) { translate: 0 -2px; }
 
+  /* ---------- The wordmark, as large as the page allows ---------- */
+  .footer__mark {
+    display: flex;
+    align-items: baseline;
+    margin-top: clamp(3rem, 7vw, 6rem);
+    overflow: hidden;
+    padding-bottom: 0.04em;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 22.5vw, 23rem);
+    font-size: 27.5cqi; /* the word spans the full column */
+    font-weight: 600;
+    line-height: 0.82;
+    letter-spacing: -0.065em;
+    color: var(--ink);
+    user-select: none;
+  }
+  .footer__mark span { display: inline-block; }
+  .footer__mark i {
+    flex: none;
+    width: 0.2em;
+    height: 0.2em;
+    margin-left: 0.06em;
+    border-radius: 50%;
+    background: var(--warm);
+  }
+  /* Letters rise out of the baseline one after another */
+  :global(.js) .footer__mark[data-reveal='tile'] span,
+  :global(.js) .footer__mark[data-reveal='tile'] i {
+    translate: 0 105%;
+    transition: translate 1100ms var(--spring) calc(var(--l) * 55ms);
+  }
+  :global(.js) .footer__mark[data-reveal='tile'] i { translate: 0 0; scale: 0; transition: scale 700ms var(--spring-bounce) calc(var(--l) * 55ms + 200ms); }
+  :global(.js) .footer__mark[data-reveal='tile'].is-in span { translate: 0 0; }
+  :global(.js) .footer__mark[data-reveal='tile'].is-in i { scale: 1; }
+
+  /* ---------- Legal line ---------- */
   .footer__legal {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem 2rem;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    margin-top: 1.25rem;
     padding-top: 1rem;
     border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
     color: var(--ink-3);
   }
-  .footer__legal .link-quiet { min-height: 0; }
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    transition: color var(--dur-fast) linear;
+  }
+  .to-top__ring {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--ink);
+    transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+  }
+  .to-top :global(.to-top__arrow) { width: 0.85rem; height: 0.85rem; rotate: -90deg; transition: translate var(--dur-spring) var(--spring); }
+  @media (hover: hover) {
+    .to-top:hover { color: var(--ink); }
+    .to-top:hover .to-top__ring { background: var(--accent-fill); color: var(--on-accent); box-shadow: inset 0 0 0 1px var(--accent-fill); }
+    .to-top:hover :global(.to-top__arrow) { translate: 0 -2px; }
+  }
 
   @media (max-width: 899px) {
+    .footer__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer__intro { grid-column: 1 / -1; }
-    .footer__nav { grid-column: 1 / span 2; }
-    .footer__contact { grid-column: 3 / span 4; }
-    .footer__top-link { grid-column: 1 / -1; justify-self: start; }
   }
-  @media (max-width: 599px) {
-    .footer__nav { grid-column: 1 / span 2; }
-    .footer__contact { grid-column: 1 / -1; }
+  @media (max-width: 479px) {
+    .footer__top { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .footer__mark[data-reveal='tile'] span { translate: 0 0; transition: none; }
+    :global(.js) .footer__mark[data-reveal='tile'] i { scale: 1; transition: none; }
   }
 </style>
 

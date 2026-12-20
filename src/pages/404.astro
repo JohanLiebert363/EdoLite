@@ -2,40 +2,232 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import { href } from '../i18n';
+
+/*
+ * 404: a small dark stage on a rainy night, the way home in a white pill.
+ * Photo: Red Shuheart on Unsplash (Unsplash License),
+ * https://unsplash.com/photos/hQOct36DUSY
+ */
 ---
 
 <BaseLayout title="Stranica nije pronađena" description="Stranica koju tražite ne postoji." noindex>
-  <section class="container nf" aria-labelledby="nf-title">
-    <p class="label nf__code load-in" style="--i:0"><span>(404)</span> Stranica nije pronađena</p>
-    <h1 id="nf-title" class="display nf__title load-in" style="--i:1">
-      Ova stranica <span class="accent-word">nije</span> ovde.
-    </h1>
-    <p class="lede muted nf__text load-in" style="--i:2">
-      Link je možda zastareo ili je adresa pogrešno upisana. Sve što radimo je na jedan klik od početne strane.
-    </p>
-    <div class="nf__actions load-in" style="--i:3">
-      <Button href={href('sr', 'home')}>Nazad na početnu</Button>
-      <Button href={href('sr', 'contact')} variant="secondary" arrow={false}>Kontaktirajte studio</Button>
+  <section class="nf" aria-labelledby="nf-title">
+    <div class="nf__stage">
+      <span class="nf__photo" aria-hidden="true">
+        <img src="/hero/night-street-1200.webp" alt="" decoding="async" fetchpriority="high" />
+      </span>
+      <span class="nf__shade" aria-hidden="true"></span>
+      <canvas class="nf__rain" data-nf-rain aria-hidden="true"></canvas>
+      <span class="nf__big" aria-hidden="true">404</span>
+
+      <div class="nf__copy">
+        <h1 id="nf-title" class="nf__title load-in" style="--i:1">Ova stranica <em>nije ovde.</em></h1>
+        <p class="nf__text load-in" style="--i:2">
+          Link je možda zastareo ili je adresa pogrešno upisana. Sve što radimo je na jedan klik od početne strane.
+        </p>
+        <div class="nf__actions load-in" style="--i:3">
+          <Button href={href('sr', 'home')} variant="inverse" size="lg" arrow>Nazad na početnu</Button>
+          <a class="nf__glass" href={href('sr', 'contact')}>Kontaktirajte studio</a>
+        </div>
+        <p class="nf__en load-in" style="--i:4" lang="en">
+          Page not found. <a href={href('en', 'home')}>Go to the English homepage</a>
+        </p>
+      </div>
     </div>
-    <p class="nf__en load-in" style="--i:4" lang="en">
-      Page not found. <a class="link" href={href('en', 'home')}>Go to the English homepage</a>.
-    </p>
   </section>
 </BaseLayout>
 
 <style>
   .nf {
-    min-height: 88svh;
-    display: grid;
-    align-content: center;
-    gap: 2rem;
-    padding-top: calc(var(--header-h) + 3rem);
-    padding-bottom: 5rem;
+    margin-top: var(--header-h);
+    padding: 0.5rem clamp(0.5rem, 1.1vw, 1rem) clamp(0.5rem, 1.1vw, 1rem);
   }
-  .nf__code { color: var(--ink-2); }
-  .nf__code span { color: var(--accent); margin-right: 0.5rem; }
-  .nf__title { font-size: clamp(2.75rem, 8vw, 6rem); letter-spacing: -0.035em; max-width: 10em; }
-  .nf__text { max-width: 34ch; }
-  .nf__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .nf__en { color: var(--ink-3); font-size: 0.9375rem; }
+  .nf__stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: max(520px, min(760px, calc(100svh - var(--header-h) - 1.5rem)));
+    padding: clamp(5rem, 9vw, 7rem) var(--gutter) clamp(2rem, 5vw, 3.5rem);
+    border-radius: clamp(18px, 2vw, 28px);
+    overflow: hidden;
+    background: #0d0b09;
+    color: #ffffff;
+  }
+  .nf__photo,
+  .nf__shade,
+  .nf__rain { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+  .nf__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 65%;
+    filter: brightness(0.6) saturate(0.85) blur(2px);
+    scale: 1.04;
+    animation: nf-photo 2400ms var(--ease-out) both;
+  }
+  @keyframes nf-photo { from { opacity: 0; scale: 1.12; } }
+  .nf__shade {
+    background:
+      linear-gradient(180deg, rgba(8, 6, 4, 0.45) 0%, rgba(8, 6, 4, 0.2) 40%, rgba(8, 6, 4, 0.82) 100%),
+      linear-gradient(90deg, rgba(8, 6, 4, 0.6) 0%, transparent 70%);
+  }
+  .nf__rain { width: 100%; height: 100%; z-index: -1; }
+
+  /* A huge, faint 404 behind the copy, like a reflection in a shop window */
+  .nf__big {
+    position: absolute;
+    right: clamp(-1rem, -1vw, 0rem);
+    top: 50%;
+    z-index: -1;
+    translate: 0 -55%;
+    font-size: clamp(9rem, 30vw, 26rem);
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.07em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(63, 162, 255, 0.35);
+    background: linear-gradient(180deg, rgba(63, 162, 255, 0.22), rgba(255, 255, 255, 0.02));
+    -webkit-background-clip: text;
+    background-clip: text;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    animation: nf-big 1600ms var(--spring) 200ms both;
+  }
+  @keyframes nf-big { from { opacity: 0; translate: 0 -45%; filter: blur(12px); } }
+
+  .nf__copy { display: grid; justify-items: start; gap: 1.15rem; max-width: 46rem; }
+  .nf__title {
+    font-size: clamp(2.75rem, 6.6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    max-width: 11ch;
+    text-shadow: 0 2px 40px rgba(6, 4, 2, 0.5);
+  }
+  .nf__title em { color: rgba(255, 255, 255, 0.55); }
+  .nf__text {
+    max-width: 40ch;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    line-height: 1.5;
+  }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .nf__glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    padding: 0 1.6rem;
+    border-radius: var(--r-pill);
+    background: var(--glass);
+    border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: #ffffff;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    transition: background-color 240ms var(--ease-out), transform var(--dur-spring) var(--spring);
+  }
+  @media (hover: hover) {
+    .nf__glass:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-2px); }
+  }
+  .nf__glass:active { transform: scale(0.96); transition-duration: 100ms; }
+  .nf__stage :focus-visible { outline-color: #ffffff; }
+  .nf__en { color: rgba(255, 255, 255, 0.62); font-size: 0.9375rem; margin-top: 0.25rem; }
+  .nf__en a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #ffffff;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.4);
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 599px) {
+    .nf__big { top: 22%; right: -0.5rem; }
+    .nf__actions > * { flex: 1 1 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf__photo img { animation-name: nf-fade; }
+    .nf__big { animation-name: nf-fade; }
+  }
+  @keyframes nf-fade { from { opacity: 0; } }
+  @media (prefers-reduced-transparency: reduce) {
+    .nf__glass { background: #1a1714; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
 </style>
+
+<script>
+  /* Soft rain over the photo; pauses off screen and in background tabs, and
+     draws one still frame with reduced motion. */
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-nf-rain]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && ctx) {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    type Drop = { x: number; y: number; len: number; speed: number; alpha: number };
+    let drops: Drop[] = [];
+    let w = 0;
+    let h = 0;
+    let running = false;
+    let raf = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const slant = 0.05;
+    const make = (anywhere: boolean): Drop => {
+      const depth = Math.random();
+      return {
+        x: Math.random() * (w + 40),
+        y: anywhere ? Math.random() * h : -30 - Math.random() * h * 0.3,
+        len: 9 + depth * 20,
+        speed: 6 + depth * 10,
+        alpha: 0.1 + depth * 0.35,
+      };
+    };
+    const size = () => {
+      const r = canvas.getBoundingClientRect();
+      w = r.width;
+      h = r.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drops = Array.from({ length: Math.round(Math.min(200, (w * h) / 5000)) }, () => make(true));
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 1;
+      for (const d of drops) {
+        ctx.strokeStyle = `rgba(225,238,255,${d.alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - d.len * slant, d.y + d.len);
+        ctx.stroke();
+      }
+    };
+    const tick = () => {
+      for (let i = 0; i < drops.length; i++) {
+        const d = drops[i];
+        d.y += d.speed;
+        d.x -= d.speed * slant;
+        if (d.y > h + 30) drops[i] = make(false);
+      }
+      draw();
+      if (running) raf = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (running || still || document.hidden) return;
+      running = true;
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+    size();
+    draw();
+    new ResizeObserver(() => { size(); draw(); }).observe(canvas);
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  }
+</script>

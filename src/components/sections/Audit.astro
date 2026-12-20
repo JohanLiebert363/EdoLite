@@ -4,12 +4,14 @@ import { href, langFromUrl } from '../../i18n';
 
 /*
  * A free site check. The visitor types an address; Google PageSpeed Insights
- * scores it on a phone, and the four scores close like activity rings.
- * The result links straight to an inquiry with the scores filled in.
+ * scores it on a phone, and the four scores close like rings (ink when good,
+ * warm when it needs work). The result links straight to an inquiry with the
+ * scores filled in.
  */
 const lang = langFromUrl(Astro.url);
 const copy = {
   sr: {
+    eyebrow: 'Besplatna provera',
     title: 'Koliko je brz vaš sajt?',
     titleEm: 'Proverite besplatno.',
     aside: 'Upišite adresu i za pola minuta dobijate ocenu brzine, pristupačnosti i SEO-a, merenu na telefonu, kao što vas vidi Google.',
@@ -21,6 +23,7 @@ const copy = {
     cats: { performance: 'Brzina', accessibility: 'Pristupačnost', 'best-practices': 'Dobra praksa', seo: 'SEO' },
     metrics: { lcp: 'Glavni sadržaj vidljiv', cls: 'Pomeranje rasporeda', tbt: 'Blokiranje', fcp: 'Prvi prikaz' },
     good: 'Odlično', ok: 'Može bolje', poor: 'Sporo',
+    tones: { good: 'Odlično', ok: 'Može bolje', poor: 'Slabo' },
     verdict: {
       good: 'Odličan rezultat. Ovaj sajt je brži od većine.',
       ok: 'Solidno, ali ostavljate posetioce da čekaju. Tu se gube upiti.',
@@ -34,10 +37,11 @@ const copy = {
       fail: 'Merenje trenutno nije uspelo. Pokušajte ponovo za minut, ili otvorite',
       failLink: 'PageSpeed Insights',
     },
-    msg: 'Proverio/la sam sajt na vašoj stranici:',
+    msg: 'Rezultat provere sajta alatom sa vaše stranice:',
     privacy: 'Adresu šaljemo Google-ovom servisu PageSpeed Insights radi merenja. Ne čuvamo je.',
   },
   en: {
+    eyebrow: 'Free check',
     title: 'How fast is your site?',
     titleEm: 'Check for free.',
     aside: 'Type an address and in about thirty seconds get scores for speed, accessibility and SEO, measured on a phone, the way Google sees it.',
@@ -49,6 +53,7 @@ const copy = {
     cats: { performance: 'Performance', accessibility: 'Accessibility', 'best-practices': 'Best practices', seo: 'SEO' },
     metrics: { lcp: 'Main content visible', cls: 'Layout shift', tbt: 'Blocking time', fcp: 'First paint' },
     good: 'Good', ok: 'Needs work', poor: 'Slow',
+    tones: { good: 'Good', ok: 'Needs work', poor: 'Poor' },
     verdict: {
       good: 'A great result. This site is faster than most.',
       ok: 'Decent, but visitors are kept waiting, and that is where inquiries are lost.',
@@ -72,13 +77,13 @@ const config = { copy, key: site.pagespeed.key, contact: href(lang, 'contact'), 
 ---
 
 <section class="section audit" id="audit" aria-labelledby="audit-title">
-  <div class="container">
-    <header class="intro audit__head">
-      <h2 id="audit-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
-      <p>{copy.aside}</p>
+  <div class="container container--wide">
+    <header class="audit__head" data-rise>
+      <h2 id="audit-title" class="audit__title">{copy.title} <em>{copy.titleEm}</em></h2>
+      <p class="audit__note">{copy.aside}</p>
     </header>
 
-    <div class="audit__card" data-audit data-config={JSON.stringify(config)}>
+    <div class="audit__card" data-audit data-config={JSON.stringify(config)} data-rise>
       <form class="audit__form" data-audit-form novalidate>
         <label class="sr-only" for="audit-url">{copy.label}</label>
         <div class="audit__field">
@@ -98,25 +103,32 @@ const config = { copy, key: site.pagespeed.key, contact: href(lang, 'contact'), 
       </div>
 
       <div class="audit__result" data-result hidden>
-        <p class="audit__site label" data-site></p>
+        <div class="audit__top">
+          <p class="audit__site" data-site></p>
+          <p class="audit__verdict" data-verdict></p>
+        </div>
         <ul class="rings" role="list">
           {cats.map(([id, name]) => (
             <li class="ring" data-cat={id}>
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle class="ring__bg" cx="60" cy="60" r="52" />
-                <circle class="ring__fg" cx="60" cy="60" r="52" pathLength="100" />
-              </svg>
-              <span class="ring__score" data-score>–</span>
+              <span class="ring__dial">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="ring__bg" cx="60" cy="60" r="52" />
+                  <circle class="ring__fg" cx="60" cy="60" r="52" pathLength="100" />
+                </svg>
+                <span class="ring__score" data-score>–</span>
+              </span>
               <span class="ring__name">{name}</span>
+              <span class="ring__tone" aria-hidden="true" data-good={copy.tones.good} data-ok={copy.tones.ok} data-poor={copy.tones.poor}></span>
             </li>
           ))}
         </ul>
-        <p class="audit__verdict" data-verdict></p>
         <dl class="metrics" data-metrics></dl>
-        <p class="audit__ours">{copy.ours}</p>
-        <div class="audit__actions">
-          <a class="pill" href={href(lang, 'contact')} data-cta>{copy.cta}</a>
-          <a class="go" href="https://pagespeed.web.dev/" target="_blank" rel="noopener" data-full>{copy.full} ↗</a>
+        <div class="audit__foot">
+          <p class="audit__ours">{copy.ours}</p>
+          <div class="audit__actions">
+            <a class="go audit__full" href="https://pagespeed.web.dev/" target="_blank" rel="noopener" data-full>{copy.full} ↗</a>
+            <a class="pill" href={href(lang, 'contact')} data-cta>{copy.cta}</a>
+          </div>
         </div>
       </div>
     </div>
@@ -124,116 +136,214 @@ const config = { copy, key: site.pagespeed.key, contact: href(lang, 'contact'), 
 </section>
 
 <style>
-  .audit__head { margin-bottom: var(--s-5); }
+  .audit { scroll-margin-top: var(--header-h); }
+
+  /* ---------- Opener (same as Work) ---------- */
+  .audit__head {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .audit__title { font-size: var(--t-1); max-width: 16ch; }
+  .audit__title em { color: var(--ink-3); }
+  .audit__note { max-width: 46ch; color: var(--ink-3); font-size: var(--t-3); line-height: 1.4; }
+
+  /* ---------- Panel ---------- */
   .audit__card {
-    max-width: 52rem;
-    margin-inline: auto;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
+    position: relative;
+    isolation: isolate;
+    padding: clamp(1.25rem, 4vw, 3.5rem);
     border-radius: var(--r-lg);
-    background: var(--paper-raised);
-    box-shadow: var(--shadow-tile);
+    background: var(--surface);
+  }
+  :root[data-theme='dark'] .audit__card { box-shadow: var(--shadow-tile); }
+  /* A faint warm light behind the field */
+  .audit__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(55% 70% at 0% 0%, color-mix(in srgb, var(--warm) 10%, transparent) 0%, transparent 70%);
   }
 
+  /* ---------- The field: one big pill ---------- */
+  .audit__form { max-width: 50rem; }
   .audit__field {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+    gap: 0.75rem;
+    min-height: 4.25rem;
+    padding: 0.45rem 0.45rem 0.45rem 1.5rem;
     border-radius: var(--r-pill);
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--line);
-    transition: box-shadow var(--dur-ui) var(--ease-out);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 320ms var(--spring);
   }
-  @media (hover: hover) { .audit__field:hover:not(:focus-within) { box-shadow: inset 0 0 0 1px var(--ink-3); } }
-  .audit__field:focus-within { box-shadow: inset 0 0 0 2px var(--accent-fill), 0 0 0 4px color-mix(in srgb, var(--accent-fill) 18%, transparent); }
-  .audit__icon { width: 1.15rem; height: 1.15rem; color: var(--ink-3); flex: none; transition: color var(--dur-ui) var(--ease-out), scale var(--dur-spring) var(--spring-bounce); }
-  .audit__field:focus-within .audit__icon { color: var(--accent); scale: 1.12; }
+  :root[data-theme='dark'] .audit__field { box-shadow: inset 0 0 0 1px var(--line-strong); }
+  @media (hover: hover) { .audit__field:hover:not(:focus-within) { box-shadow: inset 0 0 0 1px var(--ink-3), 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.06); } }
+  .audit__field:focus-within { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 5px color-mix(in srgb, var(--ink) 10%, transparent); }
+  .audit__icon { width: 1.35rem; height: 1.35rem; color: var(--ink-3); flex: none; transition: color var(--dur-ui) var(--ease-out), scale var(--dur-spring) var(--spring-bounce); }
+  .audit__field:focus-within .audit__icon { color: var(--ink); scale: 1.12; }
   .audit__field input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: 48px;
     border: 0;
     background: none;
-    font-size: 1.125rem;
+    font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+    letter-spacing: -0.02em;
+    caret-color: var(--warm);
     outline: none;
   }
-  .audit__field input::placeholder { color: var(--ink-3); }
-  .audit__msg { min-height: 1.4em; margin-top: 0.5rem; padding-inline: 1.1rem; font-size: var(--t-small); color: var(--danger); }
-  .audit__msg :global(a) { color: var(--accent); text-decoration: underline; }
-  .audit__privacy { padding-inline: 1.1rem; font-size: 0.75rem; color: var(--ink-3); }
+  .audit__field input::placeholder { color: var(--ink-3); opacity: 0.7; }
+  .audit__run { min-height: 3.25rem; padding-inline: 1.75rem; font-size: 1.0625rem; }
+  .audit__msg { min-height: 1.4em; margin-top: 0.6rem; padding-inline: 1.5rem; font-size: var(--t-small); color: var(--danger); }
+  .audit__msg :global(a) { color: var(--ink); text-decoration: underline; }
+  .audit__privacy { padding-inline: 1.5rem; font-size: 0.8125rem; color: var(--ink-3); }
 
-  .audit__progress { display: grid; justify-items: center; gap: 0.75rem; padding: var(--s-4) 0 var(--s-2); text-align: center; color: var(--ink-3); }
+  /* ---------- Measuring ---------- */
+  .audit__progress { display: grid; justify-items: start; gap: 0.85rem; padding: var(--s-4) 0 var(--s-2); color: var(--ink-2); }
+  .audit__progress p { font-size: var(--t-3); letter-spacing: -0.02em; }
   .audit__spinner {
     width: 28px; height: 28px; border-radius: 50%;
-    border: 3px solid var(--surface-2);
-    border-top-color: var(--accent-fill);
+    border: 2.5px solid var(--line-strong);
+    border-top-color: var(--ink);
     animation: spin 800ms linear infinite;
   }
   @keyframes spin { to { rotate: 360deg; } }
-  .audit__track { width: min(100%, 20rem); height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-  .audit__track span { display: block; height: 100%; width: 100%; background: var(--accent-fill); border-radius: inherit; transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 900ms var(--ease-out); }
+  .audit__track { width: min(100%, 26rem); height: 2px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+  .audit__track span { display: block; height: 100%; width: 100%; background: var(--ink); border-radius: inherit; transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 900ms var(--ease-out); }
 
-  .audit__result { margin-top: var(--s-4); display: grid; gap: var(--s-3); }
-  .audit__site { text-align: center; color: var(--ink-3); overflow-wrap: anywhere; }
+  /* ---------- Result ---------- */
+  .audit__result { margin-top: clamp(2rem, 4vw, 3rem); display: grid; gap: clamp(1rem, 2vw, 1.5rem); animation: result-in 700ms var(--spring) both; }
+  @keyframes result-in { from { opacity: 0; translate: 0 16px; } }
+  .audit__top { display: grid; justify-items: start; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .audit__site {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--r-pill);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 0.875rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .audit__verdict { max-width: 30ch; font-size: clamp(1.5rem, 2.8vw, 2.25rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; }
 
   /* ---------- Rings ---------- */
-  .rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); }
-  .ring { position: relative; display: grid; justify-items: center; gap: 0.5rem; text-align: center; }
-  .ring svg { width: min(100%, 120px); rotate: -90deg; }
-  .ring circle { fill: none; stroke-width: 11; }
-  .ring__bg { stroke: var(--surface-2); }
+  .rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+  .ring {
+    --c: var(--ink-3);
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.25rem;
+    padding: clamp(1.1rem, 2vw, 1.75rem) 0.75rem 1.25rem;
+    border-radius: var(--r-md);
+    background: var(--paper-raised);
+    text-align: center;
+  }
+  :root[data-theme='dark'] .ring { box-shadow: var(--shadow-tile); }
+  .ring__dial { position: relative; display: grid; place-items: center; width: min(100%, 132px); aspect-ratio: 1; margin-bottom: 0.6rem; }
+  .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+  .ring circle { fill: none; stroke-width: 7; }
+  .ring__bg { stroke: var(--line); }
   .ring__fg {
-    stroke: var(--c, var(--ink-3));
+    stroke: var(--c);
     stroke-linecap: round;
     stroke-dasharray: 100;
     stroke-dashoffset: calc(100 - var(--v, 0));
     transition: stroke-dashoffset 1400ms var(--spring), stroke 400ms linear;
     transition-delay: calc(var(--i, 0) * 120ms);
   }
-  .ring[data-tone='good'] { --c: #30c254; }
-  .ring[data-tone='ok'] { --c: #ff9f0a; }
-  .ring[data-tone='poor'] { --c: #ff3b30; }
+  /* Neutral when good, warm when it needs work: no traffic lights */
+  .ring[data-tone='good'] { --c: var(--ink); }
+  .ring[data-tone='ok'] { --c: var(--warm); }
+  .ring[data-tone='poor'] { --c: var(--warm-2); }
   .ring__score {
-    position: absolute;
-    top: 0;
-    width: min(100%, 120px);
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
+    position: relative;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 600;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ring__name { font-size: var(--t-small); font-weight: 500; letter-spacing: -0.01em; }
+  .ring__tone { min-height: 1.3em; font-size: 0.8125rem; color: var(--ink-3); }
+  .ring[data-tone='good'] .ring__tone::before { content: attr(data-good); }
+  .ring[data-tone='ok'] .ring__tone::before { content: attr(data-ok); color: var(--warm); }
+  .ring[data-tone='poor'] .ring__tone::before { content: attr(data-poor); color: var(--warm-2); }
+  /* Light theme: the warm tones need a little more depth to read as text */
+  :root:not([data-theme='dark']) .ring[data-tone='ok'] .ring__tone::before { color: #0052cc; }
+  :root:not([data-theme='dark']) .ring[data-tone='poor'] .ring__tone::before { color: #2f63c9; }
+
+  /* ---------- Metrics: four quiet cells ---------- */
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+  .metrics :global(div) {
+    display: grid;
+    align-content: space-between;
+    gap: 0.75rem;
+    min-height: 6.5rem;
+    padding: 1rem 1.15rem 1.1rem;
+    border-radius: var(--r-md);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .metrics :global(dt) { font-size: 0.8125rem; color: var(--ink-3); line-height: 1.3; }
+  .metrics :global(dd) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    font-weight: 500;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
-  .ring__name { font-size: var(--t-small); font-weight: 500; }
+  .metrics :global(dd::before) { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .metrics :global([data-tone='good']) { --c: var(--ink); }
+  .metrics :global([data-tone='ok']) { --c: var(--warm); }
+  .metrics :global([data-tone='poor']) { --c: var(--warm-2); }
 
-  .audit__verdict { text-align: center; font-size: var(--t-3); font-weight: 600; letter-spacing: -0.02em; max-width: 34ch; margin-inline: auto; }
+  .audit__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .audit__ours { max-width: 40ch; color: var(--ink-3); font-size: var(--t-small); }
+  .audit__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+  .audit__full { color: var(--ink); }
 
-  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
-  .metrics :global(div) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 1.1rem; }
-  .metrics :global(div:nth-child(n + 3)) { border-top: 1px solid var(--line); }
-  .metrics :global(div:nth-child(odd)) { border-right: 1px solid var(--line); }
-  .metrics :global(dt) { font-size: var(--t-small); color: var(--ink-2); }
-  .metrics :global(dd) { display: flex; align-items: center; gap: 0.45rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .metrics :global(dd::before) { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-  .metrics :global([data-tone='good']) { --c: #30c254; }
-  .metrics :global([data-tone='ok']) { --c: #ff9f0a; }
-  .metrics :global([data-tone='poor']) { --c: #ff3b30; }
-
-  .audit__ours { text-align: center; color: var(--ink-3); font-size: var(--t-small); }
-  .audit__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem 1.5rem; }
-
+  @media (max-width: 899px) {
+    .rings, .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 599px) {
-    .rings { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-3); }
-    .metrics { grid-template-columns: minmax(0, 1fr); }
-    .metrics :global(div:nth-child(odd)) { border-right: 0; }
-    .metrics :global(div:nth-child(n + 2)) { border-top: 1px solid var(--line); }
-    .audit__run { padding-inline: 1rem; }
+    .audit__card { margin-inline: calc(var(--gutter) * -0.6); padding: 1.1rem; border-radius: 24px; }
+    .audit__field { min-height: 3.75rem; padding: 0.35rem 0.35rem 0.35rem 1.05rem; gap: 0.5rem; }
+    .audit__icon { display: none; }
+    .audit__run { min-height: 3rem; padding-inline: 1.15rem; }
+    .audit__msg, .audit__privacy { padding-inline: 1.05rem; }
+    .rings, .metrics { gap: 0.5rem; }
+    .ring { padding: 1rem 0.5rem 1rem; }
+    .ring__dial { width: min(100%, 108px); }
+    .metrics :global(div) { min-height: 0; padding: 0.85rem 0.95rem; }
+    .audit__foot { flex-direction: column; align-items: stretch; }
+    .audit__actions { flex-direction: column-reverse; align-items: stretch; }
+    .audit__actions .pill { width: 100%; }
+    .audit__full { justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ring__fg { transition: none; }
     .audit__spinner { animation-duration: 2.4s; }
+    .audit__result { animation-name: fade-in; }
   }
 </style>
 

@@ -5,7 +5,7 @@ import { href, langFromUrl, sectionHref } from '../i18n';
 /*
  * The contact button that never leaves the screen.
  *
- * A glass pill sits in the bottom-right corner (bottom centre on phones). It
+ * A dark glass pill (readable over light and dark pages) sits in the bottom-right corner (bottom centre on phones). It
  * opens a panel: call, WhatsApp and Viber, a three-field quick message, and
  * links to the full inquiry and the website picker. A dot shows whether
  * the studio is inside working hours (Belgrade time, site.contact.hours).
@@ -151,42 +151,63 @@ const config = {
   }
   .dock.is-open { z-index: 60; }
 
-  /* ---------- The button ---------- */
+  /* ---------- The button: a dark glass pill that reads on light and dark pages ---------- */
   .dock__btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.65rem;
     min-height: 52px;
-    padding: 0 1.1rem 0 1rem;
+    padding: 0 1.15rem 0 1.05rem;
     border-radius: var(--r-pill);
-    background: var(--accent-fill);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    background: rgba(18, 18, 22, 0.78);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
     color: #fff;
     font-weight: 500;
     letter-spacing: -0.012em;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 24px color-mix(in srgb, var(--accent-fill) 38%, transparent), 0 2px 6px rgba(0, 0, 0, 0.12);
-    transition: transform var(--dur-spring) var(--spring), box-shadow var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 12px 32px -12px rgba(0, 0, 0, 0.55),
+      0 2px 6px rgba(0, 0, 0, 0.12);
+    transition: transform var(--dur-spring) var(--spring), background-color var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
     animation: dock-in 900ms var(--spring-bounce) 1200ms backwards;
   }
   @keyframes dock-in { from { opacity: 0; transform: translateY(24px) scale(0.9); } }
   @media (hover: hover) {
-    .dock__btn:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 32px color-mix(in srgb, var(--accent-fill) 48%, transparent), 0 2px 6px rgba(0, 0, 0, 0.12); }
+    .dock__btn:hover { transform: translateY(-2px); background-color: rgba(18, 18, 22, 0.9); }
+    .dock__btn:hover .dock__chev { translate: 0 -2px; }
   }
   .dock__btn:active { transform: scale(0.95); transition-duration: 100ms; }
-  .dock__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .dock__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .dock.is-open .dock__btn { opacity: 0; transform: scale(0.9); pointer-events: none; }
   .dock__label--short { display: none; }
-  .dock__chev { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dock__chev {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0.35rem;
+    margin-right: -0.4rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--dur-spring) var(--spring);
+  }
 
   .dock__status {
     position: relative;
     flex: none;
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #ffd60a;
+    box-shadow: 0 0 0 3px rgba(255, 214, 10, 0.18);
   }
-  .dock[data-online] .dock__status { background: #30d158; }
+  .dock[data-online] .dock__status { background: #30d158; box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.2); }
   .dock[data-online] .dock__btn .dock__status::after {
     content: '';
     position: absolute;
@@ -195,74 +216,132 @@ const config = {
     border: 2px solid #30d158;
     animation: ping 2.4s var(--ease-out) infinite;
   }
-  @keyframes ping { 0% { opacity: 0.9; scale: 0.6; } 80%, 100% { opacity: 0; scale: 1.6; } }
+  @keyframes ping { 0% { opacity: 0.9; scale: 0.6; } 80%, 100% { opacity: 0; scale: 1.8; } }
 
-  /* ---------- The panel ---------- */
+  /* ---------- The panel: dark glass in both themes ----------
+     It borrows the dark theme's tokens so the shared .input and .pill look
+     right inside it whatever the page theme is. */
   .dock__panel {
+    --paper: #141417;
+    --paper-raised: rgba(255, 255, 255, 0.06);
+    --fill: rgba(255, 255, 255, 0.1);
+    --ink: #f5f5f6;
+    --ink-2: #c9c9ce;
+    --ink-3: #9a9aa2;
+    --line: rgba(255, 255, 255, 0.1);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --accent: #f5f5f6;
+    --accent-fill: #f5f5f6;
+    --accent-fill-hover: #ffffff;
+    --on-accent: #0b0b0c;
+    --danger: #ff6961;
+    color-scheme: dark;
+
     position: absolute;
     right: 0;
     bottom: 0;
-    width: min(392px, calc(100vw - 2.5rem));
+    width: min(400px, calc(100vw - 2.5rem));
     max-height: calc(100dvh - var(--header-h) - 2.5rem);
     overflow: auto;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
     display: grid;
     gap: 1rem;
     padding: 1.25rem;
     border-radius: var(--r-lg);
-    background: var(--material-thick);
-    -webkit-backdrop-filter: var(--blur);
-    backdrop-filter: var(--blur);
-    box-shadow: inset 0 0 0 1px var(--material-edge), 0 24px 64px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.08);
+    background: rgba(20, 20, 24, 0.82);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 30px 80px -20px rgba(0, 0, 0, 0.6),
+      0 6px 18px rgba(0, 0, 0, 0.18);
     color: var(--ink);
     transform-origin: 100% 100%;
     transition: opacity 260ms var(--ease-out), transform 560ms var(--spring), translate 560ms var(--spring);
   }
   .dock__panel:not(.is-in) { opacity: 0; transform: scale(0.6); }
+  /* The contents follow the panel in, a beat later */
+  .dock__panel > * { transition: opacity 420ms var(--ease-out) 120ms, translate 620ms var(--spring) 120ms; }
+  .dock__panel:not(.is-in) > * { opacity: 0; translate: 0 10px; }
   .dock__grab { display: none; }
   .dock__scrim { display: none; }
 
   .dock__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-  .dock__avail { display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; color: var(--ink-3); }
-  .dock__title { margin-top: 0.3rem; font-size: 1.3125rem; letter-spacing: -0.022em; line-height: 1.15; outline: none; }
-  .dock__x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fill); color: var(--ink-3); transition: color var(--dur-fast) linear, scale var(--dur-spring) var(--spring); }
+  .dock__avail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.7rem 0.25rem 0.6rem;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.07);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+  .dock__title { margin-top: 0.75rem; font-size: 1.5rem; letter-spacing: -0.035em; line-height: 1.1; outline: none; max-width: 16ch; }
+  .dock__x { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--fill); color: var(--ink-2); transition: color var(--dur-fast) linear, background-color var(--dur-ui) var(--ease-out), scale var(--dur-spring) var(--spring); }
+  .dock__x::before { content: ''; position: absolute; width: 44px; height: 44px; } /* 44px tap target */
   .dock__x svg { width: 0.75rem; height: 0.75rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; transition: rotate var(--dur-spring) var(--spring); }
-  @media (hover: hover) { .dock__x:hover { color: var(--ink); } .dock__x:hover svg { rotate: 90deg; } }
+  @media (hover: hover) { .dock__x:hover { color: var(--ink); background: rgba(255, 255, 255, 0.16); } .dock__x:hover svg { rotate: 90deg; } }
   .dock__x:active { scale: 0.9; }
+  .dock__x:focus-visible { outline-color: #fff; }
 
+  /* Channels: glass tiles, monochrome icons with a touch of each app's colour */
   .dock__ch { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.5rem; }
   .dock__ch a {
     display: grid;
     justify-items: center;
-    gap: 0.4rem;
-    padding: 0.75rem 0.25rem 0.6rem;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.85rem 0.25rem 0.7rem;
     border-radius: var(--r-md);
-    background: var(--paper-raised);
-    box-shadow: inset 0 0 0 1px var(--line);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     font-size: 0.75rem;
     font-weight: 500;
-    transition: transform var(--dur-spring) var(--spring);
+    color: var(--ink-2);
+    transition: transform var(--dur-spring) var(--spring), background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
   }
-  .dock__ch a:active { transform: scale(0.94); }
-  @media (hover: hover) { .dock__ch a:hover { transform: translateY(-2px); } }
-  .dock__ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; }
-  .dock__ico svg { width: 22px; height: 22px; fill: #fff; }
-  .dock__ico--call { background: linear-gradient(180deg, #5ee07a, #29b84a); }
-  .dock__ico--wa { background: linear-gradient(180deg, #4ce07f, #1faa52); }
-  .dock__ico--viber { background: linear-gradient(180deg, #8f7ff7, #6150e6); }
-  .dock__ico--mail { background: linear-gradient(180deg, #4aa7ff, #0a6fe3); }
+  .dock__ch a:active { transform: scale(0.94); transition-duration: 100ms; }
+  .dock__ch a:focus-visible { outline-color: #fff; }
+  @media (hover: hover) {
+    .dock__ch a:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+    .dock__ch a:hover .dock__ico { scale: 1.08; }
+  }
+  .dock__ico {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    transition: scale var(--dur-spring) var(--spring-bounce);
+  }
+  .dock__ico svg { width: 20px; height: 20px; fill: #fff; }
+  .dock__ico--call { background: rgba(48, 209, 88, 0.2); }
+  .dock__ico--call svg { fill: #5ee07a; }
+  .dock__ico--wa { background: rgba(37, 211, 102, 0.18); }
+  .dock__ico--wa svg { fill: #4ade80; }
+  .dock__ico--viber { background: rgba(115, 96, 242, 0.24); }
+  .dock__ico--viber svg { fill: #b4a8ff; }
+  .dock__ico--mail { background: rgba(63, 162, 255, 0.18); }
+  .dock__ico--mail svg { fill: #8cc8ff; }
 
   .dock__form { display: grid; gap: 0.5rem; }
   .dock__or { display: flex; align-items: center; gap: 0.75rem; font-size: 0.75rem; color: var(--ink-3); margin-bottom: 0.25rem; }
   .dock__or::before, .dock__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
   .dock__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-  /* Fields use the shared .input look (global.css) */
+  /* Fields use the shared .input look (global.css), on the panel's dark tokens */
+  .dock__field :global(.input) { background: rgba(255, 255, 255, 0.06); }
+  .dock__field :global(.input:focus) { background: rgba(255, 255, 255, 0.09); }
   .dock__field textarea { resize: none; min-height: 0; }
   .dock__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .dock__msg { min-height: 0; font-size: 0.8125rem; color: var(--danger); }
   .dock__msg:empty { display: none; }
   .dock__msg :global(a) { color: var(--accent); text-decoration: underline; }
-  .dock__send { width: 100%; }
+  .dock__send { width: 100%; min-height: 48px; margin-top: 0.25rem; }
+  .dock__send:focus-visible { outline-color: #fff; }
 
   .dock__done { display: grid; justify-items: center; gap: 0.35rem; padding: 0.75rem 0; text-align: center; outline: none; }
   .dock__done svg { width: 52px; height: 52px; margin-bottom: 0.35rem; }
@@ -274,7 +353,9 @@ const config = {
   .dock__done p:last-child { color: var(--ink-3); font-size: var(--t-small); }
 
   .dock__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-top: 0.25rem; border-top: 1px solid var(--line); font-size: var(--t-small); }
-  .dock__links .go { min-height: 40px; }
+  .dock__links .go { min-height: 44px; color: var(--ink-2); }
+  .dock__links .go:focus-visible { outline-color: #fff; }
+  @media (hover: hover) { .dock__links .go:hover { color: var(--ink); } }
 
   /* ---------- Phones: a bottom bar and a bottom sheet ---------- */
   @media (max-width: 699px) {
@@ -284,13 +365,13 @@ const config = {
     .dock__label--long { display: none; }
     .dock__label--short { display: inline; }
     .dock__chev { margin-left: auto; }
-    .dock__btn .dock__status { margin-right: auto; }
+    .dock__btn .dock__status { margin-right: auto; margin-left: 0.25rem; }
 
     .dock__scrim {
       display: block;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.32);
+      background: rgba(0, 0, 0, 0.42);
       transition: opacity 320ms var(--ease-out);
     }
     .dock__scrim:not(.is-in) { opacity: 0; }
@@ -302,14 +383,14 @@ const config = {
       width: auto;
       max-height: 88dvh;
       padding: 0.5rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
-      border-radius: 22px 22px 0 0;
-      background: var(--paper);
+      border-radius: 26px 26px 0 0;
+      background: #141417;
       transform-origin: 50% 100%;
       touch-action: pan-y;
     }
     .dock__panel:not(.is-in) { opacity: 1; transform: translateY(100%); }
     .dock__panel.is-dragging { transition: none; }
-    .dock__grab { display: block; justify-self: center; width: 36px; height: 5px; border-radius: 3px; background: var(--line-strong); margin-bottom: 0.25rem; cursor: grab; }
+    .dock__grab { display: block; justify-self: center; width: 36px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.24); margin-bottom: 0.25rem; cursor: grab; }
     .dock__row { grid-template-columns: minmax(0, 1fr); }
   }
 
@@ -318,17 +399,22 @@ const config = {
     :global(body) { padding-bottom: calc(52px + 1.5rem + env(safe-area-inset-bottom)); }
   }
 
+  @media (prefers-reduced-transparency: reduce) {
+    .dock__btn { background: #121216; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .dock__panel { background: #141417; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .dock__btn { animation: none; }
     .dock__panel { transition: opacity 200ms linear; }
     .dock__panel:not(.is-in) { transform: none !important; }
+    .dock__panel > *, .dock__panel:not(.is-in) > * { translate: none; }
     .dock[data-online] .dock__btn .dock__status::after { animation: none; }
     .dock__done circle, .dock__done path { animation: none; stroke-dashoffset: 0; }
   }
   /* While the website picker is on a phone screen its own Next bar takes the bottom edge */
   @media (max-width: 699px) {
     :global(html[data-picker-active]) .dock:not(.is-open) .dock__btn { opacity: 0; translate: 0 calc(100% + 1.5rem); pointer-events: none; }
-    .dock__btn { transition: transform var(--dur-spring) var(--spring), opacity var(--dur-ui) var(--ease-out), translate 500ms var(--spring); }
+    .dock__btn { transition: transform var(--dur-spring) var(--spring), opacity var(--dur-ui) var(--ease-out), translate 500ms var(--spring), background-color var(--dur-ui) var(--ease-out); }
   }
   @media print { .dock { display: none; } }
 </style>

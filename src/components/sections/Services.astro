@@ -1,136 +1,543 @@
 ---
+import Arrow from '../Arrow.astro';
 import { getServices, getStandards } from '../../data/services';
-import { langFromUrl } from '../../i18n';
+import { langFromUrl, sectionHref } from '../../i18n';
 
 const lang = langFromUrl(Astro.url);
 const services = getServices(lang);
 const standards = getStandards(lang);
 const copy = {
   sr: {
-    title: 'Usluge.',
+    eyebrow: 'Usluge',
+    title: 'Sve što sajtu treba.',
     titleEm: 'Od početka do kraja.',
     aside: 'Četiri načina saradnje. Svaki vodi isti mali studio.',
-    included: 'U svaki sajt uključeno je sledeće.',
+    link: 'Sastavite svoj sajt',
+    included: 'Uključeno u svaki sajt',
   },
   en: {
-    title: 'Services.',
+    eyebrow: 'Services',
+    title: 'Everything a website needs.',
     titleEm: 'End to end.',
     aside: 'Four ways to work together, each handled by the same small studio.',
-    included: 'Included in every build.',
+    link: 'Build your site',
+    included: 'Included in every build',
   },
 }[lang];
 ---
 
-<section class="section section--alt services" id="services" aria-labelledby="services-title">
-  <div class="container">
-    <header class="intro services__head">
-      <h2 id="services-title" class="display h2">{copy.title} <em>{copy.titleEm}</em></h2>
-      <p>{copy.aside}</p>
+<!--
+  Lo-rain style accordion: a list of big titles, one open at a time. Beside it
+  (on top, on phones) a dark stage swaps to an abstract, typographic picture of
+  the open service. No mockups: just type, lines and a warm glow.
+  Without JS every item is open and the stage shows the first picture.
+-->
+<section class="section svcs" id="services" aria-labelledby="services-title">
+  <div class="container container--wide">
+    <header class="svcs__head" data-reveal>
+      <h2 id="services-title" class="svcs__title">{copy.title} <em>{copy.titleEm}</em></h2>
+      <div class="svcs__row">
+        <p class="svcs__note">{copy.aside}</p>
+        <a class="svcs__cta" href={sectionHref(lang, 'picker')}>{copy.link} <Arrow /></a>
+      </div>
     </header>
 
-    <ol class="services__grid" role="list">
-      {
-        services.map((s, i) => (
-          <li class="service" data-rise style={`--rise-delay:${(i % 2) * 80}`}>
-            <span class="service__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="service__title">{s.title}</h3>
-            <p class="service__summary">{s.summary}</p>
-            <ul class="service__items" role="list">
-              {s.items.map((item) => <li>{item}</li>)}
-            </ul>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="svcs__body" data-svcs>
+      <div class="svst" aria-hidden="true" data-reveal>
+        {services.map((s, i) => (
+          <div class:list={['svst__scene', `svst__scene--${s.id}`, { 'is-on': i === 0 }]} data-scene={i}>
+            <span class="svst__glow"></span>
+            <span class="svst__num">{String(i + 1).padStart(2, '0')}<span>/{String(services.length).padStart(2, '0')}</span></span>
 
-    <div class="standards">
-      <h3 class="standards__lead">{copy.included}</h3>
-      <dl class="standards__grid">
-        {
-          standards.map((s) => (
-            <div class="standard">
-              <dt>{s.label}</dt>
-              <dd>{s.text}</dd>
+            {s.id === 'design' && (
+              <span class="art art--type">
+                <span class="art__aa">Aa</span>
+                <span class="art__rule" style="--r:0"></span>
+                <span class="art__rule" style="--r:1"></span>
+                <span class="art__rule" style="--r:2"></span>
+                <span class="art__scale"><b>48</b><b>32</b><b>24</b><b>17</b></span>
+              </span>
+            )}
+            {s.id === 'development' && (
+              <span class="art art--code">
+                <span class="art__brace">{'{'}</span>
+                <span class="art__lines">
+                  <i style="--w:72%"></i><i style="--w:48%; --x:1"></i><i style="--w:60%; --x:1"></i><i style="--w:36%; --x:2"></i><i style="--w:54%; --x:1"></i><i style="--w:28%"></i>
+                </span>
+                <span class="art__brace">{'}'}</span>
+              </span>
+            )}
+            {s.id === 'business' && (
+              <span class="art art--rings">
+                <i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i>
+                <b></b>
+              </span>
+            )}
+            {s.id === 'maintenance' && (
+              <span class="art art--pulse">
+                <svg viewBox="0 0 400 120" preserveAspectRatio="none" fill="none">
+                  <path pathLength="1" d="M0 60 H120 L140 60 L155 22 L172 98 L188 40 L200 60 H400" />
+                </svg>
+              </span>
+            )}
+
+            <span class="svst__foot">
+              <span class="svst__name">{s.title}</span>
+              <span class="svst__tags">{s.items.map((it) => <span>{it}</span>)}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <ol class="acc" role="list">
+        {services.map((s, i) => (
+          <li class:list={['acc__item', { 'is-open': i === 0 }]} data-acc>
+            <h3 class="acc__h">
+              <button
+                class="acc__btn"
+                type="button"
+                id={`svc-btn-${s.id}`}
+                aria-expanded={i === 0 ? 'true' : 'false'}
+                aria-controls={`svc-panel-${s.id}`}
+              >
+                <span class="acc__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="acc__title">{s.title}</span>
+                <span class="acc__icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="acc__panel" id={`svc-panel-${s.id}`} role="region" aria-labelledby={`svc-btn-${s.id}`}>
+              <div class="acc__inner">
+                <p class="acc__summary">{s.summary}</p>
+                <ul class="acc__items" role="list">
+                  {s.items.map((it) => <li>{it}</li>)}
+                </ul>
+              </div>
             </div>
-          ))
-        }
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="incl" data-reveal>
+      <h3 class="incl__lead">{copy.included}</h3>
+      <dl class="incl__grid">
+        {standards.map((s, i) => (
+          <div class="incl__item">
+            <dt><span class="incl__dot" aria-hidden="true"></span>{s.label}</dt>
+            <dd>{s.text}</dd>
+          </div>
+        ))}
       </dl>
     </div>
   </div>
 </section>
 
 <style>
-  .services__head { margin-bottom: var(--s-5); }
+  .svcs { scroll-margin-top: var(--header-h); }
 
-  .services__grid {
+  /* ---------- Opener (same as Work) ---------- */
+  .svcs__head {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--col-gap);
+    justify-items: start;
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
   }
-  .service {
-    display: grid;
-    align-content: start;
-    gap: 0.75rem;
-    padding: clamp(1.75rem, 3.5vw, 2.75rem);
-    border-radius: var(--r-lg);
-    background: var(--paper-raised);
-    box-shadow: var(--shadow-tile);
-  }
-  .service__num {
-    font-family: var(--font-display);
-    font-size: var(--t-label);
-    font-weight: 600;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .service__title {
-    font-size: var(--t-2);
-    line-height: 1.1;
-    letter-spacing: -0.024em;
-  }
-  .service__summary { color: var(--ink-3); max-width: 46ch; }
-  .service__items {
+  .svcs__title { font-size: var(--t-1); max-width: 16ch; }
+  .svcs__title em { color: var(--ink-3); }
+  .svcs__row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    width: 100%;
   }
-  .service__items li {
-    padding: 0.35rem 0.8rem;
+  .svcs__note { max-width: 46ch; color: var(--ink-3); font-size: var(--t-3); line-height: 1.4; }
+  .svcs__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 1.2rem;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line-strong);
+    font-weight: 500;
+    transition: background-color var(--dur-fast) linear;
+  }
+  .svcs__cta :global(svg) { width: 0.8em; height: 0.8em; transition: transform var(--dur-spring) var(--spring); }
+  @media (hover: hover) {
+    .svcs__cta:hover { background: var(--fill); }
+    .svcs__cta:hover :global(svg) { transform: translateX(3px); }
+  }
+
+  /* ---------- Layout: list + stage ---------- */
+  .svcs__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .acc { grid-column: 1; grid-row: 1; border-top: 1px solid var(--line); }
+  .svst { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--header-h) + 1.5rem); }
+
+  /* ---------- Accordion ---------- */
+  .acc__item { border-bottom: 1px solid var(--line); }
+  .acc__h { font-size: inherit; letter-spacing: inherit; line-height: inherit; }
+  .acc__btn {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: clamp(1.1rem, 2vw, 1.6rem) 0;
+    text-align: left;
+    border-radius: var(--r-sm);
+  }
+  .acc__num {
+    align-self: start;
+    padding-top: 0.55em;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    transition: color var(--dur-ui) var(--ease-out);
+  }
+  .acc__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: var(--ink-3);
+    transition: color var(--dur-ui) var(--ease-out), translate var(--dur-spring) var(--spring);
+  }
+  .acc__item.is-open .acc__title,
+  .acc__item.is-open .acc__num { color: var(--ink); }
+  @media (hover: hover) {
+    .acc__btn:hover .acc__title { color: var(--ink); translate: 4px 0; }
+    .acc__item.is-open .acc__btn:hover .acc__title { translate: 0 0; }
+  }
+
+  /* Plus that turns into a minus */
+  .acc__icon {
+    position: relative;
+    justify-self: end;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    transition: background-color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out), rotate var(--dur-spring) var(--spring);
+  }
+  .acc__icon::before,
+  .acc__icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.75rem;
+    height: 1.5px;
+    margin: -0.75px 0 0 -0.375rem;
+    border-radius: 1px;
+    background: currentColor;
+    transition: rotate var(--dur-spring) var(--spring);
+  }
+  .acc__icon::after { rotate: 90deg; }
+  .acc__item.is-open .acc__icon { background: var(--ink); border-color: var(--ink); color: var(--paper); rotate: 180deg; }
+  .acc__item.is-open .acc__icon::after { rotate: 0deg; }
+
+  /* Details fold open (grid rows 0fr → 1fr) */
+  .acc__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 600ms var(--spring), opacity 300ms var(--ease-out);
+  }
+  .acc__item.is-open .acc__panel { grid-template-rows: 1fr; opacity: 1; transition-delay: 0ms, 120ms; }
+  :global(html:not(.js)) .acc__panel { grid-template-rows: 1fr; opacity: 1; }
+  .acc__inner { min-height: 0; overflow: hidden; padding-left: 2.75rem; }
+  .acc__summary {
+    max-width: 46ch;
+    padding-bottom: 1.1rem;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .acc__items { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-bottom: clamp(1.4rem, 2.4vw, 1.9rem); }
+  .acc__items li {
+    padding: 0.32rem 0.75rem;
     border-radius: var(--r-pill);
     background: var(--fill);
-    font-size: var(--t-label);
+    font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--ink-2);
   }
 
-  .standards {
-    margin-top: var(--s-6);
-    display: grid;
-    gap: var(--s-4);
+  /* ---------- Stage ---------- */
+  .svst {
+    height: clamp(440px, 40vw, 560px);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: #0e0e11;
+    color: #ffffff;
+    isolation: isolate;
   }
-  .standards__lead {
-    text-align: center;
-    font-size: var(--t-2);
-    letter-spacing: -0.024em;
+  :root[data-theme='dark'] .svst { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+  .svst__scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 500ms var(--ease-out), visibility 0s linear 500ms;
   }
-  .standards__grid {
+  .svst__scene.is-on { opacity: 1; visibility: visible; transition: opacity 600ms var(--ease-out) 80ms, visibility 0s; }
+
+  .svst__glow {
+    position: absolute;
+    inset: -20%;
+    z-index: -1;
+    background:
+      radial-gradient(60% 50% at var(--gx, 20%) var(--gy, 105%), var(--g1) 0%, transparent 70%),
+      radial-gradient(45% 40% at var(--hx, 95%) var(--hy, 90%), var(--g2) 0%, transparent 72%);
+    scale: 0.9;
+    transition: scale 1400ms var(--spring);
+  }
+  .svst__scene.is-on .svst__glow { scale: 1; }
+  .svst__scene--design { --g1: rgba(63, 162, 255, 0.55); --g2: rgba(30, 110, 255, 0.35); }
+  .svst__scene--development { --g1: rgba(160, 205, 255, 0.35); --g2: rgba(40, 130, 255, 0.45); --gx: 85%; --gy: 110%; --hx: 10%; --hy: 85%; }
+  .svst__scene--business { --g1: rgba(63, 162, 255, 0.6); --g2: rgba(140, 200, 255, 0.25); --gx: 50%; --gy: 115%; }
+  .svst__scene--maintenance { --g1: rgba(46, 170, 120, 0.45); --g2: rgba(160, 205, 255, 0.3); --gx: 15%; --gy: 110%; }
+
+  .svst__num {
+    position: absolute;
+    top: 1.4rem;
+    left: 1.6rem;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+  .svst__num span { color: rgba(255, 255, 255, 0.45); }
+
+  .svst__foot {
+    position: absolute;
+    left: 1.6rem;
+    right: 1.6rem;
+    bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+  .svst__name {
+    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+  .svst__tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .svst__tags span {
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--r-pill);
+    background: var(--glass);
+    border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Pieces arrive a little after the scene fades in */
+  .art {
+    position: absolute;
+    inset: 4.5rem 1.6rem 6.5rem;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--s-4) var(--col-gap);
-    padding-top: var(--s-4);
+    place-items: center;
+  }
+  .art > * { transition: opacity 700ms var(--ease-out), translate 900ms var(--spring), scale 900ms var(--spring); }
+  .svst__scene:not(.is-on) .art > * { opacity: 0; translate: 0 16px; }
+
+  /* 01 Design: a type specimen on a baseline grid */
+  .art--type { place-items: center start; }
+  .art__aa {
+    grid-area: 1 / 1;
+    font-size: clamp(7rem, 13vw, 12rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.35));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .art__rule {
+    grid-area: 1 / 1;
+    align-self: center;
+    width: 100%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.16);
+    translate: 0 calc((var(--r) - 1) * clamp(2.6rem, 4.6vw, 4.2rem));
+  }
+  .art__scale {
+    grid-area: 1 / 1;
+    justify-self: end;
+    display: grid;
+    gap: 0.4rem;
+    text-align: right;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.5);
+    transition-delay: 120ms;
+  }
+  .art__scale b { font-weight: 500; }
+  .art__scale b:first-child { color: #ffffff; }
+
+  /* 02 Development: a block of code as lines, no characters */
+  .art--code {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+  }
+  .art__brace {
+    font-family: var(--font-mono);
+    font-size: clamp(5rem, 9vw, 8rem);
+    font-weight: 300;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .art__lines { display: grid; gap: 0.85rem; }
+  .art__lines i {
+    display: block;
+    width: var(--w);
+    height: 0.5rem;
+    margin-left: calc(var(--x, 0) * 1.25rem);
+    border-radius: var(--r-pill);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25));
+    transform-origin: left;
+    transition: scale 900ms var(--spring);
+  }
+  .art__lines i:nth-child(2) { background: linear-gradient(90deg, var(--warm), rgba(63, 162, 255, 0.3)); }
+  .svst__scene:not(.is-on) .art__lines i { scale: 0.2 1; }
+  .svst__scene.is-on .art__lines i:nth-child(1) { transition-delay: 100ms; }
+  .svst__scene.is-on .art__lines i:nth-child(2) { transition-delay: 160ms; }
+  .svst__scene.is-on .art__lines i:nth-child(3) { transition-delay: 220ms; }
+  .svst__scene.is-on .art__lines i:nth-child(4) { transition-delay: 280ms; }
+  .svst__scene.is-on .art__lines i:nth-child(5) { transition-delay: 340ms; }
+  .svst__scene.is-on .art__lines i:nth-child(6) { transition-delay: 400ms; }
+
+  /* 03 Business: rings drawing interest in to one point (an inquiry) */
+  .art--rings > * { grid-area: 1 / 1; }
+  .art--rings i {
+    width: calc(clamp(220px, 26vw, 330px) - var(--k) * clamp(50px, 6vw, 76px));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, calc(0.14 + var(--k) * 0.1));
+    animation: ring 6s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--k) * -1.5s);
+  }
+  .art--rings b {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 0 6px rgba(63, 162, 255, 0.35), 0 0 32px rgba(63, 162, 255, 0.8);
+  }
+  @keyframes ring { 50% { scale: 0.94; } }
+
+  /* 04 Maintenance: a steady pulse */
+  .art--pulse svg { width: 100%; height: clamp(90px, 10vw, 130px); overflow: visible; }
+  .art--pulse path {
+    stroke: #ffffff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 0 10px rgba(48, 209, 88, 0.6));
+  }
+  .svst__scene.is-on .art--pulse path { animation: pulse 3.2s var(--ease-in-out) 200ms infinite; }
+  @keyframes pulse {
+    0% { stroke-dashoffset: 1; }
+    55% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -1; }
+  }
+
+  /* ---------- Included in every build ---------- */
+  .incl {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 5vw, 5rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 1.75rem;
     border-top: 1px solid var(--line);
   }
-  .standard { display: grid; align-content: start; gap: 0.4rem; }
-  .standard dt { font-weight: 600; letter-spacing: -0.014em; }
-  .standard dd { color: var(--ink-3); font-size: var(--t-small); line-height: 1.47; }
+  .incl__lead { font-size: 1.0625rem; letter-spacing: -0.02em; }
+  .incl__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem clamp(1rem, 2vw, 2rem);
+  }
+  .incl__item { display: grid; align-content: start; gap: 0.35rem; }
+  .incl__item dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; letter-spacing: -0.014em; }
+  .incl__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warm); }
+  .incl__item dd { color: var(--ink-3); font-size: var(--t-small); line-height: 1.47; }
 
-  @media (max-width: 999px) {
-    .standards__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* ---------- Tablet and phone ---------- */
+  @media (max-width: 1099px) {
+    .incl { grid-template-columns: minmax(0, 1fr); }
+    .incl__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 699px) {
-    .services__grid { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 899px) {
+    .svcs__body { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .svst { grid-column: 1; grid-row: 1; position: relative; top: auto; height: clamp(300px, 78vw, 420px); }
+    .acc { grid-column: 1; grid-row: 2; }
+    .art { inset: 3.5rem 1.25rem 5.25rem; }
+    .svst__num { left: 1.25rem; top: 1.1rem; }
+    .svst__foot { left: 1.25rem; right: 1.25rem; bottom: 1.15rem; }
+    .svst__tags { display: none; }
+    .art__aa { font-size: clamp(5rem, 22vw, 8rem); }
+    .art__rule { translate: 0 calc((var(--r) - 1) * clamp(1.9rem, 8vw, 3rem)); }
+    .art--rings i { width: calc(clamp(140px, 36vw, 240px) - var(--k) * clamp(30px, 8.5vw, 54px)); }
   }
-  @media (max-width: 479px) {
-    .standards__grid { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 599px) {
+    .acc__btn { grid-template-columns: 2.25rem minmax(0, 1fr) 2.5rem; }
+    .acc__inner { padding-left: 2.25rem; }
+    .incl__grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acc__panel, .acc__title, .acc__icon, .acc__icon::before, .acc__icon::after,
+    .svst__glow, .art > *, .art__lines i { transition-property: opacity, grid-template-rows, visibility, color, background-color; }
+    .acc__panel { transition: none; }
+    .svst__scene:not(.is-on) .art > * { translate: 0 0; }
+    .art--rings i, .svst__scene.is-on .art--pulse path { animation: none; }
+    .art--pulse path { stroke-dashoffset: 0; }
+    .svst__scene:not(.is-on) .art__lines i { scale: 1 1; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .svst__tags span { background: #1d1d21; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
 </style>
+
+<script>
+  /* One item open at a time; the stage follows the open item. Clicking the
+     open item closes it, but the stage keeps showing it. */
+  const root = document.querySelector<HTMLElement>('[data-svcs]');
+  if (root) {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-acc]')];
+    const scenes = [...root.querySelectorAll<HTMLElement>('[data-scene]')];
+    const show = (idx: number) => scenes.forEach((s, i) => s.classList.toggle('is-on', i === idx));
+    items.forEach((item, idx) => {
+      const btn = item.querySelector<HTMLButtonElement>('button')!;
+      btn.addEventListener('click', () => {
+        const opening = !item.classList.contains('is-open');
+        items.forEach((it, i) => {
+          const on = opening && i === idx;
+          it.classList.toggle('is-open', on);
+          it.querySelector('button')!.setAttribute('aria-expanded', String(on));
+        });
+        if (opening) show(idx);
+      });
+    });
+  }
+</script>

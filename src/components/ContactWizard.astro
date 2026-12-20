@@ -119,6 +119,7 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
 >
   <!-- Progress: completed steps can be revisited; later ones unlock as you go -->
   <nav class="wz__progress" aria-label={t.progress}>
+    <span class="wz__track" aria-hidden="true"><span class="wz__fill" data-fill></span></span>
     <ol role="list" class="wz__steps">
       {
         t.steps.map((label, i) => (
@@ -136,7 +137,6 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
         ))
       }
     </ol>
-    <span class="wz__track" aria-hidden="true"><span class="wz__fill" data-fill></span></span>
   </nav>
   <p class="sr-only" aria-live="polite" data-announce></p>
 
@@ -291,25 +291,43 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
     <h2 class="wz__done-title" data-done-title></h2>
     <p class="wz__done-text" data-done-text></p>
     <div class="wz__done-actions">
-      <button type="button" class="link wz__again" data-again>{t.done.again}</button>
-      <a class="link" href={href(lang, 'home')}>{t.done.home}</a>
+      <a class="pill" href={href(lang, 'home')}>{t.done.home}</a>
+      <button type="button" class="pill pill--ghost wz__again" data-again>{t.done.again}</button>
     </div>
   </div>
 </div>
 
 <style>
+  /* Lives inside a rounded --surface panel (ContactPage). Fields, chips and
+     cards are one step up (--paper-raised) so they read in both themes. */
   .wz { position: relative; }
 
-  /* ---------- Progress ---------- */
-  .wz__progress { position: relative; margin-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+  /* ---------- Progress: a thin line, then four quiet steps ---------- */
+  .wz__progress { display: grid; gap: 0.9rem; margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem); }
+  .wz__track {
+    position: relative;
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+  .wz__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--warm);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0.25));
+    transition: transform 900ms var(--spring);
+  }
   .wz__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
   .wz__pbtn {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.55rem;
     width: 100%;
     min-height: 44px;
-    padding-bottom: 1rem;
     color: var(--ink-3);
     text-align: left;
     transition: color 300ms var(--ease-out);
@@ -320,103 +338,82 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
     display: grid;
     place-items: center;
     flex: none;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--line-strong);
+    width: 1.6rem;
+    height: 1.6rem;
     border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
     font-variant-numeric: tabular-nums;
     font-size: 0.75rem;
+    font-weight: 500;
     transition:
       background-color 400ms var(--ease-out),
-      border-color 400ms var(--ease-out),
+      box-shadow 400ms var(--ease-out),
       color 400ms var(--ease-out),
-      transform var(--dur-ui) var(--spring);
+      transform 500ms var(--spring-bounce);
   }
   .wz__pnum > * { grid-area: 1 / 1; transition: opacity 300ms var(--ease-out), transform 500ms var(--spring); }
-  .wz__pcheck { opacity: 0; transform: scale(0.4); }
-  .wz__plabel { font-size: 0.9375rem; font-weight: 500; }
+  .wz__pcheck { opacity: 0; transform: scale(0.4); width: 11px; height: 11px; }
+  .wz__plabel { font-size: 0.875rem; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .wz__pstep.is-current .wz__pbtn { color: var(--ink); }
-  .wz__pstep.is-current .wz__pnum { border-color: var(--accent); color: var(--accent); transform: scale(1.08); }
+  .wz__pstep.is-current .wz__pnum { box-shadow: inset 0 0 0 1.5px var(--warm); color: var(--ink); transform: scale(1.06); }
   .wz__pstep.is-done .wz__pbtn { color: var(--ink-2); }
-  .wz__pstep.is-done .wz__pnum { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+  .wz__pstep.is-done .wz__pnum { background: var(--accent-fill); box-shadow: none; color: var(--on-accent); }
   .wz__pstep.is-done .wz__pnum-n { opacity: 0; transform: scale(0.4); }
   .wz__pstep.is-done .wz__pcheck { opacity: 1; transform: none; }
   @media (hover: hover) {
     .wz__pbtn:not(:disabled):hover { color: var(--ink); }
   }
 
-  .wz__track {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--line);
-    overflow: hidden;
-  }
-  .wz__fill {
-    position: absolute;
-    inset: 0;
-    background: var(--accent);
-    transform-origin: left;
-    transform: scaleX(var(--p, 0.25));
-    transition: transform 900ms var(--spring);
-  }
-
   /* ---------- Steps ---------- */
-  .wz__form { display: grid; gap: 2.5rem; }
+  .wz__form { display: grid; gap: 2.25rem; }
   .wz__req { color: var(--ink-3); }
-  .wz__step { display: grid; gap: 2.5rem; border: 0; min-width: 0; }
+  .wz__step { display: grid; gap: 2.25rem; border: 0; min-width: 0; }
   :global(.js) .wz__step:not(.is-current) { display: none; }
   :global(.js) .wz__req { display: none; }
 
-  .wz__head { display: grid; gap: 0.75rem; }
-  .wz__count { color: var(--ink-3); }
+  .wz__head { display: grid; justify-items: start; gap: 0.9rem; }
+  /* "Step n of 4" stays for screen readers; the line above shows it */
+  .wz__count { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .wz__title {
-    font-size: clamp(2rem, 4.2vw, 3.5rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.06;
+    font-size: clamp(2.1rem, 4.6vw, 3.75rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    max-width: 16ch;
   }
   .wz__title:focus { outline: none; }
-  .wz__intro { color: var(--ink-2); font-size: 1.125rem; max-width: 46ch; }
+  .wz__intro { color: var(--ink-3); font-size: var(--t-3); line-height: 1.4; letter-spacing: -0.016em; max-width: 42ch; }
 
   /* Entering step: header and fields fade in, staggered; direction follows navigation */
-  .wz__step.is-entering > * {
-    animation: wz-in 420ms var(--ease-out) both;
-  }
+  .wz__step.is-entering > * { animation: wz-in 480ms var(--ease-out) both; }
   .wz__step.is-entering > :nth-child(2) { animation-delay: 90ms; }
   .wz__step.is-entering > :nth-child(3) { animation-delay: 180ms; }
   .wz__step.is-entering > :nth-child(4) { animation-delay: 270ms; }
-  .wz__step.is-entering .chip { animation: chip-in 600ms var(--spring) both; animation-delay: calc(200ms + var(--i) * 50ms); }
+  .wz__step.is-entering .wz__title { animation: wz-title 900ms var(--spring) both; }
+  .wz__step.is-entering .chip { animation: chip-in 600ms var(--spring) both; animation-delay: calc(200ms + var(--i) * 45ms); }
   .wz__step.is-leaving { animation: wz-out 260ms var(--ease-in-out) both; }
-  @keyframes wz-in {
-    from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 1.5rem)); }
-  }
-  @keyframes wz-out {
-    to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -1rem)); }
-  }
+  @keyframes wz-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 1.5rem)); } }
+  @keyframes wz-out { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -1rem)); } }
+  @keyframes wz-title { from { opacity: 0; transform: translateY(0.35em); filter: blur(8px); } }
   @keyframes chip-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.96); } }
 
   /* ---------- Fields ---------- */
-  .wz__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem var(--col-gap); }
-  .field { display: grid; gap: 0.625rem; border: 0; padding: 0; margin: 0; min-width: 0; }
-  .field__label { padding: 0; font-weight: 600; font-size: 1rem; }
+  .wz__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; }
+  .field { display: grid; gap: 0.6rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .field__label { padding: 0; font-weight: 500; font-size: 1rem; letter-spacing: -0.012em; transition: color var(--dur-ui) var(--ease-out); }
   .field__opt { color: var(--ink-3); font-weight: 400; }
 
   /* The shared .input look (global.css), a size up for this full-page form */
-  .field__input { min-height: 3.5rem; padding: 0.875rem 1rem; font-size: 1.0625rem; }
+  .field__input { min-height: 3.5rem; padding: 0.9rem 1.05rem; border-radius: 14px; font-size: 1.0625rem; }
   /* The whole .field shakes here, so the input itself doesn't shake too */
   .field__input[aria-invalid='true'] { animation: none; }
-  .field__textarea { min-height: 9rem; }
-  .field__label { transition: color var(--dur-ui) var(--ease-out); }
-  .field:focus-within .field__label { color: var(--accent); }
+  .field__textarea { min-height: 10rem; line-height: 1.5; }
 
   .field__meta { display: flex; justify-content: space-between; gap: 1rem; }
-  .field__hint { color: var(--ink-2); font-size: 0.875rem; }
-  .field__count { color: var(--ink-3); white-space: nowrap; transition: color 300ms var(--ease-out); }
-  .field__count[data-ok] { color: var(--accent); }
+  .field__hint { color: var(--ink-3); font-size: 0.875rem; }
+  .field__count { color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; transition: color 300ms var(--ease-out); }
+  .field__count[data-ok] { color: var(--warm); }
 
   .field__error {
     display: flex;
@@ -439,7 +436,7 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
     background: var(--danger);
     color: var(--paper);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
   }
   @keyframes error-in { from { opacity: 0; transform: translateY(-0.35rem); } }
   .field.is-shaking { animation: shake 420ms var(--ease-out); }
@@ -450,6 +447,7 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
     80% { transform: translateX(2px); }
   }
 
+  /* Choice pills */
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .chip { position: relative; cursor: pointer; }
   .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -458,60 +456,78 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
     align-items: center;
     gap: 0.5rem;
     min-height: 3rem;
-    padding: 0 1.15rem;
-    border: 1px solid var(--line-strong);
+    padding: 0 1.2rem;
     border-radius: var(--r-pill);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
     color: var(--ink);
     font-size: 1rem;
-    font-weight: 400;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     transition:
       background-color 250ms var(--ease-out),
-      border-color 250ms var(--ease-out),
+      box-shadow 250ms var(--ease-out),
       color 250ms var(--ease-out),
-      padding 500ms var(--spring),
-      transform var(--dur-ui) var(--spring);
+      transform 500ms var(--spring);
   }
-  /* A small dot slides in on the chosen chip */
+  /* A small check grows in on the chosen pill */
   .chip span::before {
     content: '';
     width: 0;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: currentColor;
-    transition: width 500ms var(--spring);
+    height: 0.4rem;
+    margin-top: -0.2rem;
+    border-left: 1.75px solid currentColor;
+    border-bottom: 1.75px solid currentColor;
+    rotate: -45deg;
+    opacity: 0;
+    transition: width 500ms var(--spring-bounce), opacity 200ms var(--ease-out);
   }
-  .chip:hover span { border-color: var(--ink-3); }
+  @media (hover: hover) {
+    .chip:hover span { box-shadow: inset 0 0 0 1px var(--ink-3); transform: translateY(-1px); }
+  }
   .chip:active span { transform: scale(0.96); transition-duration: 80ms; }
-  .chip input:checked + span { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
-  .chip input:checked + span::before { width: 0.45rem; }
-  .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .field--choices[data-invalid] .chip span { border-color: var(--danger); }
+  .chip input:checked + span { background: var(--accent-fill); box-shadow: none; color: var(--on-accent); }
+  .chip input:checked + span::before { width: 0.7rem; opacity: 1; }
+  .chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .field--choices[data-invalid] .chip span { box-shadow: inset 0 0 0 1.5px var(--danger); }
 
   .wz__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-  /* ---------- Review ---------- */
-  .review { border-top: 1px solid var(--line-strong); }
+  /* ---------- Review: one raised card of rows ---------- */
+  .review {
+    padding: 0.25rem clamp(1rem, 2.4vw, 1.5rem);
+    border-radius: var(--r-md);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
   .review__row {
     display: grid;
-    grid-template-columns: 9rem minmax(0, 1fr) auto;
-    gap: 0.5rem 1.5rem;
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+    gap: 0.35rem 1.25rem;
     align-items: baseline;
-    padding: 1rem 0;
+    padding: 0.95rem 0;
     border-bottom: 1px solid var(--line);
   }
-  .wz__step.is-entering .review__row { animation: wz-in 700ms var(--ease-in-out) both; animation-delay: calc(150ms + var(--i) * 60ms); }
-  .review__row dt { color: var(--ink-3); }
+  .review__row:last-child { border-bottom: 0; }
+  .wz__step.is-entering .review__row { animation: wz-in 700ms var(--ease-in-out) both; animation-delay: calc(150ms + var(--i) * 55ms); }
+  .review__row dt { color: var(--ink-3); font-weight: 400; }
   .review__row dd { font-weight: 500; white-space: pre-line; overflow-wrap: anywhere; }
   .review__row dd[data-empty] { color: var(--ink-3); font-weight: 400; }
   .review__edit {
     min-height: 44px;
     margin-block: -0.75rem;
-    color: var(--accent);
-    font-size: 0.9375rem;
-    font-weight: 550;
+    padding: 0 0.85rem;
+    border-radius: var(--r-pill);
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color var(--dur-fast) linear, color var(--dur-fast) linear;
   }
-  .review__edit:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .wz__privacy { color: var(--ink-2); font-size: 0.9375rem; max-width: 52ch; }
+  @media (hover: hover) {
+    .review__edit:hover { background: var(--fill); color: var(--ink); }
+  }
+  .wz__privacy { color: var(--ink-3); font-size: 0.9375rem; max-width: 56ch; }
+  .wz__privacy :global(.link) { color: var(--ink); }
 
   /* ---------- Navigation ---------- */
   .wz__nav { display: none; }
@@ -521,22 +537,26 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
     justify-content: space-between;
     gap: 1rem;
     padding-top: 1.75rem;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line-strong);
   }
   .wz__nav-end { display: flex; gap: 0.75rem; margin-left: auto; }
   .wz__back {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    min-height: 44px;
-    padding-right: 0.5rem;
-    font-weight: 550;
+    gap: 0.55rem;
+    min-height: 48px;
+    padding: 0 1.1rem 0 0.95rem;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-weight: 500;
     color: var(--ink-2);
-    transition: color 200ms var(--ease-out);
+    transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out);
   }
-  .wz__back:hover { color: var(--ink); }
-  .wz__back :global(.wz__back-arrow) { rotate: 180deg; transition: translate var(--dur-ui) var(--spring); }
-  .wz__back:hover :global(.wz__back-arrow) { translate: -3px 0; }
+  @media (hover: hover) {
+    .wz__back:hover { color: var(--ink); background: var(--paper-raised); }
+    .wz__back:hover :global(.wz__back-arrow) { translate: -3px 0; }
+  }
+  .wz__back :global(.wz__back-arrow) { rotate: 180deg; width: 0.8em; height: 0.8em; transition: translate var(--dur-ui) var(--spring); }
   .wz__back[hidden] { display: none; }
   /* Without JS, only Send is shown (all steps are visible at once). */
   :global(html:not(.js)) .wz__nav { display: flex; }
@@ -548,35 +568,37 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
   .wz__status { color: var(--ink-2); font-size: 0.9375rem; }
   .wz__status:empty { display: none; }
   .wz__status[data-tone='error'] { color: var(--danger); }
+  .wz__status :global(a) { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
   /* ---------- Done ---------- */
-  .wz__done { display: grid; gap: 1.25rem; justify-items: start; padding-block: clamp(1rem, 3vw, 2rem); }
+  .wz__done { display: grid; gap: 1.1rem; justify-items: start; padding-block: clamp(1rem, 3vw, 2.5rem); }
   .wz__done:focus { outline: none; }
   .wz__done > * { animation: wz-in 900ms var(--ease-in-out) both; --dir: 0; }
   .wz__done > :nth-child(2) { animation-delay: 250ms; }
   .wz__done > :nth-child(3) { animation-delay: 330ms; }
   .wz__done > :nth-child(4) { animation-delay: 410ms; }
   .wz__done > :nth-child(5) { animation-delay: 490ms; }
-  .wz__done-mark svg { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wz__done-mark svg { fill: none; stroke: var(--warm); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .wz__done-mark circle { stroke-dasharray: 140; stroke-dashoffset: 140; animation: draw-line 900ms var(--ease-in-out) 100ms forwards; }
   .wz__done-mark path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw-line 500ms var(--ease-out) 800ms forwards; }
   @keyframes draw-line { to { stroke-dashoffset: 0; } }
-  .wz__done-tag { color: var(--ink-2); }
+  .wz__done-tag { color: var(--warm); font-size: 0.9375rem; }
   .wz__done-title {
-    font-size: clamp(2.5rem, 5vw, 4.25rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.06;
+    font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    max-width: 14ch;
   }
-  .wz__done-text { color: var(--ink-2); max-width: 46ch; font-size: 1.125rem; }
-  .wz__done-text a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-  .wz__done-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 0.75rem; font-weight: 550; }
-  .wz__done-actions > * { min-height: 44px; display: inline-flex; align-items: center; }
+  .wz__done-text { color: var(--ink-3); max-width: 44ch; font-size: var(--t-3); line-height: 1.4; letter-spacing: -0.016em; }
+  .wz__done-text :global(a) { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .wz__done-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+  .wz__done-actions .pill { min-height: 48px; }
 
   @media (max-width: 599px) {
     .wz__plabel { display: none; }
-    .wz__pstep.is-current .wz__plabel { display: inline; }
-    .wz__steps { grid-template-columns: auto auto auto auto; justify-content: start; gap: 0.75rem; }
+    .wz__pstep.is-current .wz__plabel { display: inline; overflow: visible; }
+    .wz__steps { grid-template-columns: auto auto auto auto; justify-content: start; gap: 0.85rem; }
     .wz__row { grid-template-columns: 1fr; }
     .review__row { grid-template-columns: 1fr auto; }
     .review__row dd { grid-column: 1 / -1; grid-row: 2; }
@@ -586,11 +608,13 @@ const clientText = { stepOf: t.stepOf, steps: t.steps, errors: t.errors, done: t
 
   @media (prefers-reduced-motion: reduce) {
     .wz__step.is-entering > *,
+    .wz__step.is-entering .wz__title,
     .wz__step.is-entering .chip,
     .wz__step.is-entering .review__row,
     .wz__done > * { animation: fade 300ms ease both !important; }
     .wz__step.is-leaving { animation: none; }
     .field.is-shaking { animation: none; }
+    .chip span, .wz__pnum { transition-property: background-color, box-shadow, color; }
     @keyframes fade { from { opacity: 0; } }
   }
 </style>
