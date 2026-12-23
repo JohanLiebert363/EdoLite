@@ -69,9 +69,9 @@ export const site = {
 export const siteText = {
   sr: {
     descriptor: 'Nezavisni digitalni studio',
-    title: 'EdoLite — Izrada sajtova Beograd · Dizajn i izrada sajtova',
+    title: 'EdoLite | Izrada sajtova Beograd',
     description:
-      'EdoLite je studio za dizajn i izradu sajtova iz Beograda. Brzi sajtovi po meri za firme i preduzetnike, sa javnim cenama i besplatnim testom brzine.',
+      'EdoLite je studio za dizajn i izradu sajtova iz Beograda. Brzi sajtovi po meri za firme i preduzetnike, prema vašem budžetu, uz besplatan test brzine.',
     responseTime: 'dva radna dana',
     projectTypes: ['Novi sajt', 'Redizajn', 'Landing stranica', 'Održavanje', 'Nešto drugo'],
     timelines: ['Što pre', 'U narednih mesec dana', 'Za 2–3 meseca', 'Fleksibilno'],
@@ -85,9 +85,9 @@ export const siteText = {
   },
   en: {
     descriptor: 'Independent digital studio',
-    title: 'EdoLite — Web design & development studio in Belgrade',
+    title: 'EdoLite | Web design & development studio in Belgrade',
     description:
-      'EdoLite is a web design and development studio in Belgrade. Fast, custom websites for businesses, with public prices and a free speed test.',
+      'EdoLite is a web design and development studio in Belgrade. Fast, custom websites for businesses, shaped around your budget, with a free speed test.',
     responseTime: 'two working days',
     projectTypes: ['New website', 'Redesign', 'Landing page', 'Maintenance', 'Something else'],
     timelines: ['As soon as possible', 'Within a month', 'In 2–3 months', 'Flexible'],

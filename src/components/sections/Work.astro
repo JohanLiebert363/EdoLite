@@ -24,17 +24,16 @@ const copy = {
   },
 }[lang];
 
-/* Only Profarb has real photos of the work itself (its kitchens). The others
-   get a dark tile with their own warm glow: no screenshots, no mockups. */
-const photo: Record<string, string> = {
-  profarb: '/work/profarb/kitchen-1600.webp',
-};
+/* Real screenshots of each site, desktop and phone width. A narrow card shows
+   the phone view, the open card the desktop view. To refresh one, replace the
+   file in public/work/shots/. */
+const shot = (slug: string, view: 'desktop' | 'phone') => `/work/shots/${slug}-${view}.webp`;
 ---
 
 <!--
   Lo-rain style: a left-aligned opener with an eyebrow pill, then a row of
   tall rounded cards. One card is open at a time and shows the details; the
-  others stay narrow with just their number and name. Hover or focus opens a
+  others stay narrow with the site's phone view and its name. Hover or focus opens a
   card. On phones the cards simply stack, all open.
 -->
 <section class="work section" id="work" aria-labelledby="work-title">
@@ -56,9 +55,9 @@ const photo: Record<string, string> = {
         >
           <a href={workHref(lang, p.slug)} class="moment__link" data-astro-prefetch>
             <span class="moment__bg" aria-hidden="true">
-              {photo[p.slug] ? <img src={photo[p.slug]} alt="" loading="lazy" decoding="async" /> : <span class="moment__glow"></span>}
+              <img class="moment__desktop" src={shot(p.slug, 'desktop')} width="1374" height="859" alt="" loading="lazy" decoding="async" />
+              <img class="moment__phone" src={shot(p.slug, 'phone')} width="485" height="992" alt="" loading="lazy" decoding="async" />
             </span>
-            <span class="moment__num" aria-hidden="true">{p.index}</span>
             <span class="moment__body">
               <span class="moment__status">{p.statusLabel}</span>
               <span class="moment__name">{p.name}</span>
@@ -70,7 +69,7 @@ const photo: Record<string, string> = {
               </span>
             </span>
             <span class="moment__go" aria-hidden="true"><Arrow /></span>
-            <span class="sr-only"> — {copy.open}</span>
+            <span class="sr-only">: {copy.open}</span>
           </a>
         </li>
       ))}
@@ -141,62 +140,38 @@ const photo: Record<string, string> = {
   .moment__link { position: absolute; inset: 0; display: block; outline: none; }
   .moment:has(.moment__link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+  /* The screenshot sits above the caption, never under the text */
   .moment__bg { position: absolute; inset: 0; z-index: -1; }
   .moment__bg img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1200ms var(--spring), filter 700ms var(--ease-out);
-    filter: brightness(0.55) saturate(0.9);
-  }
-  .moment.is-open .moment__bg img { filter: brightness(0.7) saturate(1); }
-  .moment__glow {
-    position: absolute;
-    inset: -10%;
-    background:
-      radial-gradient(110% 70% at 20% 110%, var(--g1) 0%, transparent 70%),
-      radial-gradient(80% 55% at 95% 100%, var(--g2) 0%, transparent 72%),
-      linear-gradient(180deg, #0d0d10 0%, #16161a 100%);
-    transition: transform 1200ms var(--spring);
-  }
-  .moment--shar-works { --g1: rgba(46, 170, 120, 0.85); --g2: rgba(160, 205, 255, 0.35); }
-  .moment--stonewell { --g1: rgba(160, 205, 255, 0.7); --g2: rgba(63, 162, 255, 0.45); }
-  .moment--ecorp { --g1: rgba(40, 130, 255, 0.75); --g2: rgba(140, 200, 255, 0.3); }
-  /* A dark floor under the text so it always reads */
-  .moment__bg::after {
-    content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, transparent 30%, transparent 45%, rgba(0, 0, 0, 0.6) 100%);
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+    transition: opacity 400ms var(--ease-out);
   }
-
-  .moment__num {
-    position: absolute;
-    top: 1.25rem;
-    left: 1.4rem;
-    font-size: 0.9375rem;
-    font-variant-numeric: tabular-nums;
-    color: rgba(255, 255, 255, 0.6);
-  }
+  .moment__desktop { opacity: 0; }
+  .moment.is-open .moment__desktop { opacity: 1; }
+  .moment.is-open .moment__phone { opacity: 0; }
 
   .moment__body {
     position: absolute;
-    left: 1.4rem;
-    right: 4.75rem;
-    bottom: 1.4rem;
+    inset: auto 0 0;
     display: grid;
     justify-items: start;
     gap: 0.5rem;
+    padding: 1.15rem 1.4rem 1.35rem;
+    background: #0e0e11;
   }
+  .moment.is-open .moment__body { padding-right: 5rem; }
   .moment__status {
     display: inline-flex;
     align-items: center;
     padding: 0.22rem 0.7rem;
     border-radius: var(--r-pill);
-    background: var(--glass);
-    border: 1px solid var(--glass-edge);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
@@ -208,7 +183,6 @@ const photo: Record<string, string> = {
     margin-right: 0.45rem;
     border-radius: 50%;
     background: #30d158;
-    box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
   }
   .moment__name {
     font-size: clamp(1.25rem, 1.6vw, 1.5rem);
@@ -257,30 +231,27 @@ const photo: Record<string, string> = {
   .moment.is-open .moment__go { opacity: 1; scale: 1; }
   @media (hover: hover) {
     .moment.is-open:hover .moment__go { rotate: -45deg; }
-    .moment.is-open:hover .moment__bg img,
-    .moment.is-open:hover .moment__glow { transform: scale(1.04); }
   }
-
-  /* Narrow cards: name only */
-  .moment:not(.is-open) .moment__body { right: 1.4rem; }
 
   /* ---------- Phones and small tablets: a stack, every card open ---------- */
   @media (max-width: 799px) {
     .moments { flex-direction: column; height: auto; }
-    .moment { flex: none; height: 380px; }
+    .moment { flex: none; }
+    .moment__link { position: relative; inset: auto; }
+    .moment__bg { position: relative; inset: auto; display: block; aspect-ratio: 16 / 10; overflow: hidden; }
+    .moment__desktop { opacity: 1; }
+    .moment__phone { display: none; }
+    .moment__body,
+    .moment.is-open .moment__body { position: static; padding-right: 5rem; }
     .moment .moment__more { grid-template-rows: 1fr; opacity: 1; }
     .moment .moment__go { opacity: 1; scale: 1; }
     .moment .moment__name { font-size: 2rem; }
-    .moment .moment__bg img { filter: brightness(0.65); }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .moment,
     .moment__more,
     .moment__name { transition: none; }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .moment__status { background: #1d1d21; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
 </style>
 

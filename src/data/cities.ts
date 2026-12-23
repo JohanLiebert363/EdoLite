@@ -27,11 +27,11 @@ export const cities: Record<'belgrade', { name: string; region: string; copy: Re
       sr: {
         title: 'Izrada sajtova Beograd',
         description:
-          'Izrada sajtova u Beogradu po meri: sajtovi za firme, landing stranice i online prodavnice. Javne cene, rok u ponudi, besplatan test brzine.',
+          'Izrada sajtova u Beogradu po meri: sajtovi za firme, landing stranice i online prodavnice. Ponuda prema vašem budžetu, rok u ponudi, besplatan test brzine.',
         label: 'Beograd',
         h1a: 'Izrada sajtova',
         h1b: 'u Beogradu.',
-        lede: 'Sajtovi po meri za beogradske firme, zanatlije i preduzetnike. Brzi na telefonu, laki za pronalaženje na Google-u, sa cenom koju vidite pre prvog razgovora.',
+        lede: 'Sajtovi po meri za beogradske firme, zanatlije i preduzetnike. Brzi na telefonu, laki za pronalaženje na Google-u i skrojeni prema vašem budžetu.',
         areasTitle: 'Radimo za firme iz celog Beograda',
         areas: ['Novi Beograd', 'Zemun', 'Vračar', 'Stari grad', 'Voždovac', 'Zvezdara', 'Palilula', 'Čukarica', 'Rakovica', 'Savski venac', 'Banovo brdo', 'Mirijevo'],
         proofTitle: 'Beogradski primer: Profarb',
@@ -60,11 +60,11 @@ export const cities: Record<'belgrade', { name: string; region: string; copy: Re
       en: {
         title: 'Web design in Belgrade',
         description:
-          'Custom web design and development in Belgrade: business websites, landing pages and online stores. Public prices, deadline in the quote, free speed test.',
+          'Custom web design and development in Belgrade: business websites, landing pages and online stores. A quote shaped around your budget, a deadline in writing, a free speed test.',
         label: 'Belgrade',
         h1a: 'Web design',
         h1b: 'in Belgrade.',
-        lede: 'Custom websites for Belgrade businesses, trades and founders. Fast on phones, easy to find on Google, with a price you see before the first call.',
+        lede: 'Custom websites for Belgrade businesses, trades and founders. Fast on phones, easy to find on Google, and shaped around your budget.',
         areasTitle: 'Working with businesses across Belgrade',
         areas: ['New Belgrade', 'Zemun', 'Vračar', 'Stari Grad', 'Voždovac', 'Zvezdara', 'Palilula', 'Čukarica', 'Rakovica', 'Savski Venac', 'Banovo Brdo', 'Mirijevo'],
         proofTitle: 'A Belgrade example: Profarb',
