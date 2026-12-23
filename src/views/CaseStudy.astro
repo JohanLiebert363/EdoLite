@@ -116,7 +116,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${project.name} — ${project.type}`}
+  title={`${project.name}: ${project.type}`}
   description={`${project.summary} ${t.desc(isConcept)}`}
   type="article"
   jsonLd={jsonLd}
@@ -772,6 +772,7 @@ const jsonLd = {
   }
   @media (max-width: 599px) {
     .cs__cover { height: clamp(460px, 68svh, 600px); }
+    .cs__cover--flat { height: 300px; }
     .cs__industry { display: none; }
     .cs__audience { grid-template-columns: 1fr; gap: 0.4rem; }
     .cs__meta div { grid-template-columns: 6rem minmax(0, 1fr); }

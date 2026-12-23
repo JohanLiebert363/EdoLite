@@ -31,7 +31,6 @@ const copy = {
 <section class="section prc" id="process" aria-labelledby="process-title">
   <div class="container container--wide">
     <div class="prc__stage" data-prc>
-      <span class="prc__glow" aria-hidden="true"></span>
 
       <header class="prc__head" data-reveal>
         <h2 id="process-title" class="prc__title">{copy.title} <em>{copy.titleEm}</em></h2>
@@ -76,16 +75,6 @@ const copy = {
   :root[data-theme='dark'] .prc__stage { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
   :global(html:not(.js)) .prc__stage { --p: 1; }
 
-  /* A warm glow that rises with the progress */
-  .prc__glow {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(55% 60% at 12% 115%, rgba(63, 162, 255, 0.42) 0%, transparent 70%),
-      radial-gradient(40% 50% at 92% 110%, rgba(30, 110, 255, 0.28) 0%, transparent 72%);
-    opacity: calc(0.35 + var(--p) * 0.65);
-  }
 
   /* ---------- Opener ---------- */
   .prc__head {
@@ -125,8 +114,7 @@ const copy = {
   .tl__fill {
     position: absolute;
     inset: -0.5px 0;
-    background: linear-gradient(90deg, var(--warm), var(--warm-2));
-    box-shadow: 0 0 12px rgba(63, 162, 255, 0.6);
+    background: var(--warm);
     transform-origin: left;
     scale: var(--p) 1;
   }
@@ -152,7 +140,6 @@ const copy = {
   .tl__step.is-lit .tl__dot {
     background: var(--warm);
     border-color: var(--warm);
-    box-shadow: 0 0 0 5px rgba(63, 162, 255, 0.18), 0 0 18px rgba(63, 162, 255, 0.7);
     scale: 1.15;
   }
 
@@ -198,7 +185,7 @@ const copy = {
     .tl { padding-top: 0; padding-left: 2.25rem; }
     .tl__list { grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
     .tl__track { top: 0.4rem; bottom: 0; left: 5px; right: auto; width: 1px; height: auto; }
-    .tl__fill { inset: 0 -0.5px; background: linear-gradient(180deg, var(--warm), var(--warm-2)); transform-origin: top; scale: 1 var(--p); }
+    .tl__fill { inset: 0 -0.5px; background: var(--warm); transform-origin: top; scale: 1 var(--p); }
     .tl__dot { top: 0.4rem; left: -2.25rem; }
     .tl__num { font-size: 3.5rem; margin-bottom: 0.5rem; }
   }

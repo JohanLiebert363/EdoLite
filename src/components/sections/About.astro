@@ -4,8 +4,8 @@ import { langFromUrl } from '../../i18n';
 /*
  * One person's practice, told in large type: an eyebrow and a two-tone
  * headline, then the letter set big, the way lo-rain sets its statements
- * (ink first sentence, grey second). Below it three principles as quiet
- * numbered columns on hairlines, and the facts as one refined row.
+ * (ink first sentence, grey second). Below it the facts as one
+ * refined row.
  */
 const copy = {
   sr: {
@@ -13,7 +13,6 @@ const copy = {
     title: 'Mali studio.',
     titleEm: 'Namerno.',
     colophon: 'O studiju ukratko',
-    principlesLabel: 'Kako radimo',
     facts: [
       ['Oblik', 'Nezavisni studio'],
       ['Ko radi', 'Jedna osoba, od prvog razgovora do objave'],
@@ -22,18 +21,12 @@ const copy = {
     ],
     lead: 'EdoLite je studio jedne osobe. Nema slojeva menadžera ni prepuštanja posla mlađim kolegama: strategija, dizajn i izrada sede za istim stolom.',
     p: 'Istovremeno radimo na ograničenom broju projekata. Zato je komunikacija direktna, odluke brze, a detalji, oni koje većina ljudi nikad ne primeti ali ih uvek oseti, dobijaju pažnju koju zaslužuju.',
-    principles: [
-      { title: 'Direktna komunikacija.', text: 'Razgovarate sa osobom koja radi posao. Na pitanja odgovaramo brzo i jasno, bez lanca prosleđivanja.' },
-      { title: 'Pažnja na detalje.', text: 'Razmaci, tipografija, brzina učitavanja, fokus, poruke o greškama. U sitnicama se vidi kvalitet.' },
-      { title: 'Sa jasnom svrhom.', text: 'Svaku odluku merimo prema vašim ciljevima: više upita, jasnija pozicija, manje prepreka za vaše kupce.' },
-    ],
   },
   en: {
     eyebrow: 'About',
     title: 'Small.',
     titleEm: 'On purpose.',
     colophon: 'The studio in brief',
-    principlesLabel: 'How we work',
     facts: [
       ['Format', 'Independent studio'],
       ['Who', 'One person, from first call to launch'],
@@ -42,11 +35,6 @@ const copy = {
     ],
     lead: 'EdoLite is a one-person studio. There are no layers of account managers and no hand-offs to juniors: strategy, design and development sit at the same desk.',
     p: 'We take on a limited number of projects at a time. That keeps communication direct, decisions quick, and the details, the ones most people never notice but always feel, properly cared for.',
-    principles: [
-      { title: 'Direct communication.', text: 'You talk to the person doing the work. Questions are answered quickly and clearly, without a chain of hand-offs.' },
-      { title: 'Attention to detail.', text: 'Spacing, type, load times, focus states, error messages. The small things are where quality becomes visible.' },
-      { title: 'Built with a purpose.', text: 'Every decision is measured against your goals: more inquiries, clearer positioning, less friction for your customers.' },
-    ],
   },
 }[langFromUrl(Astro.url)];
 ---
@@ -60,16 +48,6 @@ const copy = {
     <div class="about__letter" data-reveal style="--reveal-delay:120">
       <p class="about__lead">{copy.lead} <span>{copy.p}</span></p>
     </div>
-
-    <ol class="about__principles" aria-label={copy.principlesLabel}>
-      {copy.principles.map((p, i) => (
-        <li data-rise style={`--rise-delay:${i * 90}`}>
-          <span class="about__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <h3>{p.title}</h3>
-          <p>{p.text}</p>
-        </li>
-      ))}
-    </ol>
 
     <aside class="about__facts" aria-label={copy.colophon}>
       <dl>
@@ -113,32 +91,6 @@ const copy = {
     text-wrap: pretty;
   }
   .about__lead span { color: var(--ink-3); }
-
-  /* ---------- Principles: numbered columns on a hairline ---------- */
-  .about__principles {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-4) clamp(1.5rem, 3vw, 3rem);
-    margin-top: var(--s-6);
-  }
-  .about__principles li {
-    display: grid;
-    align-content: start;
-    gap: 0.6rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line-strong);
-  }
-  .about__n {
-    color: var(--ink-3);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    margin-bottom: 0.75rem;
-  }
-  .about__principles h3 { font-size: clamp(1.25rem, 1.7vw, 1.5rem); letter-spacing: -0.028em; line-height: 1.15; }
-  .about__principles p { max-width: 36ch; color: var(--ink-3); line-height: 1.5; }
 
   /* ---------- Facts: one quiet row ---------- */
   .about__facts {
@@ -188,7 +140,6 @@ const copy = {
     .about__sign { display: none; }
   }
   @media (max-width: 899px) {
-    .about__principles { grid-template-columns: minmax(0, 1fr); }
     .about__facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.25rem; }
     .about__facts dl > div:nth-child(3) { padding-left: 0; border-left: 0; }
   }

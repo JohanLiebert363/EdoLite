@@ -6,8 +6,8 @@ import { langFromUrl } from '../../i18n';
  * Every line here is a commitment, so keep it true: edit freely.
  *
  * Two rounded columns side by side: EdoLite as a dark stage with white text
- * and check marks, "the usual" muted beside it, rows aligned across. On
- * phones each row becomes its own small pair of cards.
+ * "the usual" muted beside it, rows aligned across. On
+ * phones it becomes a plain list.
  */
 const lang = langFromUrl(Astro.url);
 const copy = {
@@ -60,7 +60,7 @@ const last = copy.rows.length - 1;
 
     <div class="cmp" role="table" aria-labelledby="compare-title" data-rise>
       <div class="cmp__row cmp__row--head" role="row">
-        <span role="columnheader" class="cmp__label"><span class="sr-only">—</span></span>
+        <span role="columnheader" class="cmp__label"><span class="sr-only">{copy.eyebrow}</span></span>
         <span role="columnheader" class="cmp__us cmp__us--head">
           <span class="cmp__brand">{copy.us}<i aria-hidden="true"></i></span>
         </span>
@@ -72,14 +72,12 @@ const last = copy.rows.length - 1;
           <span role="cell" class="cmp__us">
             <span class="cmp__tag" aria-hidden="true">{copy.us}</span>
             <span class="cmp__line">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" /><path d="m6 10.2 2.6 2.6L14.2 7.4" /></svg>
               <span>{us}</span>
             </span>
           </span>
           <span role="cell" class="cmp__them">
             <span class="cmp__tag" aria-hidden="true">{copy.them}</span>
             <span class="cmp__line">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.25" /><path d="M6.5 10h7" /></svg>
               <span>{them}</span>
             </span>
           </span>
@@ -173,12 +171,6 @@ const last = copy.rows.length - 1;
     padding-bottom: clamp(1.6rem, 3vw, 2.25rem);
     border-radius: 0 0 var(--r-lg) var(--r-lg);
   }
-  /* A warm light at the top of the dark column */
-  .cmp__us--head {
-    background:
-      radial-gradient(120% 140% at 100% 0%, rgba(0, 102, 255, 0.32) 0%, transparent 60%),
-      var(--stage);
-  }
   /* Dark theme: a hairline edge so both panels read on the black page */
   :root[data-theme='dark'] .cmp__us { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), inset -1px 0 0 rgba(255, 255, 255, 0.08); }
   :root[data-theme='dark'] .cmp__us--head { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.08), inset -1px 0 0 rgba(255, 255, 255, 0.08); }
@@ -196,12 +188,6 @@ const last = copy.rows.length - 1;
   .cmp__them--head { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.016em; color: var(--ink-3); }
 
   .cmp__line { display: flex; gap: 0.75rem; align-items: flex-start; }
-  .cmp__line svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.12em; }
-  .cmp__us svg circle { fill: #ffffff; }
-  .cmp__us svg path { fill: none; stroke: #0b0b0c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .cmp__them svg { width: 1.1rem; height: 1.1rem; margin-top: 0.15em; }
-  .cmp__them svg circle { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
-  .cmp__them svg path { stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: round; }
 
   .cmp__tag { display: none; }
 
@@ -213,25 +199,24 @@ const last = copy.rows.length - 1;
     .cmp__row:not(.cmp__row--head):hover .cmp__them { background-color: color-mix(in srgb, var(--muted) 94%, var(--ink)); }
   }
 
-  /* ---------- Phones: one small pair of cards per row ---------- */
+  /* ---------- Phones: a plain list, ours first, the usual way under it ---------- */
   @media (max-width: 759px) {
-    .cmp { display: grid; gap: 1.5rem; }
     .cmp__row--head { display: none; }
-    .cmp__row { grid-template-columns: minmax(0, 1fr); row-gap: 0.4rem; }
-    .cmp__label { padding: 0 0 0.35rem; border-top: 0; font-size: 1.125rem; }
+    .cmp__row { grid-template-columns: minmax(0, 1fr); row-gap: 0.3rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+    .cmp__label { padding: 0; border-top: 0; color: var(--ink-3); font-size: var(--t-small); }
     .cmp__us, .cmp__them,
     .cmp__row--last .cmp__us, .cmp__row--last .cmp__them {
-      display: grid;
-      gap: 0.4rem;
-      padding: 1rem 1.15rem 1.1rem;
-      border-radius: var(--r-md);
+      display: block;
+      padding: 0;
+      border-radius: 0;
+      background: none;
     }
+    .cmp__us { color: var(--ink); font-size: 1.125rem; line-height: 1.3; }
+    .cmp__line { display: inline; }
     .cmp__row .cmp__us::before, .cmp__row .cmp__them::before { display: none; }
-    .cmp__us { background: radial-gradient(90% 120% at 100% 0%, rgba(0, 102, 255, 0.22) 0%, transparent 60%), var(--stage); }
     :root[data-theme='dark'] .cmp__us,
-    :root[data-theme='dark'] .cmp__row--last .cmp__us { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
-    .cmp__tag { display: block; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.02em; }
-    .cmp__us .cmp__tag { color: rgba(255, 255, 255, 0.6); }
-    .cmp__them .cmp__tag { color: var(--ink-3); }
+    :root[data-theme='dark'] .cmp__row--last .cmp__us { box-shadow: none; }
+    .cmp__them .cmp__tag { display: inline; }
+    .cmp__them .cmp__tag::after { content: ': '; }
   }
 </style>

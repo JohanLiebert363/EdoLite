@@ -18,7 +18,7 @@ const data: Record<Lang, { services: Service[]; standards: Standard[] }> = {
         id: 'design',
         title: 'Dizajn sajtova',
         summary:
-          'Interfejsi osmišljeni prema tome kako vaši kupci zaista donose odluke — jasna hijerarhija, pažljiva tipografija i vizuelni jezik koji je nepogrešivo vaš.',
+          'Interfejsi osmišljeni prema tome kako vaši kupci zaista donose odluke: šta prvo vide, šta pročitaju i gde kliknu.',
         items: ['UI/UX dizajn', 'Uklapanje vizuelnog identiteta', 'Responzivni rasporedi'],
       },
       {
@@ -39,13 +39,13 @@ const data: Record<Lang, { services: Service[]; standards: Standard[] }> = {
         id: 'maintenance',
         title: 'Održavanje sajtova',
         summary:
-          'Stalna briga o sajtovima koji su već objavljeni — izmene sadržaja, odmerena poboljšanja i direktan kontakt kada nešto zatreba.',
+          'Stalna briga o sajtovima koji su već objavljeni: izmene sadržaja, odmerena poboljšanja i direktan kontakt kada nešto zatreba.',
         items: ['Ažuriranja', 'Poboljšanja', 'Tehnička podrška'],
       },
     ],
     standards: [
       { label: 'Responzivno', text: 'Dizajnirano i testirano od telefona širine 320px do širokih ekrana.' },
-      { label: 'Pristupačno', text: 'Rađeno prema WCAG 2.2 AA — tastatura, čitači ekrana i kontrast.' },
+      { label: 'Pristupačno', text: 'Rađeno prema WCAG 2.2 AA: tastatura, čitači ekrana i kontrast.' },
       { label: 'Brzo', text: 'Ciljevi brzine postavljeni na početku i izmereni pre objave.' },
       { label: 'Spremno za pretragu', text: 'Semantički kod, metapodaci i strukturisani podaci od prvog dana.' },
     ],
@@ -56,7 +56,7 @@ const data: Record<Lang, { services: Service[]; standards: Standard[] }> = {
         id: 'design',
         title: 'Website design',
         summary:
-          'Interfaces designed around how your customers actually decide — clear hierarchy, considered typography and a visual language that feels unmistakably yours.',
+          'Interfaces designed around how your customers actually decide: what they see first, what they read and where they click.',
         items: ['UI/UX design', 'Visual identity integration', 'Responsive layouts'],
       },
       {
@@ -77,13 +77,13 @@ const data: Record<Lang, { services: Service[]; standards: Standard[] }> = {
         id: 'maintenance',
         title: 'Website maintenance',
         summary:
-          'Ongoing care for live websites — content updates, measured improvements and a direct line when something needs attention.',
+          'Ongoing care for live websites: content updates, measured improvements and a direct line when something needs attention.',
         items: ['Updates', 'Improvements', 'Technical support'],
       },
     ],
     standards: [
       { label: 'Responsive', text: 'Designed and tested from 320px phones to wide desktop screens.' },
-      { label: 'Accessible', text: 'Built against WCAG 2.2 AA — keyboard, screen reader and contrast.' },
+      { label: 'Accessible', text: 'Built against WCAG 2.2 AA: keyboard, screen reader and contrast.' },
       { label: 'Fast', text: 'Performance budgets set at the start, measured before launch.' },
       { label: 'Search-ready', text: 'Semantic markup, metadata and structured data from day one.' },
     ],

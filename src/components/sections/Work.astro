@@ -122,7 +122,7 @@ const shot = (slug: string, view: 'desktop' | 'phone') => `/work/shots/${slug}-$
   .moments {
     display: flex;
     gap: 0.75rem;
-    height: clamp(460px, 44vw, 620px);
+    height: clamp(460px, 39vw, 560px);
   }
   .moment {
     position: relative;
@@ -135,7 +135,7 @@ const shot = (slug: string, view: 'desktop' | 'phone') => `/work/shots/${slug}-$
     isolation: isolate;
     transition: flex-grow 700ms var(--spring);
   }
-  .moment.is-open { flex-grow: 3.2; }
+  .moment.is-open { flex-grow: 2.6; }
 
   .moment__link { position: absolute; inset: 0; display: block; outline: none; }
   .moment:has(.moment__link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -147,11 +147,12 @@ const shot = (slug: string, view: 'desktop' | 'phone') => `/work/shots/${slug}-$
     inset: 0;
     width: 100%;
     height: auto;
-    min-height: 100%;
     object-fit: cover;
     object-position: 0 0;
     transition: opacity 400ms var(--ease-out);
   }
+  /* The phone view fits whole above the closed caption */
+  .moment__bg .moment__phone { height: calc(100% - 6.25rem); }
   .moment__desktop { opacity: 0; }
   .moment.is-open .moment__desktop { opacity: 1; }
   .moment.is-open .moment__phone { opacity: 0; }

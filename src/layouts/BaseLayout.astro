@@ -35,7 +35,7 @@ const {
   jsonLd = null,
 } = Astro.props;
 
-const fullTitle = title ? `${title} — ${site.name}` : text.title;
+const fullTitle = title ? `${title} | ${site.name}` : text.title;
 const alternates = langs.map((l) => ({ lang: l, href: new URL(switchPath(Astro.url.pathname, l), Astro.site) }));
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);

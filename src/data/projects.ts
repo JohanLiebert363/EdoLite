@@ -67,8 +67,8 @@ export const projects: Project[] = [
       { name: 'Workshop ink', hex: '#1D1A17', ink: 'light' },
     ],
     type_system: [
-      { role: 'Display — Lora', family: 'Preview in a system serif', sample: 'Kuhinjski frontovi kao novi.', style: "font-family:Lora,Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-0.01em" },
-      { role: 'Text — Hanken Grotesk', family: 'Preview in the system sans', sample: 'Mat ili visoki sjaj, uredan završetak.', style: 'font-weight:400' },
+      { role: 'Display: Lora', family: 'Preview in a system serif', sample: 'Kuhinjski frontovi kao novi.', style: "font-family:Lora,Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-0.01em" },
+      { role: 'Text: Hanken Grotesk', family: 'Preview in the system sans', sample: 'Mat ili visoki sjaj, uredan završetak.', style: 'font-weight:400' },
     ],
     overview:
       'Profarb is a Belgrade workshop that repaints and lacquers kitchen fronts, restores kitchens, and refinishes furniture and interior doors. The site has three jobs: explain a service most people have never considered (repainting the kitchen instead of replacing it), prove the quality of the finish with real photographs, and make asking for a quote easy.',
@@ -111,8 +111,8 @@ export const projects: Project[] = [
       { name: 'Signal pink', hex: '#FF5A7A', ink: 'dark' },
     ],
     type_system: [
-      { role: 'Display — Instrument Serif', family: 'Shown in the real typeface', sample: 'Secure your company.', style: "font-family:var(--font-serif);font-weight:400" },
-      { role: 'Terminal details — monospace', family: 'Shown in your system mono', sample: 'checking admin logins ..... no 2FA', style: 'font-family:var(--font-mono);font-size:0.8em' },
+      { role: 'Display: Instrument Serif', family: 'Shown in the real typeface', sample: 'Secure your company.', style: "font-family:var(--font-serif);font-weight:400" },
+      { role: 'Terminal details: monospace', family: 'Shown in your system mono', sample: 'checking admin logins ..... no 2FA', style: 'font-family:var(--font-mono);font-size:0.8em' },
     ],
     overview:
       'Shar Works is a developing cybersecurity team of four. They needed a site that explains network, device and admin-panel security in plain language, and a place where clients can sign in, connect their websites and see what is happening.',
@@ -155,8 +155,8 @@ export const projects: Project[] = [
       { name: 'Peach', hex: '#E7A99A', ink: 'dark' },
     ],
     type_system: [
-      { role: 'Display — Fraunces', family: 'Preview in a system serif', sample: 'Websites that make people trust you.', style: "font-family:Fraunces,Georgia,'Times New Roman',serif;font-weight:400" },
-      { role: 'Labels — IBM Plex Mono', family: 'Preview in the system mono', sample: 'Restaurants / Cafés / Salons / Gyms', style: 'font-family:var(--font-mono);font-size:0.75em;text-transform:uppercase' },
+      { role: 'Display: Fraunces', family: 'Preview in a system serif', sample: 'Websites that make people trust you.', style: "font-family:Fraunces,Georgia,'Times New Roman',serif;font-weight:400" },
+      { role: 'Labels: IBM Plex Mono', family: 'Preview in the system mono', sample: 'Restaurants / Cafés / Salons / Gyms', style: 'font-family:var(--font-mono);font-size:0.75em;text-transform:uppercase' },
     ],
     overview:
       'Stonewell is a self-initiated concept: a one-page site for an imaginary studio that builds websites for local businesses. The goal was a landing page that a café owner or a mechanic would understand in seconds.',
@@ -197,7 +197,7 @@ export const projects: Project[] = [
       { name: 'White', hex: '#FFFFFF', ink: 'dark' },
     ],
     type_system: [
-      { role: 'Display & text — Poppins', family: 'Preview in the system sans', sample: 'Hello! This is ECorp.', style: 'font-weight:700;letter-spacing:-0.02em' },
+      { role: 'Display & text: Poppins', family: 'Preview in the system sans', sample: 'Hello! This is ECorp.', style: 'font-weight:700;letter-spacing:-0.02em' },
     ],
     overview:
       'Where it started: a one-page portfolio introducing the developer behind EdoLite, with sections for skills, projects and contact.',
@@ -237,8 +237,8 @@ const sr: Record<ProjectSlug, Localized> = {
     services: ['Veb dizajn', 'Izrada', 'CMS i admin panel', 'SEO'],
     paletteNames: ['Lan', 'Pesak', 'Lak zelena', 'Radionička tinta'],
     typeSystem: [
-      { role: 'Naslovi — Lora', family: 'Prikaz u sistemskom serifu' },
-      { role: 'Tekst — Hanken Grotesk', family: 'Prikaz u sistemskom sans fontu' },
+      { role: 'Naslovi: Lora', family: 'Prikaz u sistemskom serifu' },
+      { role: 'Tekst: Hanken Grotesk', family: 'Prikaz u sistemskom sans fontu' },
     ],
     overview:
       'Profarb je beogradska radionica koja farba i lakira kuhinjske frontove, obnavlja kuhinje i restaurira nameštaj i sobna vrata. Sajt ima tri zadatka: da objasni uslugu o kojoj većina ljudi nikad nije razmišljala (farbanje kuhinje umesto zamene), da pravim fotografijama dokaže kvalitet završne obrade i da olakša traženje ponude.',
@@ -267,8 +267,8 @@ const sr: Record<ProjectSlug, Localized> = {
     services: ['Veb dizajn', 'Izrada', 'Autentifikacija', 'Lokalizacija'],
     paletteNames: ['Krem', 'Šumska zelena', 'Jorgovan', 'Signalno roze'],
     typeSystem: [
-      { role: 'Naslovi — Instrument Serif', family: 'Prikazano u pravom fontu' },
-      { role: 'Terminalski detalji — monospace', family: 'Prikazano u vašem sistemskom mono fontu' },
+      { role: 'Naslovi: Instrument Serif', family: 'Prikazano u pravom fontu' },
+      { role: 'Terminalski detalji: monospace', family: 'Prikazano u vašem sistemskom mono fontu' },
     ],
     overview:
       'Shar Works je četvoročlani tim za sajber bezbednost u razvoju. Trebao im je sajt koji jednostavnim jezikom objašnjava bezbednost mreže, uređaja i admin panela, i mesto gde klijenti mogu da se prijave, povežu svoje sajtove i vide šta se dešava.',
@@ -297,8 +297,8 @@ const sr: Record<ProjectSlug, Localized> = {
     services: ['Koncept', 'Veb dizajn', 'Frontend'],
     paletteNames: ['Krem', 'Noć', 'Šljiva magla', 'Breskva'],
     typeSystem: [
-      { role: 'Naslovi — Fraunces', family: 'Prikaz u sistemskom serifu' },
-      { role: 'Oznake — IBM Plex Mono', family: 'Prikaz u sistemskom mono fontu' },
+      { role: 'Naslovi: Fraunces', family: 'Prikaz u sistemskom serifu' },
+      { role: 'Oznake: IBM Plex Mono', family: 'Prikaz u sistemskom mono fontu' },
     ],
     overview:
       'Stonewell je sopstveni koncept: sajt od jedne stranice za zamišljeni studio koji pravi sajtove za lokalne firme. Cilj je bila landing stranica koju vlasnik kafića ili automehaničar razume za nekoliko sekundi.',
@@ -310,7 +310,7 @@ const sr: Record<ProjectSlug, Localized> = {
     ],
     features: [
       { title: 'Publika na prvi pogled', text: 'Pokretna traka sa vrstama delatnosti odmah govori posetiocima kome je usluga namenjena.' },
-      { title: 'Proces u četiri koraka', text: 'Kontakt, dizajn, odobrenje, objava — svaki objašnjen jednom rečenicom.' },
+      { title: 'Proces u četiri koraka', text: 'Kontakt, dizajn, odobrenje, objava, svaki objašnjen jednom rečenicom.' },
       { title: 'Česta pitanja', text: 'Proširiva sekcija odgovara na pitanja o rokovima, sadržaju, izmenama i hostingu.' },
     ],
     stack: ['Jedan HTML fajl', 'CSS promenljive', 'Čist JavaScript', 'GitHub Pages'],
@@ -325,7 +325,7 @@ const sr: Record<ProjectSlug, Localized> = {
       'Rani lični portfolio: responzivni sajt od jedne stranice sa malim Python Flask API-jem koji prima poruke sa kontakt forme.',
     services: ['Frontend', 'Python backend'],
     paletteNames: ['Grafit', 'Škriljac', 'Signalno plava', 'Bela'],
-    typeSystem: [{ role: 'Naslovi i tekst — Poppins', family: 'Prikaz u sistemskom sans fontu' }],
+    typeSystem: [{ role: 'Naslovi i tekst: Poppins', family: 'Prikaz u sistemskom sans fontu' }],
     overview:
       'Gde je sve počelo: portfolio od jedne stranice koji predstavlja developera iza studija EdoLite, sa sekcijama za veštine, projekte i kontakt.',
     audience: 'Svi koje zanima osoba iza ovih radova.',

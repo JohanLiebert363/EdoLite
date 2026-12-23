@@ -107,12 +107,12 @@ src/
 | Stonewell  | Concept       | johanliebert363.github.io/buisniseGen · github.com/JohanLiebert363/buisniseGen |
 | ECorp      | Early project | github.com/JohanLiebert363/ECorp (not hosted)                            |
 
-Each project has SVG artwork that recreates its homepage and three mobile screens, drawn in the project's own
-palette (`src/components/art/`). Profarb's artwork uses the business's real photographs, optimized to WebP in
-`public/work/profarb/`. Stonewell is a concept for a fictional brand and is labeled as such on its card and page.
+Work cards and case studies show real screenshots from `public/work/shots/` (`<slug>-desktop.webp`, 1374×859, and
+`<slug>-phone.webp`, 485×992). Replace the files when a project's site changes. Profarb also uses the business's real
+photographs, optimized to WebP in `public/work/profarb/`. Stonewell is a concept for a fictional brand and is labeled as such on its card and page.
 
-To add a project, add an entry to `projects.ts` (and its Serbian text in the `sr` object below it), an artwork component in `src/components/art/`, register it in
-`ProjectArt.astro`, and give its plate a composition (`.work__row--<slug>`) in `src/components/sections/Work.astro`.
+To add a project, add an entry to `projects.ts` (and its Serbian text in the `sr` object below it), and its two screenshots in
+`public/work/shots/`.
 
 ## Design system notes
 
@@ -129,8 +129,7 @@ To add a project, add an entry to `projects.ts` (and its Serbian text in the `sr
   UI, both self-hosted through Fontsource and preloaded. Labels are sentence case in the text face. Mono only appears
   for hex values. The scale is five sizes (`--t-hero`, `--t-1`, `--t-2`, `--t-3`, body) and spacing uses one ladder
   (`--s-1` … `--s-7`) in `global.css`. Instrument Serif is loaded only for the serif-led project mockups.
-- **Motion:** the hero headline rises line by line on load, project images settle into their frames on scroll, and a
-  project plate morphs into its case-study cover (cross-document View Transitions). Hover feedback is 140–240 ms.
-  Nothing else animates. `prefers-reduced-motion` removes all movement.
+- **Motion:** the rain in the hero is the one showpiece. Blocks fade in once on scroll and buttons give short hover
+  feedback; nothing else moves. `prefers-reduced-motion` removes movement. Think twice before adding another effect.
 - **Performance:** below-the-fold sections use `content-visibility: auto`. Lighthouse (mobile) scores
   96–100 for performance, and 100 for accessibility, best practices and SEO.

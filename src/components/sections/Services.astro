@@ -29,7 +29,7 @@ const copy = {
 <!--
   Lo-rain style accordion: a list of big titles, one open at a time. Beside it
   (on top, on phones) a dark stage swaps to an abstract, typographic picture of
-  the open service. No mockups: just type, lines and a warm glow.
+  the open service. No mockups: just type and lines.
   Without JS every item is open and the stage shows the first picture.
 -->
 <section class="section svcs" id="services" aria-labelledby="services-title">
@@ -46,7 +46,6 @@ const copy = {
       <div class="svst" aria-hidden="true" data-reveal>
         {services.map((s, i) => (
           <div class:list={['svst__scene', `svst__scene--${s.id}`, { 'is-on': i === 0 }]} data-scene={i}>
-            <span class="svst__glow"></span>
             <span class="svst__num">{String(i + 1).padStart(2, '0')}<span>/{String(services.length).padStart(2, '0')}</span></span>
 
             {s.id === 'design' && (
@@ -290,22 +289,6 @@ const copy = {
   }
   .svst__scene.is-on { opacity: 1; visibility: visible; transition: opacity 600ms var(--ease-out) 80ms, visibility 0s; }
 
-  .svst__glow {
-    position: absolute;
-    inset: -20%;
-    z-index: -1;
-    background:
-      radial-gradient(60% 50% at var(--gx, 20%) var(--gy, 105%), var(--g1) 0%, transparent 70%),
-      radial-gradient(45% 40% at var(--hx, 95%) var(--hy, 90%), var(--g2) 0%, transparent 72%);
-    scale: 0.9;
-    transition: scale 1400ms var(--spring);
-  }
-  .svst__scene.is-on .svst__glow { scale: 1; }
-  .svst__scene--design { --g1: rgba(63, 162, 255, 0.55); --g2: rgba(30, 110, 255, 0.35); }
-  .svst__scene--development { --g1: rgba(160, 205, 255, 0.35); --g2: rgba(40, 130, 255, 0.45); --gx: 85%; --gy: 110%; --hx: 10%; --hy: 85%; }
-  .svst__scene--business { --g1: rgba(63, 162, 255, 0.6); --g2: rgba(140, 200, 255, 0.25); --gx: 50%; --gy: 115%; }
-  .svst__scene--maintenance { --g1: rgba(46, 170, 120, 0.45); --g2: rgba(160, 205, 255, 0.3); --gx: 15%; --gy: 110%; }
-
   .svst__num {
     position: absolute;
     top: 1.4rem;
@@ -411,11 +394,11 @@ const copy = {
     height: 0.5rem;
     margin-left: calc(var(--x, 0) * 1.25rem);
     border-radius: var(--r-pill);
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25));
+    background: rgba(255, 255, 255, 0.5);
     transform-origin: left;
     transition: scale 900ms var(--spring);
   }
-  .art__lines i:nth-child(2) { background: linear-gradient(90deg, var(--warm), rgba(63, 162, 255, 0.3)); }
+  .art__lines i:nth-child(2) { background: #3fa2ff; }
   .svst__scene:not(.is-on) .art__lines i { scale: 0.2 1; }
   .svst__scene.is-on .art__lines i:nth-child(1) { transition-delay: 100ms; }
   .svst__scene.is-on .art__lines i:nth-child(2) { transition-delay: 160ms; }
@@ -507,7 +490,7 @@ const copy = {
 
   @media (prefers-reduced-motion: reduce) {
     .acc__panel, .acc__title, .acc__icon, .acc__icon::before, .acc__icon::after,
-    .svst__glow, .art > *, .art__lines i { transition-property: opacity, grid-template-rows, visibility, color, background-color; }
+    .art > *, .art__lines i { transition-property: opacity, grid-template-rows, visibility, color, background-color; }
     .acc__panel { transition: none; }
     .svst__scene:not(.is-on) .art > * { translate: 0 0; }
     .art--rings i, .svst__scene.is-on .art--pulse path { animation: none; }

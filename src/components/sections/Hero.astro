@@ -24,8 +24,6 @@ const copy = {
     work: 'Pogledajte radove',
     cta: 'Započnite projekat',
     fine: 'Besplatna konsultacija · Odgovor u roku od dva radna dana · Sajt je vaš',
-    perksLabel: 'Prečice',
-    perks: [['Sastavite svoj sajt', '#picker'], ['Test brzine', '#audit'], ['Poređenje', '#compare']],
     scenesLabel: 'Prizori',
     prev: 'Prethodni prizor',
     next: 'Sledeći prizor',
@@ -39,8 +37,6 @@ const copy = {
     work: 'See the work',
     cta: 'Start a project',
     fine: 'Free consultation · Reply within two working days · You own the site',
-    perksLabel: 'Shortcuts',
-    perks: [['Build your website', '#picker'], ['Speed test', '#audit'], ['Compare', '#compare']],
     scenesLabel: 'Scenes',
     prev: 'Previous scene',
     next: 'Next scene',
@@ -59,7 +55,7 @@ const scenes = [
     name: { sr: 'Kišna ulica', en: 'Rainy street' },
     alt: { sr: 'Mokra ulica noću, obasjana toplim svetlima izloga', en: 'A wet street at night, lit by the warm lights of shop windows' },
     pos: '50% 60%',
-    shade: 0.58,
+    shade: 0.74,
     rain: { density: 1, speed: 1, alpha: 1, slant: 0.04 },
   },
   {
@@ -68,7 +64,7 @@ const scenes = [
     name: { sr: 'Kišni prozor', en: 'Rainy window' },
     alt: { sr: 'Kapi kiše na prozoru, iza njih zlatna svetla grada', en: 'Raindrops on a window, golden city lights blurred behind them' },
     pos: '50% 50%',
-    shade: 0.42,
+    shade: 0.6,
     rain: { density: 0.35, speed: 0.6, alpha: 0.8, slant: 0.02 },
   },
   {
@@ -77,7 +73,7 @@ const scenes = [
     name: { sr: 'Lampa do kasno', en: 'Late-night lamp' },
     alt: { sr: 'Stona lampa baca toplo svetlo u mračnoj sobi', en: 'A table lamp casting warm light in a dark room' },
     pos: '60% 40%',
-    shade: 0.56,
+    shade: 0.66,
     rain: { density: 0.18, speed: 0.75, alpha: 0.55, slant: 0.05 },
   },
   {
@@ -86,7 +82,7 @@ const scenes = [
     name: { sr: 'Fenjer u sokaku', en: 'Lantern alley' },
     alt: { sr: 'Kamena uličica noću, osvetljena jednim fenjerom', en: 'A stone alleyway at night, lit by a single lantern' },
     pos: '50% 42%',
-    shade: 0.6,
+    shade: 0.7,
     rain: { density: 0.6, speed: 0.85, alpha: 0.85, slant: 0.07 },
   },
 ];
@@ -154,14 +150,6 @@ const rainData = JSON.stringify(scenes.map((s) => s.rain));
         <a class="hbtn hbtn--solid" href={href(lang, 'contact')}>{copy.cta}</a>
       </div>
       <p class="hero__fine">{copy.fine}</p>
-      <nav class="perks" aria-label={copy.perksLabel}>
-        {copy.perks.map(([label, to], i) => (
-          <>
-            {i > 0 && <span class="perks__sep" aria-hidden="true">·</span>}
-            <a href={to}>{label}</a>
-          </>
-        ))}
-      </nav>
     </div>
 
     <div class="switch" role="group" aria-label={copy.scenesLabel} data-switch>
@@ -362,39 +350,10 @@ const rainData = JSON.stringify(scenes.map((s) => s.rain));
 
   .hero__fine {
     font-size: 0.8125rem;
-    color: rgba(255, 255, 255, 0.74);
+    color: rgba(255, 255, 255, 0.86);
     text-shadow: 0 1px 16px rgba(6, 4, 2, 0.75);
     animation: rise 1000ms var(--spring) 580ms both;
   }
-
-  /* Quiet text shortcuts under the small print */
-  .perks {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    column-gap: 0.4rem;
-    margin-top: -0.75rem;
-    font-size: 0.8125rem;
-    animation: rise 1000ms var(--spring) 640ms both;
-  }
-  .perks a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-inline: 0.2rem;
-    color: rgba(255, 255, 255, 0.62);
-    text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.22);
-    text-underline-offset: 4px;
-    text-shadow: 0 1px 14px rgba(6, 4, 2, 0.8);
-    transition: color 160ms linear, text-decoration-color 160ms linear;
-  }
-  .perks__sep { color: rgba(255, 255, 255, 0.36); }
-  @media (hover: hover) {
-    .perks a:hover { color: #ffffff; text-decoration-color: rgba(255, 255, 255, 0.7); }
-  }
-  .perks a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 4px; }
 
   /* ---------- Scene switcher (lo-rain's bottom pill) ---------- */
   .switch {

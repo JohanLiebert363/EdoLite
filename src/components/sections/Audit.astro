@@ -158,16 +158,6 @@ const config = { copy, key: site.pagespeed.key, contact: href(lang, 'contact'), 
     background: var(--surface);
   }
   :root[data-theme='dark'] .audit__card { box-shadow: var(--shadow-tile); }
-  /* A faint warm light behind the field */
-  .audit__card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(55% 70% at 0% 0%, color-mix(in srgb, var(--warm) 10%, transparent) 0%, transparent 70%);
-  }
 
   /* ---------- The field: one big pill ---------- */
   .audit__form { max-width: 50rem; }
