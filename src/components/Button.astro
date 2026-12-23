@@ -5,13 +5,11 @@ import Arrow from './Arrow.astro';
  * Pill button.
  *
  * primary   a solid ink pill (white on the dark theme). On hover it lifts.
- * secondary an outlined glass pill. On hover a soft fill floods in from
- *           wherever the pointer entered.
+ * secondary an outlined glass pill. On hover a soft fill spreads out.
  * inverse   white, for dark sections and photos.
  *
  * With `arrow`, the label is followed by a round chip whose arrow slides out
- * and a fresh one slides in on hover. On a fine pointer every button leans a
- * little toward the cursor (scripts/motion.ts sets --bx/--by and --fx/--fy).
+ * and a fresh one slides in on hover.
  */
 interface Props {
   href?: string;
@@ -40,7 +38,6 @@ const Tag = href ? 'a' : 'button';
   class:list={['btn', `btn--${variant}`, `btn--${size}`, { 'btn--arrow': arrow }, className]}
   href={href}
   type={href ? undefined : type}
-  data-magnetic
   {...rest}
 >
   <span class="btn__label"><slot /></span>
@@ -86,7 +83,6 @@ const Tag = href ? 'a' : 'button';
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    translate: var(--bx, 0px) var(--by, 0px);
     transition:
       color 260ms var(--ease-out),
       box-shadow 360ms var(--ease-out),
@@ -129,7 +125,7 @@ const Tag = href ? 'a' : 'button';
     inset: 0;
     z-index: 0;
     background: var(--btn-paint);
-    clip-path: circle(0% at var(--fx, 50%) var(--fy, 50%));
+    clip-path: circle(0% at 50% 50%);
     transition: clip-path 620ms var(--spring);
   }
 
@@ -174,7 +170,7 @@ const Tag = href ? 'a' : 'button';
       transition: translate 900ms var(--ease-out);
     }
     .btn--secondary:not([disabled], [aria-disabled='true']):hover { --chip: var(--surface-2); }
-    .btn--secondary:not([disabled], [aria-disabled='true']):hover::before { clip-path: circle(150% at var(--fx, 50%) var(--fy, 50%)); }
+    .btn--secondary:not([disabled], [aria-disabled='true']):hover::before { clip-path: circle(150% at 50% 50%); }
     .btn:not([disabled], [aria-disabled='true']):hover .btn__chip { scale: 1.08; }
     .btn:not([disabled], [aria-disabled='true']):hover .btn__chip :global(.btn__arrow--out) { translate: 180% 0; }
     .btn:not([disabled], [aria-disabled='true']):hover .btn__chip :global(.btn__arrow--in) { translate: 0 0; }

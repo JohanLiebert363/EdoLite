@@ -6,9 +6,6 @@ import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../styles/global.css';
 import '../styles/motion.css';
-import '../styles/motion-plus.css';
-import '../styles/motion-max.css';
-import '../styles/motion-ultra.css';
 
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -122,28 +119,6 @@ const organization = {
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <!-- Intro curtain: first visit per session only, never without JS -->
-    <div class="edo-intro" data-intro aria-hidden="true" hidden>
-      <div class="edo-intro__word">{'EdoLite'.split('').map((ch, i) => <span style={`--c:${i}`}>{ch}</span>)}<i></i></div>
-      <span class="edo-intro__bar"></span>
-    </div>
-    <script is:inline>
-      (() => {
-        let seen = false;
-        try { seen = sessionStorage.getItem('intro-seen') === '1'; } catch {}
-        const el = document.querySelector('[data-intro]');
-        if (el && !seen) {
-          el.hidden = false;
-          document.documentElement.classList.add('intro-on');
-          // Safety net: lift the curtain even if the motion script never runs
-          setTimeout(() => {
-            document.documentElement.classList.remove('intro-on');
-            el.classList.add('is-out');
-            setTimeout(() => el.remove(), 1200);
-          }, 3200);
-        }
-      })();
-    </script>
     <a class="skip-link" href="#main">{lang === 'sr' ? 'Preskoči na sadržaj' : 'Skip to content'}</a>
     <SiteHeader />
     <main id="main" tabindex="-1">
@@ -156,14 +131,8 @@ const organization = {
     <script>
       import { initReveal } from '../scripts/reveal';
       import { initMotion } from '../scripts/motion';
-      import { initMotionPlus } from '../scripts/motion-plus';
-      import { initMotionMax } from '../scripts/motion-max';
-      import { initMotionUltra } from '../scripts/motion-ultra';
       initReveal();
       initMotion();
-      initMotionPlus();
-      initMotionMax();
-      initMotionUltra();
     </script>
   </body>
 </html>

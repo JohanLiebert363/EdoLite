@@ -1,6 +1,5 @@
 /**
- * Arrival motion: blocks fade in as they enter the viewport from below, and
- * fade out again when you scroll back up past them.
+ * Arrival motion: blocks fade in once, the first time they enter the viewport.
  *
  *   [data-reveal]          rises into place (also ="left", ="scale")
  *   [data-reveal="image"]  a project image settles into its tile
@@ -54,23 +53,13 @@ export function initReveal() {
   // the last lines of the page (which can never scroll higher) still appear.
   const arrive = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add('is-in');
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-in');
+        arrive.unobserve(entry.target);
+      }
     },
     { threshold: 0.16 },
   );
-  // Re-arm: only once the block is completely below the screen again, so it
-  // can never fade out while you can see it. Next time it fades in afresh.
-  // (Leaving off the top is the scroll-linked fade in motion.css.)
-  const rearm = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting && entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? innerHeight)) {
-        entry.target.classList.remove('is-in');
-      }
-    }
-  });
-
-  items.forEach((el) => {
-    arrive.observe(el);
-    if (el.dataset.reveal !== 'tile') rearm.observe(el);
-  });
+  items.forEach((el) => arrive.observe(el));
 }

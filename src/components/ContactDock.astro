@@ -183,6 +183,8 @@ const config = {
   .dock__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .dock.is-open .dock__btn { opacity: 0; transform: scale(0.9); pointer-events: none; }
   .dock__label--short { display: none; }
+  /* The hero and the contact section have their own, bigger buttons */
+  .dock.is-tucked:not(.is-open) .dock__btn { opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none; }
   .dock__chev {
     width: 1.5rem;
     height: 1.5rem;
@@ -362,6 +364,8 @@ const config = {
     .dock { left: 0; right: 0; bottom: 0; padding: 0 0.75rem var(--dock-gap); pointer-events: none; display: flex; justify-content: center; }
     .dock > * { pointer-events: auto; }
     .dock__btn { width: min(100%, 420px); justify-content: center; }
+    /* Scrolling down: a small pill that stops covering the text */
+    .dock.is-compact .dock__btn { width: 10.75rem; min-height: 44px; }
     .dock__label--long { display: none; }
     .dock__label--short { display: inline; }
     .dock__chev { margin-left: auto; }
@@ -414,7 +418,7 @@ const config = {
   /* While the website picker is on a phone screen its own Next bar takes the bottom edge */
   @media (max-width: 699px) {
     :global(html[data-picker-active]) .dock:not(.is-open) .dock__btn { opacity: 0; translate: 0 calc(100% + 1.5rem); pointer-events: none; }
-    .dock__btn { transition: transform var(--dur-spring) var(--spring), opacity var(--dur-ui) var(--ease-out), translate 500ms var(--spring), background-color var(--dur-ui) var(--ease-out); }
+    .dock__btn { transition: transform var(--dur-spring) var(--spring), opacity var(--dur-ui) var(--ease-out), translate 500ms var(--spring), width 420ms var(--ease-out), min-height 420ms var(--ease-out), background-color var(--dur-ui) var(--ease-out); }
   }
   @media print { .dock { display: none; } }
 </style>
@@ -495,6 +499,26 @@ const config = {
     });
     // Any link inside (call, WhatsApp, section links) closes the panel after it is followed
     panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false, { restore: false })));
+
+    /* ---------- Stay out of the way ----------
+       Tucked away while the hero buttons or the contact section are on screen;
+       on phones, compact while scrolling down and full again on the way up. */
+    const bigger = [...document.querySelectorAll('.hero__actions, main #contact')];
+    if (bigger.length) {
+      const showing = new Set<Element>();
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => (en.isIntersecting ? showing.add(en.target) : showing.delete(en.target)));
+        dock.classList.toggle('is-tucked', showing.size > 0);
+      });
+      bigger.forEach((el) => io.observe(el));
+    }
+    let lastScroll = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastScroll) < 8) return;
+      dock.classList.toggle('is-compact', y > lastScroll && y > 200);
+      lastScroll = y;
+    }, { passive: true });
 
     /* ---------- Drag the sheet down to dismiss (phones) ---------- */
     const grab = dock.querySelector<HTMLElement>('[data-dock-grab]')!;
